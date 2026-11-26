@@ -262,8 +262,8 @@ export default function ReligiousServiceDetailPage({ slugOverride = null }) {
     }, [slugOrId]);
 
     const handleContinueToBook = async (packagesToBook = null) => {
-        const pkgs = packagesToBook || selectedPackages;
-        if (!pkgs || pkgs.length === 0) {
+        const pkgs = Array.isArray(packagesToBook) ? packagesToBook : selectedPackages;
+        if (!Array.isArray(pkgs) || pkgs.length === 0) {
             alert("Please select at least one sacred offering to proceed.");
             window.scrollTo({ top: 500, behavior: 'smooth' });
             return;
@@ -303,7 +303,7 @@ export default function ReligiousServiceDetailPage({ slugOverride = null }) {
     const handleAddonsContinue = (selectedAddons, pkgs = null) => {
         setShowAddonsModal(false);
         const addonIds = selectedAddons.map(a => a._id).join(',');
-        const activePkgs = pkgs || selectedPackages;
+        const activePkgs = Array.isArray(pkgs) ? pkgs : selectedPackages;
         const packageIds = activePkgs.map(p => p._id).join(',');
         router.push(`/religious-services/booking/address?providerId=${serviceData.id}&packageId=${packageIds}&addons=${addonIds}`);
     };
@@ -542,7 +542,7 @@ export default function ReligiousServiceDetailPage({ slugOverride = null }) {
                         </div>
                     </div>
                     <button
-                        onClick={handleContinueToBook}
+                        onClick={() => handleContinueToBook()}
                         disabled={isCheckingAddons || selectedPackages.length === 0}
                         className="px-6 sm:px-12 py-2.5 sm:py-3.5 bg-gradient-to-r from-[var(--saffron)] to-[var(--temple-red)] text-white rounded-full font-bold text-sm sm:text-lg hover:shadow-xl flex items-center gap-2 hover:shadow-[var(--saffron)]/40 transition-all transform active:scale-95 disabled:opacity-75 disabled:scale-100 disabled:cursor-not-allowed shadow-md"
                     >

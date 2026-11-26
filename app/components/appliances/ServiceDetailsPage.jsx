@@ -120,9 +120,9 @@ export function ServiceDetailsPage({
 
           if (!response.ok) {
             const allRes = await fetch(`${API_BASE_URL}/app/applience-repairs-website/all-services`);
-            const allData = await allRes.json();
+            const allData = allRes.ok ? await allRes.json() : null;
 
-            if (allData.success && Array.isArray(allData.data)) {
+            if (allData?.success && Array.isArray(allData.data)) {
               const generateSlug = (n) => n?.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || '';
               let matchedId = null;
 
@@ -153,7 +153,11 @@ export function ServiceDetailsPage({
           });
         }
 
-        if (!response.ok) throw new Error('Failed to fetch details');
+        if (!response || !response.ok) {
+          console.warn(`Service details unavailable (${response?.status || 'no response'}) for:`, serviceSlug || serviceId);
+          setServiceDetails(null);
+          return;
+        }
 
         const data = await response.json();
         if (data.success) {

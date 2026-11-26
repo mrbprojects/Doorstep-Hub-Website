@@ -1011,7 +1011,30 @@ export function ServicesListingPage({ category, subCategory, subCategoryId, chil
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {sortedServices.map((service, index) => {
                     const cleanDesc = cleanDescription(service.description) || `Reliable ${service.name} doorstep repair and diagnostic service in ${cityName}.`;
-                    const serviceImg = service.mainImage || service.image || service.itemImage;
+                    const rawServiceImg = service.mainImage || service.image || service.itemImage;
+                    const missingServiceAssets = [
+                      'Laptop_Power_Charging_Issues.webp',
+                      'Keyboard_Touchpad_Input_Devices.webp',
+                      'Hard_Disk_Storage_Issues.webp',
+                      'LAPTOP_Display_Screen_Issues.webp',
+                      'Overheating_Fan_Issues.webp',
+                      'Wi-Fi_Bluetooth_Connectivity.webp',
+                      'Software_OS_Problems.webp',
+                      'Upgrades_Preventive_Maintenance.webp',
+                      'Virus_Malware_Security_Issues.webp',
+                      'Software_Operating_System_Issues_2.webp',
+                      'Hard_Disk_Storage_Problems.webp',
+                      '1766041867502-CPU & Overheating Issues.jpg',
+                      '1766041867502-CPU%20&%20Overheating%20Issues.jpg',
+                      'Audio_Network_Issues.webp',
+                      'Cabinet_Fan_Physical_Damage.webp',
+                      'Peripheral_Port_Issues.webp',
+                      'Desktop_Upgrade_Maintenance.webp',
+                      'Motherboard_Chip-Level_Repair.webp',
+                    ];
+                    const isKnownMissingAsset = rawServiceImg && missingServiceAssets.some((f) => String(rawServiceImg).includes(f));
+                    const serviceImg = isKnownMissingAsset ? null : rawServiceImg;
+                    const serviceFallbackImg = isKnownMissingAsset ? '/help-center/guide-laptop.jpg' : '/electric-appliance.png';
                     const ratingVal = service.rating || (index % 2 === 0 ? '4.8' : '4.7');
                     const orderCount = service.totalOrders || service.orders || (index % 3 === 0 ? 95 : 55);
                     const inspectionFeeVal = Number(
@@ -1034,12 +1057,12 @@ export function ServicesListingPage({ category, subCategory, subCategoryId, chil
                         {/* Top Image: Clean 16:10 aspect with subtle zoom */}
                         <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-gray-50 border-b border-gray-100">
                           <Image
-                            src={serviceImg ? imageLoader({ src: serviceImg }) : '/electric-appliance.png'}
+                            src={serviceImg ? imageLoader({ src: serviceImg }) : serviceFallbackImg}
                             alt={service.name || 'Service'}
                             className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                             onError={(e) => {
                               e.currentTarget.onerror = null;
-                              e.currentTarget.src = '/electric-appliance.png';
+                              e.currentTarget.src = serviceFallbackImg;
                             }}
                            width={500} height={300} />
                           {/* Rating Pill overlay (Google Material style) */}

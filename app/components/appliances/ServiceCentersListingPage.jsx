@@ -33,6 +33,19 @@ export function ServiceCentersListingPage() {
     });
 
     useEffect(() => {
+        if (typeof document !== 'undefined') {
+            document.title = 'Verified Appliance Service Centers Near You | Doorstep Hub';
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc) {
+                metaDesc.setAttribute(
+                    'content',
+                    'Find and book trusted nearby service centers for AC, washing machine, refrigerator, TV, and laptop repairs with transparent pricing on Doorstep Hub.'
+                );
+            }
+        }
+    }, []);
+
+    useEffect(() => {
         const fetchSlugs = async () => {
             try {
                 const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/get_slugs_by_serviceId/683daaa8f261c1548bdf7442`);
@@ -131,13 +144,12 @@ export function ServiceCentersListingPage() {
                     </button>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                           <div className="flex flex-col">
-        <h1 className="text-4xl md:text-3xl font-bold !text-white">
-            Book Verified Service Providers Nearby You
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold !text-white">
+            Verified Home Appliance Service Centers Near You
         </h1>
 
-        <p className="!text-white mt-2">
-           Book verified nearby service centers and repair professionals through DoorstepHub. Get fast, reliable, and affordable doorstep services for your home appliances.
-
+        <p className="!text-white/90 mt-2 max-w-2xl text-sm sm:text-base leading-relaxed">
+            Find and book trusted nearby service centers for AC, washing machine, refrigerator, TV, and laptop repairs. Compare ratings, transparent pricing, and fast doorstep service.
         </p>
     </div>
                         <div className="relative w-full md:w-96">
@@ -285,7 +297,10 @@ export function ServiceCentersListingPage() {
                                                     </div>
                                                 </div>
                                                 <div className="p-4 sm:p-5 flex flex-col flex-1">
-                                                    <h4 className="text-lg font-bold text-white mb-4 group-hover:text-[#04a99d] transition-colors line-clamp-1">
+                                                    <h4
+                                                        className="text-lg font-bold !text-[#0f172a] mb-4 group-hover:!text-[#037166] transition-colors line-clamp-1"
+                                                        style={{ color: '#0f172a', WebkitTextFillColor: '#0f172a' }}
+                                                    >
                                                         {store.name}
                                                     </h4>
                                                     {/* <p className="text-white/60 text-sm mb-4 flex items-center gap-2 line-clamp-1">

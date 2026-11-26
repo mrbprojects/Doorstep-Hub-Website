@@ -1,6 +1,6 @@
 export const metadata = {
   title: 'Service Partner Registration & Onboarding | Doorstep Hub',
-  description: 'Join Doorstep Hub as a verified service partner. Grow your business, get verified customer leads, and manage bookings.',
+  description: 'Register as a verified service partner on Doorstep Hub. Receive local customer bookings, manage jobs, and grow your service business with transparent payouts.',
   itunes: {
     appId: '6504071357',
     appArgument: 'https://doorstephub.com/service-partner',

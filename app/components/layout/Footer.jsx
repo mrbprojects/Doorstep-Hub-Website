@@ -248,7 +248,11 @@ export function Footer({ theme = {} }) {
             setGlobalSettings(data.policy);
           }
         })
-        .catch((err) => console.error('Error fetching global settings in footer:', err));
+        .catch((err) => {
+          if (err?.name !== 'AbortError') {
+            console.warn('Error fetching global settings in footer:', err);
+          }
+        });
     }
   }, [globalPolicy]);
 
@@ -279,7 +283,9 @@ export function Footer({ theme = {} }) {
         setServiceSlugs((prev) => ({ ...prev, appliances: data.appliancesSlug }));
         setShowHomeScreen(data.showHomeScreen);
       } catch (error) {
-        console.error('Error fetching footer data:', error);
+        if (error?.name !== 'AbortError') {
+          console.warn('Error fetching footer data:', error);
+        }
       } finally {
         if (!cancelled) setIsLoading(false);
       }

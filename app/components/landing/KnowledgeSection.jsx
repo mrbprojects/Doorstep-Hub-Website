@@ -495,7 +495,9 @@ export function KnowledgeSection({
           }
         }
       } catch (error) {
-        console.error('Error fetching Help Center articles:', error);
+        if (error?.name !== 'AbortError') {
+          console.warn('Error fetching Help Center articles:', error);
+        }
       } finally {
         if (isMounted) setLoading(false);
       }

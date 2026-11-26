@@ -149,19 +149,8 @@ export function NearbyHostelsSection({ router }) {
                         </p>
                     </div>
 
-                    {/* Right: 500+ Verified Badge + Landmark sketch & Callout + View All Link */}
+                    {/* Right: Landmark sketch & Callout + View All Link */}
                     <div className="flex items-center gap-3 shrink-0 self-start lg:self-end">
-                        {/* 500+ Verified Hostels Pill */}
-                        <div className="hidden sm:flex items-center gap-2 bg-white rounded-xl px-3 py-1.5 shadow-[0_2px_12px_rgba(0,121,111,0.06)] border border-[#E2F3EE]">
-                            <div className="w-7 h-7 rounded-full bg-[#DDF8F0] flex items-center justify-center text-[#00796F] shrink-0">
-                                <MapPin className="w-3.5 h-3.5 text-[#00796F]" />
-                            </div>
-                            <div className="flex flex-col leading-none">
-                                <span className="text-xs font-black text-[#102033]">500+</span>
-                                <span className="text-[9.5px] text-[#64748B] font-medium mt-0.5">Verified Hostels</span>
-                            </div>
-                        </div>
-
                         {/* Landmark Sketch & Handwritten Callout */}
                         <div className="hidden md:flex items-center gap-1.5 relative">
                             <Image

@@ -213,6 +213,12 @@ export default function PrivacyPolicyClient({ initialContent }) {
                                             <strong>Advertising Cookies (DoubleClick / DART):</strong> Google&apos;s use of advertising cookies enables it and its partners to serve ads to our users based on their visit to our sites and/or other sites across the Internet.
                                         </li>
                                         <li>
+                                            <strong>How Google Uses Your Data:</strong> To learn more about how Google collects and processes data when you use our site, please review <a href="https://www.google.com/policies/privacy/partners/" target="_blank" rel="noopener noreferrer" className="text-[#037166] font-semibold underline hover:text-[#025951] inline-flex items-center gap-1">How Google uses data when you use our partners&apos; sites or apps <ExternalLink className="w-3 h-3" /></a>.
+                                        </li>
+                                        <li>
+                                            <strong>Device &amp; Location Information:</strong> With your explicit permission, Doorstep Hub may use your device or approximate geographic location to connect you with nearby verified service professionals and relevant local listings over encrypted HTTPS connections.
+                                        </li>
+                                        <li>
                                             <strong>User Opt-Out Rights:</strong> Users may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="text-[#037166] font-semibold underline hover:text-[#025951] inline-flex items-center gap-1">Google Ads Settings <ExternalLink className="w-3 h-3" /></a>. Alternatively, users can opt out of a third-party vendor&apos;s use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-[#037166] font-semibold underline hover:text-[#025951] inline-flex items-center gap-1">www.aboutads.info <ExternalLink className="w-3 h-3" /></a>.
                                         </li>
                                     </ul>

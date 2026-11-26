@@ -397,29 +397,28 @@ export function HomePage() {
                 </div>
 
                 {/* Heading */}
-                <h1 className="mx-auto lg:mx-0 max-w-full text-2xl sm:text-4xl lg:text-[2.65rem] xl:text-[3rem] leading-[1.15] sm:leading-[1.18] font-extrabold tracking-tight text-[#0f172a]">
-                    <span className="block">
-                        Style That{" "}
+                <h1 className="mx-auto lg:mx-0 max-w-full text-[1.65rem] sm:text-4xl lg:text-[2.65rem] xl:text-[2.95rem] leading-[1.18] font-extrabold tracking-tight text-[#0f172a]">
+                    <span className="block sm:whitespace-nowrap">
+                        Salon &amp; Spa{" "}
                         <span className="bg-gradient-to-r from-[#c06c84] to-[#c05cff] bg-clip-text text-transparent">
-                            Shine.
+                            Services,
                         </span>
                     </span>
-                    <span className="block mt-1 sm:mt-1.5">
-                        Care That Makes Them{" "}
+                    <span className="block mt-1 sm:mt-1.5 sm:whitespace-nowrap">
+                        Pet Grooming{" "}
                         <span className="bg-gradient-to-r from-[#c06c84] to-[#c05cff] bg-clip-text text-transparent">
-                            Happy.
+                            at Home.
                         </span>
                     </span>
                 </h1>
 
                 {/* Description */}
-                <p className="mx-auto lg:mx-0 mt-2.5 sm:mt-3 max-w-md sm:max-w-xl text-sm sm:text-base leading-relaxed text-[#64748b]">
-                    Hair, beauty & grooming experts for you and your pets.
-                    At home or nearby centers.
+                <p className="mx-auto lg:mx-0 mt-3 max-w-md sm:max-w-xl text-sm sm:text-base leading-relaxed text-[#64748b]">
+                    Book certified hair stylists, beauty &amp; spa therapists, and pet grooming experts at your doorstep or nearby centers.
                 </p>
 
                 {/* CTA */}
-                <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5">
+                <div className="mt-5 sm:mt-6 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-2 sm:gap-3">
 
                     <motion.button
                         whileHover={{ scale: 1.02 }}
@@ -428,91 +427,47 @@ export function HomePage() {
                             setSelectedCategory(null);
                             setModalOpen(true);
                         }}
-                        className="flex h-11 sm:h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#741b5d] to-[#c7378f] px-6 sm:px-8 text-sm sm:text-base font-semibold text-white shadow-[0_10px_25px_rgba(199,55,143,0.25)] hover:shadow-lg transition-all"
+                        className="flex h-10 sm:h-11 items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-[#741b5d] to-[#c7378f] px-3.5 sm:px-5 text-xs sm:text-sm font-semibold text-white shadow-[0_10px_25px_rgba(199,55,143,0.25)] hover:shadow-lg transition-all whitespace-nowrap shrink-0"
                     >
                         Explore Services
-                        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <ChevronRight className="w-4 h-4" />
                     </motion.button>
 
-                    <div className="flex items-center gap-2">
-                        {/* App Store */}
-                        <motion.a
-                            whileHover={{ scale: 1.03 }}
-                            whileTap={{ scale: 0.97 }}
-                            href="https://apps.apple.com/app/id6475340236"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex h-10 sm:h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#7b1c63] to-[#d06297] px-3 shadow-md hover:shadow-lg transition-all"
-                        >
-                            <Image
-                                src="/apple2.png"
-                                alt="App Store"
-                                className="h-8 sm:h-9 object-contain brightness-0 invert"
-                             width={500} height={300} />
-                        </motion.a>
+                    {/* App Store */}
+                    <motion.a
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                        href="https://apps.apple.com/app/id6475340236"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex h-10 sm:h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#7b1c63] to-[#d06297] px-2.5 sm:px-3.5 shadow-md hover:shadow-lg transition-all shrink-0"
+                    >
+                        <Image
+                            src="/apple2.png"
+                            alt="App Store"
+                            className="h-6 sm:h-7 w-auto object-contain brightness-0 invert"
+                            width={120}
+                            height={36}
+                        />
+                    </motion.a>
 
-                        {/* Play Store */}
-                        <motion.a
-                            whileHover={{ scale: 1.03 }}
-                            whileTap={{ scale: 0.97 }}
-                            href="https://play.google.com/store/apps/details?id=com.doorstephub.customer"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex h-10 sm:h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#7b1c63] to-[#d06297] px-3 shadow-md hover:shadow-lg transition-all"
-                        >
-                            <Image
-                                src="/andriod1.png"
-                                alt="Google Play"
-                                className="h-8 sm:h-9 object-contain brightness-0 invert"
-                             width={500} height={300} />
-                        </motion.a>
-                    </div>
-                </div>
-
-                {/* ================= STATS ================= */}
-                <div className="mt-5 sm:mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-
-                    {[
-                        {
-                            icon: <Users className="w-4 h-4 sm:w-5 sm:h-5" />,
-                            value: '50K+',
-                            label: 'Happy Clients',
-                            color: 'from-pink-500 to-pink-400'
-                        },
-                        {
-                            icon: <Award className="w-4 h-4 sm:w-5 sm:h-5" />,
-                            value: '500+',
-                            label: 'Expert Staff',
-                            color: 'from-violet-500 to-fuchsia-400'
-                        },
-                        {
-                            icon: <Star className="w-4 h-4 sm:w-5 sm:h-5" />,
-                            value: '4.9',
-                            label: 'Avg Rating',
-                            color: 'from-rose-500 to-pink-400'
-                        },
-                        {
-                            icon: <PawPrint className="w-4 h-4 sm:w-5 sm:h-5" />,
-                            value: '10K+',
-                            label: 'Pets Groomed',
-                            color: 'from-purple-500 to-pink-400'
-                        }
-                    ].map((item, i) => (
-                        <div key={i} className="min-w-0 rounded-2xl bg-white/80 border border-[#f5edf3] sm:border-0 p-2.5 sm:p-0 text-center lg:text-left sm:bg-transparent shadow-sm sm:shadow-none">
-
-                            <div className={`mx-auto lg:mx-0 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-br ${item.color} text-white shadow-md mb-1.5 sm:mb-2`}>
-                                {item.icon}
-                            </div>
-
-                            <h3 className="text-xl sm:text-2xl lg:text-[1.85rem] leading-tight font-bold text-[#0f172a]">
-                                {item.value}
-                            </h3>
-
-                            <p className="mt-0.5 text-[11px] sm:text-xs text-[#64748b] font-medium leading-tight">
-                                {item.label}
-                            </p>
-                        </div>
-                    ))}
+                    {/* Play Store */}
+                    <motion.a
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                        href="https://play.google.com/store/apps/details?id=com.doorstephub.customer"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex h-10 sm:h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#7b1c63] to-[#d06297] px-2.5 sm:px-3.5 shadow-md hover:shadow-lg transition-all shrink-0"
+                    >
+                        <Image
+                            src="/andriod1.png"
+                            alt="Google Play"
+                            className="h-6 sm:h-7 w-auto object-contain brightness-0 invert"
+                            width={120}
+                            height={36}
+                        />
+                    </motion.a>
                 </div>
             </motion.div>
 

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react';
 import { useLocationContext } from '@/context/LocationContext';
 import { fetchCategories, fetchSubcategoriesByCategorySlug } from '@/lib/api';
+import { getImageUrl } from '@/config/env';
 
 const sectionCopy = {
   eyebrow: 'Categories',
@@ -17,8 +18,7 @@ const sectionCopy = {
 
 function resolveImage(src) {
   if (!src) return '';
-  if (src.startsWith('http')) return src;
-  return `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${src}`;
+  return getImageUrl(src, '');
 }
 
 

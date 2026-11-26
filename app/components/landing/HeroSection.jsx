@@ -351,8 +351,10 @@ export function HeroSection() {
           setServices([]);
         }
       } catch (err) {
-        console.error('Error fetching services:', err);
-        setError(err.message || 'Failed to load services');
+        if (err?.name !== 'AbortError') {
+          console.warn('Error fetching services:', err);
+          setError(err.message || 'Failed to load services');
+        }
       } finally {
         setLoading(false);
       }

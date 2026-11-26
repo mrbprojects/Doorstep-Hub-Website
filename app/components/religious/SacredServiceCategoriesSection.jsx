@@ -490,13 +490,13 @@ export default function SacredServiceCategoriesSection({
           </div>
 
           {/* Main Heading: Deep Purple + Saffron */}
-          <h2 className="font-serif font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[44px] text-[#4C124D] tracking-tight leading-tight mb-2 sm:mb-3">
-            Sacred Service <span className="text-[#D9550A]">Categories</span>
-          </h2>
+          <h1 className="font-serif font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[42px] text-[#4C124D] tracking-tight leading-tight mb-2 sm:mb-3">
+            Vedic Pooja, Homam &amp; <span className="text-[#D9550A]">Spiritual Services</span>
+          </h1>
 
           {/* Subtitle */}
           <p className="text-xs sm:text-sm md:text-base text-[#725C61] max-w-2xl font-normal leading-relaxed mb-3 sm:mb-4">
-            Browse divine categories and find the exact ritual or spiritual service you need.
+            Book certified pandits and experienced priests for home poojas, homams, life-event ceremonies, and astrology consultations with complete Vedic rituals.
           </p>
 
           {/* Centered Golden Lotus Divider */}
@@ -632,24 +632,17 @@ export default function SacredServiceCategoriesSection({
                     })}
                 </div>
 
-                {/* Bottom Diya & Floral Decoration Matching Reference (Desktop Only to keep Mobile Compact) */}
-                <div className="hidden lg:block pt-6 pb-2 select-none pointer-events-none">
-                  {/* Subtle lotus flourish line */}
-                  <div className="flex items-center justify-center mb-3 opacity-60">
-                    <div className="flex-1 h-[1px] bg-gradient-to-r from-transparent via-[#E2C4A2] to-transparent" />
-                    <GoldenLotusIcon className="w-3.5 h-3.5 text-[#D9550A] mx-2" />
-                    <div className="flex-1 h-[1px] bg-gradient-to-r from-transparent via-[#E2C4A2] to-transparent" />
+                {/* Bottom Corporate Devotional Icon Badge (Desktop Only to keep Mobile Compact) */}
+                <div className="hidden lg:flex flex-col items-center text-center pt-5 pb-3 px-4 mt-4 border-t border-[#E2C4A2]/60 select-none">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFF2DE] to-[#FFE4C4] border border-[#E7AD65]/60 flex items-center justify-center shadow-xs mb-2.5">
+                    <GoldenLotusIcon className="w-6 h-6 text-[#D9550A]" />
                   </div>
-
-                  {/* High Resolution Brass Diya with Jasmine & Pink Lotus */}
-                  <div className="relative w-full max-w-[280px] h-32 sm:h-36 mx-auto">
-                    <Image
-                      src="/religious/categories/sidebar-diya-lotus.webp"
-                      alt="Traditional Brass Diya with Jasmine and Pink Lotus"
-                      fill
-                      className="object-contain"
-                    />
-                  </div>
+                  <p className="text-xs font-bold text-[#4C124D] tracking-tight">
+                    Vedic &amp; Verified Rituals
+                  </p>
+                  <p className="text-[11px] text-[#725C61] mt-0.5 leading-snug">
+                    Certified pandits &amp; authentic samagri for every ceremony
+                  </p>
                 </div>
               </div>
             </div>

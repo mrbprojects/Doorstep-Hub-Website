@@ -16,10 +16,7 @@ export function SellBuyHeader({ categories: propCategories, onPostAdClick, setti
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
   const [activeHoverCat, setActiveHoverCat] = useState(null);
-  const [authToken] = useState(() => {
-    if (typeof window === 'undefined') return null;
-    try { return localStorage.getItem('auth_token'); } catch { return null; }
-  });
+  const [authToken, setAuthToken] = useState(null);
   const [systemSettings, setSystemSettings] = useState(propSettings || null);
   const [categories, setCategories] = useState(() => (propCategories && propCategories.length > 0 ? propCategories : []));
   const [prevPropCategories, setPrevPropCategories] = useState(propCategories);
@@ -37,13 +34,22 @@ export function SellBuyHeader({ categories: propCategories, onPostAdClick, setti
   const displayCategories = categories || [];
 
   // Location States
-  const [userLocation, setUserLocation] = useState(() => {
-    if (typeof window === 'undefined') return 'Hyderabad';
-    try { return localStorage.getItem('user_location') || 'Hyderabad'; } catch { return 'Hyderabad'; }
-  });
+  const [userLocation, setUserLocation] = useState('Hyderabad');
   const [locationMenuOpen, setLocationMenuOpen] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [citySearchQuery, setCitySearchQuery] = useState('');
+
+  // Sync client-only localStorage values after hydration to avoid SSR/client mismatch
+  useEffect(() => {
+    try {
+      const savedToken = localStorage.getItem('auth_token');
+      if (savedToken) setAuthToken(savedToken);
+      const savedLocation = localStorage.getItem('user_location');
+      if (savedLocation) setUserLocation(savedLocation);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     if (!systemSettings) {

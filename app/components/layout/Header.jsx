@@ -141,7 +141,9 @@ export function Header({ theme = {}, navItems = [] }) {
           setApiNavItems([]);
         }
       } catch (error) {
-        console.error("Failed to fetch nav data:", error);
+        if (error?.name !== 'AbortError') {
+          console.warn("Failed to fetch nav data:", error);
+        }
       }
     };
 

@@ -28,150 +28,121 @@ export function PartnerHero({
   onPartnerLogin
 }) {
   return (
-    <section className="relative overflow-hidden bg-white pt-4 sm:pt-6 lg:pt-8 pb-6 sm:pb-8 lg:pb-10 border-b border-[#E9F8F6]">
+    <section className="relative overflow-hidden bg-white pt-8 pb-6 sm:pt-10 sm:pb-8 lg:py-10 border-b border-slate-200/80">
       {/* ========================================================= */}
       {/* ATMOSPHERIC BACKGROUND DECORATIONS                        */}
       {/* ========================================================= */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
         {/* Soft mint radial gradient glow on right behind phone */}
-        <div className="absolute top-1/2 right-[5%] -translate-y-1/2 w-[650px] h-[650px] rounded-full bg-[#E9F8F6] blur-3xl opacity-80" />
-        <div className="absolute top-1/4 left-[15%] w-[450px] h-[450px] rounded-full bg-[#F0FAF8] blur-3xl opacity-60" />
+        <div className="absolute top-1/2 right-[5%] -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-[#E9F8F6] blur-3xl opacity-70" />
+        <div className="absolute top-1/4 left-[15%] w-[360px] h-[360px] rounded-full bg-[#F0FAF8] blur-3xl opacity-50" />
 
         {/* Subtle grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,140,128,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,140,128,0.03)_1px,transparent_1px)] bg-[size:48px_48px]" />
-
-        {/* Dotted matrix decoration top right */}
-        <div className="hidden lg:block absolute top-8 right-12 w-28 h-20 opacity-30">
-          <svg width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="hero-partner-dots" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1.5" fill="#008C80" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#hero-partner-dots)" />
-          </svg>
-        </div>
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(3,113,102,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(3,113,102,0.03)_1px,transparent_1px)] bg-[size:44px_44px]" />
       </div>
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 xl:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center">
           
           {/* ========================================================= */}
           {/* LEFT COLUMN: HERO CONTENT, BENEFITS, CTAS, PROOF          */}
           {/* ========================================================= */}
-          <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-center text-left space-y-3.5 sm:space-y-4 lg:space-y-5">
+          <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-center text-left space-y-3 sm:space-y-3.5">
             
             {/* 1. TOP TRUST BADGE */}
             <div>
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#E9F8F6] border border-[#BCE3DE] shadow-2xs">
-                <Star className="w-3.5 h-3.5 fill-[#008C80] text-[#008C80]" />
-                <span className="text-[11px] sm:text-xs font-bold text-[#008C80] tracking-wide">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-[#037166]/20 shadow-2xs">
+                <Star className="w-3.5 h-3.5 fill-[#037166] text-[#037166]" />
+                <span className="text-[11px] sm:text-xs font-semibold text-[#037166] tracking-wide">
                   Join 700+ Verified Professionals
                 </span>
               </div>
             </div>
 
-            {/* 2. MAIN HEADLINE WITH UPWARD GROWTH GRAPH */}
+            {/* 2. MAIN HEADLINE (2 Lines, SEO Optimized) */}
             <div className="relative">
-              {/* Upward Growth Graph Decoration behind title on the right */}
-              <div className="hidden sm:block absolute right-2 -top-5 sm:right-4 sm:-top-6 w-28 h-24 sm:w-32 sm:h-28 pointer-events-none select-none opacity-40" aria-hidden="true">
-                <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  {/* Bar charts */}
-                  <rect x="25" y="70" width="16" height="40" rx="3" fill="#BCE3DE" />
-                  <rect x="50" y="50" width="16" height="60" rx="3" fill="#8DD3C8" />
-                  <rect x="75" y="30" width="16" height="80" rx="3" fill="#47B9A9" />
-                  <rect x="100" y="10" width="16" height="100" rx="3" fill="#008C80" />
-                  {/* Arrow curving up */}
-                  <path d="M15 95 C 45 85, 75 55, 115 15" stroke="#008C80" strokeWidth="4.5" strokeLinecap="round" />
-                  <path d="M95 12 L 118 13 L 117 36" stroke="#008C80" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="#008C80" />
-                </svg>
-              </div>
-
-              <h1 className="text-3xl xs:text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.5rem] font-black text-[#101828] tracking-tight leading-[1.08]">
-                Get More Jobs.
-                <br />
-                <span className="text-[#008C80]">
-                  Grow Your Business
+              <h1 className="text-[1.65rem] sm:text-4xl lg:text-[2.45rem] xl:text-[2.7rem] font-extrabold text-[#0F172A] tracking-tight leading-[1.16]">
+                <span className="block sm:whitespace-nowrap">
+                  Partner with Doorstep Hub
                 </span>
-                <br />
-                <span className="text-[#008C80]">
-                  with Doorstep Hub
+                <span className="block sm:whitespace-nowrap text-[#037166] mt-0.5">
+                  Get Verified Service Jobs
                 </span>
               </h1>
 
-              <p className="mt-2.5 sm:mt-3 text-[#475467] text-sm sm:text-base font-normal leading-relaxed max-w-xl">
-                Join thousands of service partners who get more bookings, earn higher income, and build a successful business with Doorstep Hub.
+              <p className="mt-2 sm:mt-2.5 text-slate-600 text-sm sm:text-[15px] font-normal leading-relaxed max-w-xl">
+                Register as a verified technician or service business on Doorstep Hub to receive steady customer bookings, manage schedules, and track payouts.
               </p>
             </div>
 
-            {/* 3. THREE CORE BENEFITS (Horizontal on desktop, stacked on mobile) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-0.5">
+            {/* 3. THREE CORE BENEFITS (Corporate Cards) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-0.5">
               {/* Benefit 1 */}
-              <div className="flex items-start gap-2.5">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#DEF2EF] border border-[#BCE3DE] flex items-center justify-center shrink-0 shadow-2xs">
-                  <Users className="w-4 h-4 sm:w-5 sm:h-5 text-[#008C80]" />
+              <div className="flex items-start gap-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#037166]/10 border border-[#037166]/20 flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4 text-[#037166]" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-xs sm:text-[13px] font-extrabold text-[#101828] leading-tight">
-                    Get More Service Requests
+                  <h4 className="text-xs font-bold text-[#0F172A] leading-tight">
+                    Verified Requests
                   </h4>
-                  <p className="text-[11px] text-[#667085] leading-snug mt-0.5">
-                    We bring customers to you.
+                  <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                    Steady local customer leads.
                   </p>
                 </div>
               </div>
 
               {/* Benefit 2 */}
-              <div className="flex items-start gap-2.5">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#DEF2EF] border border-[#BCE3DE] flex items-center justify-center shrink-0 shadow-2xs">
-                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#008C80]" />
+              <div className="flex items-start gap-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#037166]/10 border border-[#037166]/20 flex items-center justify-center shrink-0">
+                  <Calendar className="w-4 h-4 text-[#037166]" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-xs sm:text-[13px] font-extrabold text-[#101828] leading-tight">
-                    Manage Bookings Easily
+                  <h4 className="text-xs font-bold text-[#0F172A] leading-tight">
+                    Smart Scheduling
                   </h4>
-                  <p className="text-[11px] text-[#667085] leading-snug mt-0.5">
-                    View, accept and manage jobs on the go.
+                  <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                    Manage jobs on the go.
                   </p>
                 </div>
               </div>
 
               {/* Benefit 3 */}
-              <div className="flex items-start gap-2.5">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#DEF2EF] border border-[#BCE3DE] flex items-center justify-center shrink-0 shadow-2xs">
-                  <IndianRupee className="w-4 h-4 sm:w-5 sm:h-5 text-[#008C80]" />
+              <div className="flex items-start gap-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#037166]/10 border border-[#037166]/20 flex items-center justify-center shrink-0">
+                  <IndianRupee className="w-4 h-4 text-[#037166]" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-xs sm:text-[13px] font-extrabold text-[#101828] leading-tight">
-                    Increase Your Earnings
+                  <h4 className="text-xs font-bold text-[#0F172A] leading-tight">
+                    Direct Payouts
                   </h4>
-                  <p className="text-[11px] text-[#667085] leading-snug mt-0.5">
-                    More opportunities for higher income.
+                  <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                    Transparent weekly earnings.
                   </p>
                 </div>
               </div>
             </div>
 
             {/* 4. PRIMARY CTAS: GOOGLE PLAY + APP STORE + PARTNER LOGIN */}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 pt-0.5">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5">
               {/* Google Play Button */}
               {appLinks?.android && (
                 <a
                   href={appLinks.android}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="app-store-badge inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 bg-[#0A0A0A] hover:bg-[#1A1A1A] text-white rounded-xl shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
+                  className="app-store-badge inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl shadow-xs transition-all h-[42px]"
                   title="Download Doorstep Hub Partner App on Google Play"
                 >
-                  <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none">
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none">
                     <path d="M3.608 1.636a1.442 1.442 0 0 0-.358.988v18.752c0 .385.127.733.358.988l.056.056 10.5-10.428v-.248L3.664 1.58l-.056.056Z" fill="#2196F3"/>
                     <path d="M17.664 15.492l-3.5-3.48v-.248l3.5-3.48.08.046 4.148 2.357c1.184.673 1.184 1.774 0 2.447l-4.148 2.358-.08.046Z" fill="#FFC107"/>
                     <path d="M14.244 11.764L3.608 22.364c.389.412 1.05.464 1.79.043l12.346-7.015-3.5-3.628Z" fill="#F44336"/>
                     <path d="M14.244 11.764l3.5-3.628L5.398 1.121c-.74-.421-1.401-.369-1.79.043l10.636 10.6Z" fill="#4CAF50"/>
                   </svg>
                   <div className="flex flex-col text-left leading-none">
-                    <span className="text-[9px] uppercase tracking-wider text-slate-300">GET IT ON</span>
-                    <span className="text-sm font-bold text-white tracking-tight mt-0.5">Google Play</span>
+                    <span className="text-[8px] uppercase tracking-wider text-slate-300">GET IT ON</span>
+                    <span className="text-xs sm:text-sm font-bold text-white tracking-tight mt-0.5">Google Play</span>
                   </div>
                 </a>
               )}
@@ -182,15 +153,15 @@ export function PartnerHero({
                   href={appLinks.ios}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="app-store-badge inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 bg-[#0A0A0A] hover:bg-[#1A1A1A] text-white rounded-xl shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
+                  className="app-store-badge inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl shadow-xs transition-all h-[42px]"
                   title="Download Doorstep Hub Partner App on the App Store"
                 >
-                  <svg className="w-6 h-6 shrink-0 fill-current text-white" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0 fill-current text-white" viewBox="0 0 24 24">
                     <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.64-.78 1.08-1.86.96-2.84-.93.04-2.05.62-2.7 1.39-.58.67-1.08 1.76-.95 2.82 1.04.08 2.06-.59 2.69-1.37z"/>
                   </svg>
                   <div className="flex flex-col text-left leading-none">
-                    <span className="text-[9px] text-slate-300">Download on the</span>
-                    <span className="text-sm font-bold text-white tracking-tight mt-0.5">App Store</span>
+                    <span className="text-[8px] text-slate-300">Download on the</span>
+                    <span className="text-xs sm:text-sm font-bold text-white tracking-tight mt-0.5">App Store</span>
                   </div>
                 </a>
               )}
@@ -199,7 +170,7 @@ export function PartnerHero({
               <button
                 type="button"
                 onClick={onPartnerLogin}
-                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl border-2 border-[#008C80] bg-white text-[#008C80] hover:bg-[#008C80] hover:text-white font-bold text-xs sm:text-sm shadow-2xs hover:shadow-sm transition-all active:scale-98 cursor-pointer h-[40px] sm:h-[44px]"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-[#037166] bg-[#037166] text-white hover:bg-[#025951] font-semibold text-xs sm:text-sm shadow-xs transition-all cursor-pointer h-[42px]"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Partner Login</span>
@@ -207,39 +178,40 @@ export function PartnerHero({
             </div>
 
             {/* 5. METRICS ROW: 700+ | 98% | ₹74,000+ */}
-            <div className="flex items-center gap-4 sm:gap-8 pt-1.5 border-t border-slate-100">
+            <div className="flex items-center gap-4 sm:gap-7 pt-2 border-t border-slate-100">
               <div>
-                <div className="text-xl sm:text-2xl lg:text-3xl font-black text-[#101828] leading-none mb-0.5">
+                <div className="text-lg sm:text-2xl font-extrabold text-[#0F172A] leading-none mb-0.5">
                   700+
                 </div>
-                <span className="text-[11px] sm:text-xs font-semibold text-[#667085]">Active Partners</span>
+                <span className="text-[11px] font-medium text-slate-500">Active Partners</span>
               </div>
 
-              <div className="h-7 sm:h-8 w-px bg-slate-200" />
+              <div className="h-7 w-px bg-slate-200" />
 
               <div>
-                <div className="text-xl sm:text-2xl lg:text-3xl font-black text-[#101828] leading-none mb-0.5">
+                <div className="text-lg sm:text-2xl font-extrabold text-[#0F172A] leading-none mb-0.5">
                   98%
                 </div>
-                <span className="text-[11px] sm:text-xs font-semibold text-[#667085]">Success Rate</span>
+                <span className="text-[11px] font-medium text-slate-500">Success Rate</span>
               </div>
 
-              <div className="h-7 sm:h-8 w-px bg-slate-200" />
+              <div className="h-7 w-px bg-slate-200" />
 
               <div>
-                <div className="text-xl sm:text-2xl lg:text-3xl font-black text-[#008C80] leading-none mb-0.5">
+                <div className="text-lg sm:text-2xl font-extrabold text-[#037166] leading-none mb-0.5">
                   ₹74,000+
                 </div>
-                <span className="text-[11px] sm:text-xs font-semibold text-[#667085]">Highest Monthly Earning</span>
+                <span className="text-[11px] font-medium text-slate-500">Highest Monthly Earning</span>
               </div>
             </div>
 
           </div>
 
           {/* ========================================================= */}
-          {/* RIGHT COLUMN: 3D PARTNER PHONE MOCKUP WITH 4 CALLOUT CARDS*/}
+          {/* RIGHT COLUMN: COMPACT 3D PARTNER PHONE MOCKUP             */}
           {/* ========================================================= */}
-          <div className="lg:col-span-6 xl:col-span-5 relative flex items-center justify-center pt-2 pb-4 sm:pt-4 sm:pb-6 lg:py-2">
+          <div className="lg:col-span-6 xl:col-span-5 relative flex items-center justify-center h-[380px] sm:h-[415px] lg:h-[445px] mt-2 lg:mt-0">
+            <div className="relative w-full max-w-[500px] flex items-center justify-center scale-[0.62] sm:scale-[0.68] lg:scale-[0.72] xl:scale-[0.76] origin-center">
             
             {/* SVG Connector Lines (Desktop Only) */}
             <div className="hidden xl:block absolute inset-0 pointer-events-none z-10" aria-hidden="true">
@@ -267,7 +239,7 @@ export function PartnerHero({
             </div>
 
             {/* CALLOUT CARD 1: TOP-LEFT (More Bookings) */}
-            <div className="hidden xl:flex app-callout-card absolute -left-12 top-16 z-20 bg-white border border-[#BCE3DE]/60 rounded-2xl p-3.5 shadow-[0_8px_24px_-4px_rgba(0,140,128,0.12)] items-center gap-3 w-56">
+            <div className="hidden xl:flex app-callout-card absolute -left-8 top-16 z-20 bg-white border border-[#BCE3DE]/60 rounded-2xl p-3.5 shadow-[0_8px_24px_-4px_rgba(0,140,128,0.12)] items-center gap-3 w-52">
               <div className="w-10 h-10 rounded-xl bg-[#DEF2EF] border border-[#BCE3DE] flex items-center justify-center shrink-0">
                 <Target className="w-5 h-5 text-[#008C80]" />
               </div>
@@ -278,7 +250,7 @@ export function PartnerHero({
             </div>
 
             {/* CALLOUT CARD 2: BOTTOM-LEFT (Higher Earnings) */}
-            <div className="hidden xl:flex app-callout-card absolute -left-10 top-72 z-20 bg-white border border-[#BCE3DE]/60 rounded-2xl p-3.5 shadow-[0_8px_24px_-4px_rgba(0,140,128,0.12)] items-center gap-3 w-56">
+            <div className="hidden xl:flex app-callout-card absolute -left-6 top-72 z-20 bg-white border border-[#BCE3DE]/60 rounded-2xl p-3.5 shadow-[0_8px_24px_-4px_rgba(0,140,128,0.12)] items-center gap-3 w-52">
               <div className="w-10 h-10 rounded-xl bg-[#DEF2EF] border border-[#BCE3DE] flex items-center justify-center shrink-0">
                 <IndianRupee className="w-5 h-5 text-[#008C80]" />
               </div>
@@ -289,7 +261,7 @@ export function PartnerHero({
             </div>
 
             {/* CALLOUT CARD 3: TOP-RIGHT (Trusted Platform) */}
-            <div className="hidden xl:flex app-callout-card absolute -right-12 top-20 z-20 bg-white border border-[#BCE3DE]/60 rounded-2xl p-3.5 shadow-[0_8px_24px_-4px_rgba(0,140,128,0.12)] items-center gap-3 w-56">
+            <div className="hidden xl:flex app-callout-card absolute -right-8 top-20 z-20 bg-white border border-[#BCE3DE]/60 rounded-2xl p-3.5 shadow-[0_8px_24px_-4px_rgba(0,140,128,0.12)] items-center gap-3 w-52">
               <div className="w-10 h-10 rounded-xl bg-[#DEF2EF] border border-[#BCE3DE] flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5 text-[#008C80]" />
               </div>
@@ -300,7 +272,7 @@ export function PartnerHero({
             </div>
 
             {/* CALLOUT CARD 4: BOTTOM-RIGHT (Flexible Work Schedule) */}
-            <div className="hidden xl:flex app-callout-card absolute -right-10 top-76 z-20 bg-white border border-[#BCE3DE]/60 rounded-2xl p-3.5 shadow-[0_8px_24px_-4px_rgba(0,140,128,0.12)] items-center gap-3 w-56">
+            <div className="hidden xl:flex app-callout-card absolute -right-6 top-76 z-20 bg-white border border-[#BCE3DE]/60 rounded-2xl p-3.5 shadow-[0_8px_24px_-4px_rgba(0,140,128,0.12)] items-center gap-3 w-52">
               <div className="w-10 h-10 rounded-xl bg-[#DEF2EF] border border-[#BCE3DE] flex items-center justify-center shrink-0">
                 <Clock className="w-5 h-5 text-[#008C80]" />
               </div>
@@ -497,6 +469,7 @@ export function PartnerHero({
               </div>
 
             </div>
+            </div>
 
           </div>
 
@@ -506,7 +479,7 @@ export function PartnerHero({
         {/* MOBILE & TABLET ONLY: 4 CALLOUT CARDS IN 2x2 GRID         */}
         {/* (Rendered cleanly below on screens < 1280px)              */}
         {/* ========================================================= */}
-        <div className="xl:hidden mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="xl:hidden mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
           <div className="app-callout-card bg-white border border-[#BCE3DE]/60 rounded-xl p-3 sm:p-3.5 shadow-2xs flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-[#DEF2EF] border border-[#BCE3DE] flex items-center justify-center shrink-0">
               <Target className="w-4 h-4 text-[#008C80]" />

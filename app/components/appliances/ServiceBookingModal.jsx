@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronRight, ArrowLeft, Search, Loader2, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocationContext } from '@/context/LocationContext';
+import { getImageUrl } from '@/config/env';
 
 export function ServiceBookingModal({ isOpen, onClose }) {
     const router = useRouter();
@@ -231,7 +232,7 @@ export function ServiceBookingModal({ isOpen, onClose }) {
                                         >
                                             <div className="w-16 h-16 rounded-2xl bg-gray-50 overflow-hidden flex-shrink-0 border border-gray-100 group-hover:border-[#037166]/20 transition-colors">
                                                 <Image
-                                                    src={sub.image?.startsWith('http') ? sub.image : `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${sub.image}`}
+                                                    src={getImageUrl(sub.image)}
                                                     alt={sub.name}
                                                     className="w-full h-full object-cover transition-transform group-hover:scale-110"
                                                     onError={(e) => {

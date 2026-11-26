@@ -401,7 +401,7 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
                 subtitle: sub.title || sub.description || `Expert doorstep repair & service for ${sub.name}`,
                 icon: sub.image ? (
                   <Image
-                    src={sub.image.startsWith('http') ? sub.image : `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${sub.image}`}
+                    src={getImageUrl(sub.image)}
                     alt={sub.name}
                     className="w-7 h-7 object-contain rounded-lg"
                    width={28} height={28} />

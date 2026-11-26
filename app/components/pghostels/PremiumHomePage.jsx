@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import {
     MapPin, Search, Users, Home, Bed, Sparkles, Star, ChevronRight, ChevronLeft,
     Wifi, Utensils, Check,
-    Zap, Percent
+    Zap, Percent, ShieldCheck, Wallet, Briefcase, SlidersHorizontal, KeyRound
 } from 'lucide-react';
 import { QuestionnaireModal } from '@/components/pghostels/QuestionnaireModal';
 import { useLocationContext } from '@/context/LocationContext';
@@ -335,19 +335,6 @@ export function PremiumHomePage() {
                                         <span className="text-[11px] sm:text-xs font-bold text-white tracking-tight mt-0.5">Google Play</span>
                                     </div>
                                 </a>
-
-                                {/* 10,000+ Happy Students */}
-                                <div className="flex items-center gap-2.5 pl-1 shrink-0">
-                                    <Image
-                                        src="/pghostels/student-avatars-transparent.png"
-                                        alt="Happy Students"
-                                        className="h-7 sm:h-8 w-auto object-contain"
-                                     width={500} height={300} />
-                                    <div className="flex flex-col text-left leading-none">
-                                        <span className="text-xs sm:text-sm font-extrabold text-[#102033]">10,000+</span>
-                                        <span className="text-[10px] sm:text-[11px] font-medium text-[#64748B] mt-0.5">Happy Students</span>
-                                    </div>
-                                </div>
                             </motion.div>
                         </motion.div>
 
@@ -398,9 +385,6 @@ export function PremiumHomePage() {
             {/* Top Deals Section */}
             <TopDealsSection router={router} />
 
-            {/* How It Works */}
-            <HowItWorksSection />
-
             {/* Testimonials */}
             {/* <TestimonialsSection testimonials={testimonials} /> */}
 
@@ -409,6 +393,9 @@ export function PremiumHomePage() {
 
             {/* Help Center Section - PG & Hostel Articles */}
             <KnowledgeSection vertical="pg-hostel" showNewsletter={false} />
+
+            {/* How It Works */}
+            <HowItWorksSection />
 
             {/* App Download Section (same as Home page) */}
             <AppDownload />
@@ -428,25 +415,55 @@ export function PremiumHomePage() {
 }
 
 
-// Top Deals Section (Exclusive Offers) - High Quality Native UI
+// Top Deals Section (Exclusive Offers) - Corporate Native UI
 function TopDealsSection({ router }) {
+    const dealCards = [
+        {
+            tag: 'INSTANT MOVE-IN',
+            title: 'Zero Deposit Options',
+            description: 'Move in immediately with zero security deposit',
+            icon: <ShieldCheck className="w-6 h-6 text-white stroke-[2]" />,
+            gradient: 'from-[#5B3DF5] via-[#4F32D6] to-[#3B21B5]',
+            shadow: 'shadow-[0_8px_24px_rgba(79,50,214,0.20)] hover:shadow-[0_12px_30px_rgba(79,50,214,0.30)]',
+            arrowColor: 'text-[#4F32D6]',
+        },
+        {
+            tag: 'FLEXIBLE PLANS',
+            title: 'Without Meals PGs',
+            description: 'Pay only for your stay with flexible meal choices',
+            icon: <Wallet className="w-6 h-6 text-white stroke-[2]" />,
+            gradient: 'from-[#F97316] via-[#EA580C] to-[#C2410C]',
+            shadow: 'shadow-[0_8px_24px_rgba(234,88,12,0.20)] hover:shadow-[0_12px_30px_rgba(234,88,12,0.30)]',
+            arrowColor: 'text-[#EA580C]',
+        },
+        {
+            tag: 'WORK-READY STAYS',
+            title: 'Best for Professionals',
+            description: 'High-speed Wi-Fi, ergonomic desks & quiet rooms',
+            icon: <Briefcase className="w-6 h-6 text-white stroke-[2]" />,
+            gradient: 'from-[#037166] via-[#04887B] to-[#025951]',
+            shadow: 'shadow-[0_8px_24px_rgba(3,113,102,0.20)] hover:shadow-[0_12px_30px_rgba(3,113,102,0.30)]',
+            arrowColor: 'text-[#037166]',
+        },
+    ];
+
     return (
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#EBF7F4] via-[#F4FCF9] to-[#F8FCFA] py-5 sm:py-6 border-b border-[#DDF4EC]">
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#EBF7F4] via-[#F4FCF9] to-[#F8FCFA] py-6 sm:py-8 border-b border-[#DDF4EC]">
             <div className="max-w-[1320px] mx-auto px-4 sm:px-6 relative z-10">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 mb-3.5 sm:mb-4">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 mb-5">
                     <div>
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DDF8F0] border border-[#BCEEDA] shadow-xs mb-1.5">
-                            <Sparkles className="w-3.5 h-3.5 text-[#00695C]" />
-                            <span className="text-[10.5px] font-bold text-[#00695C] uppercase tracking-wider">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF8F0] border border-[#BCEEDA] shadow-2xs mb-2">
+                            <Sparkles className="w-3.5 h-3.5 text-[#037166]" />
+                            <span className="text-[11px] font-bold text-[#037166] uppercase tracking-wider">
                                 Top Deals
                             </span>
                         </div>
-                        <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-black text-[#102033] tracking-tight leading-tight mb-0.5">
-                            Exclusive Offers
+                        <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-[#0F172A] tracking-tight leading-tight mb-1">
+                            Exclusive PG &amp; Hostel Deals
                         </h2>
-                        <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed">
-                            Special pricing and curated perks just for you ✨
+                        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed max-w-2xl">
+                            Verified zero-deposit rooms, flexible meal plans, and work-ready coliving spaces tailored for students and professionals.
                         </p>
                     </div>
 
@@ -456,240 +473,128 @@ function TopDealsSection({ router }) {
                             src="/pghostels/callout_save_more_transparent.png"
                             alt="Save more on your stay!"
                             className="h-9 sm:h-11 w-auto object-contain"
-                         width={500} height={300} />
+                            width={500}
+                            height={300}
+                        />
                     </div>
                 </div>
 
-                {/* 3 Native High-Resolution Offer Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
-                    {/* Card 1: Zero Deposit Options */}
-                    <motion.div
-                        whileHover={{ y: -3, scale: 1.01 }}
-                        transition={{ duration: 0.2 }}
-                        onClick={() => router.push('/pghostels/listings/all')}
-                        className="group relative rounded-2xl overflow-hidden cursor-pointer bg-gradient-to-r from-[#9747FF] via-[#7B3FE4] to-[#5138E8] h-[105px] sm:h-[110px] p-3 sm:p-3.5 flex items-center justify-between shadow-[0_4px_16px_rgba(151,71,255,0.22)] hover:shadow-[0_8px_24px_rgba(151,71,255,0.32)] transition-all"
-                    >
-                        <div className="flex items-center gap-2.5 min-w-0 pr-1 h-full">
-                            {/* Student cutout & house icon */}
-                            <div className="relative shrink-0 flex items-center h-full">
-                                <Image
-                                    src="/pghostels/girl_books_sharp.png"
-                                    alt="Student"
-                                    className="h-[95px] w-auto object-contain -ml-2 shrink-0 drop-shadow-sm select-none"
-                                 width={500} height={300} />
-                                <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 -ml-1 shadow-xs">
-                                    <Home className="w-4 h-4 stroke-[2.5]" />
+                {/* 3 Corporate Icon Offer Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5">
+                    {dealCards.map((card) => (
+                        <motion.div
+                            key={card.title}
+                            whileHover={{ y: -3, scale: 1.01 }}
+                            transition={{ duration: 0.2 }}
+                            onClick={() => router.push('/pghostels/listings/all')}
+                            className={`group relative rounded-2xl overflow-hidden cursor-pointer bg-gradient-to-br ${card.gradient} border border-white/15 min-h-[108px] p-4 sm:p-5 flex items-center justify-between gap-3 ${card.shadow} transition-all`}
+                        >
+                            <div className="pointer-events-none absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-xl" />
+
+                            <div className="flex items-center gap-3.5 min-w-0">
+                                <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0 shadow-xs">
+                                    {card.icon}
+                                </div>
+
+                                <div className="min-w-0 flex flex-col justify-center">
+                                    <span className="text-[10px] font-bold text-white/80 uppercase tracking-widest mb-1 leading-none">
+                                        {card.tag}
+                                    </span>
+                                    <h3 className="text-base sm:text-[17px] font-bold text-white leading-tight truncate">
+                                        {card.title}
+                                    </h3>
+                                    <p className="text-xs text-white/85 font-medium line-clamp-1 mt-1">
+                                        {card.description}
+                                    </p>
                                 </div>
                             </div>
 
-                            {/* Text */}
-                            <div className="min-w-0 flex flex-col justify-center">
-                                <span className="text-[9.5px] font-black text-white/80 uppercase tracking-wider mb-0.5 leading-none">
-                                    INSTANT MOVE-IN
-                                </span>
-                                <h4 className="text-[15px] sm:text-[16px] font-black text-white leading-tight truncate">
-                                    Zero Deposit Options
-                                </h4>
-                                <p className="text-[11px] text-white/90 font-medium line-clamp-1 mt-0.5">
-                                    Move in without hefty deposits
-                                </p>
+                            <div className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+                                <ChevronRight className={`w-4 h-4 stroke-[2.5] ${card.arrowColor}`} />
                             </div>
-                        </div>
-
-                        <div className="w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center shrink-0 ml-1 group-hover:scale-105 transition-transform">
-                            <ChevronRight className="w-3.5 h-3.5 stroke-[2.5] text-[#5138E8]" />
-                        </div>
-                    </motion.div>
-
-                    {/* Card 2: Without Meals PGs */}
-                    <motion.div
-                        whileHover={{ y: -3, scale: 1.01 }}
-                        transition={{ duration: 0.2 }}
-                        onClick={() => router.push('/pghostels/listings/all')}
-                        className="group relative rounded-2xl overflow-hidden cursor-pointer bg-gradient-to-r from-[#FF8B20] via-[#F57C00] to-[#E85B00] h-[105px] sm:h-[110px] p-3 sm:p-3.5 flex items-center justify-between shadow-[0_4px_16px_rgba(255,139,32,0.22)] hover:shadow-[0_8px_24px_rgba(255,139,32,0.32)] transition-all"
-                    >
-                        <div className="flex items-center gap-2.5 min-w-0 h-full">
-                            {/* Plate icon */}
-                            <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-xs">
-                                <Utensils className="w-4 h-4 stroke-[2.5]" />
-                            </div>
-
-                            {/* Text */}
-                            <div className="min-w-0 flex flex-col justify-center">
-                                <span className="text-[9.5px] font-black text-white/80 uppercase tracking-wider mb-0.5 leading-none">
-                                    SAVE BIG
-                                </span>
-                                <h4 className="text-[15px] sm:text-[16px] font-black text-white leading-tight truncate">
-                                    Without Meals PGs
-                                </h4>
-                                <p className="text-[11px] text-white/90 font-medium line-clamp-1 mt-0.5">
-                                    Budget-friendly flexible options
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Right: Food Bowls & Arrow */}
-                        <div className="flex items-center gap-1.5 shrink-0 ml-1">
-                            <Image
-                                src="/pghostels/food_bowls_sharp.png"
-                                alt="Meals"
-                                className="h-14 sm:h-16 w-auto object-contain drop-shadow-sm select-none"
-                             width={500} height={300} />
-                            <div className="w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                <ChevronRight className="w-3.5 h-3.5 stroke-[2.5] text-[#E85B00]" />
-                            </div>
-                        </div>
-                    </motion.div>
-
-                    {/* Card 3: Best for Professionals */}
-                    <motion.div
-                        whileHover={{ y: -3, scale: 1.01 }}
-                        transition={{ duration: 0.2 }}
-                        onClick={() => router.push('/pghostels/listings/all')}
-                        className="group relative rounded-2xl overflow-hidden cursor-pointer bg-gradient-to-r from-[#08A98F] via-[#05967E] to-[#006B61] h-[105px] sm:h-[110px] p-3 sm:p-3.5 flex items-center justify-between shadow-[0_4px_16px_rgba(8,169,143,0.22)] hover:shadow-[0_8px_24px_rgba(8,169,143,0.32)] transition-all"
-                    >
-                        <div className="flex items-center gap-2.5 min-w-0 pr-1 h-full">
-                            {/* Desk setup photo */}
-                            <Image
-                                src="/pghostels/laptop_desk_sharp.png"
-                                alt="Desk setup"
-                                className="h-[95px] w-auto object-contain -ml-2 shrink-0 drop-shadow-sm select-none"
-                             width={500} height={300} />
-
-                            {/* Text */}
-                            <div className="min-w-0 flex flex-col justify-center">
-                                <span className="text-[9.5px] font-black text-white/80 uppercase tracking-wider mb-0.5 leading-none">
-                                    WORK FRIENDLY
-                                </span>
-                                <h4 className="text-[15px] sm:text-[16px] font-black text-white leading-tight truncate">
-                                    Best for Professionals
-                                </h4>
-                                <p className="text-[11px] text-white/90 font-medium line-clamp-1 mt-0.5">
-                                    High-speed WiFi & desk setup
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center shrink-0 ml-1 group-hover:scale-105 transition-transform">
-                            <ChevronRight className="w-3.5 h-3.5 stroke-[2.5] text-[#006B61]" />
-                        </div>
-                    </motion.div>
+                        </motion.div>
+                    ))}
                 </div>
             </div>
         </section>
     );
 }
 
-// How It Works Section (Book in 3 Simple Steps) - High Quality Native UI
+// How It Works Section (Book Your PG or Hostel in 3 Simple Steps) - Corporate Native UI
 function HowItWorksSection() {
+    const steps = [
+        {
+            step: 'STEP 01',
+            title: 'Select Your Stay',
+            description: 'Filter verified PGs, hostels, or coliving spaces by location, room type, and budget.',
+            icon: <Search className="w-5 h-5 stroke-[2]" />,
+        },
+        {
+            step: 'STEP 02',
+            title: 'Compare Amenities & Pricing',
+            description: 'Review authentic room photos, meal plans, Wi-Fi speeds, and transparent monthly rates.',
+            icon: <SlidersHorizontal className="w-5 h-5 stroke-[2]" />,
+        },
+        {
+            step: 'STEP 03',
+            title: 'Book & Move In',
+            description: 'Confirm your room online with instant booking confirmation and hassle-free check-in.',
+            icon: <KeyRound className="w-5 h-5 stroke-[2]" />,
+        },
+    ];
+
     return (
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#F2FBF9] via-[#FAFDFD] to-[#F5FCFA] py-6 sm:py-8 border-b border-[#DDF4EC]">
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#F2FBF9] via-[#FAFDFD] to-[#F5FCFA] py-8 sm:py-10 border-b border-[#DDF4EC]">
             <div className="max-w-[1320px] mx-auto px-4 sm:px-6 relative z-10">
                 {/* Heading */}
-                <div className="text-center max-w-xl mx-auto mb-4 sm:mb-6">
-                    <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-black text-[#102033] tracking-tight leading-tight mb-0.5">
-                        Book in 3 Simple Steps
+                <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF8F0] border border-[#BCEEDA] shadow-2xs mb-2.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#037166]" />
+                        <span className="text-[11px] font-bold text-[#037166] uppercase tracking-wider">
+                            How It Works
+                        </span>
+                    </div>
+                    <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-[#0F172A] tracking-tight leading-tight mb-1.5">
+                        Book Your PG or Hostel in 3 Simple Steps
                     </h2>
-                    <p className="text-xs sm:text-[13px] text-[#64748B]">
-                        From search to move-in, we make it easy and hassle-free.
+                    <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                        A seamless, transparent booking experience from discovering verified stays to moving in.
                     </p>
                 </div>
 
-                {/* 3 Step Cards Row */}
-                <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-2 lg:gap-3 max-w-[1240px] mx-auto">
-                    {/* Step 1: Select Category */}
-                    <div className="flex-1 w-full bg-white rounded-2xl p-3.5 sm:p-4 border border-[#E2F3EE] shadow-[0_4px_20px_rgba(0,121,111,0.06)] hover:shadow-[0_8px_28px_rgba(0,121,111,0.12)] transition-all flex items-center justify-between h-[135px] sm:h-[142px] relative overflow-hidden">
-                        <div className="flex flex-col justify-center z-10 pr-2">
-                            <div className="flex items-center gap-1.5 mb-1.5">
-                                <div className="w-6 h-6 rounded-lg bg-[#00796F] text-white font-black text-xs flex items-center justify-center shadow-xs">
-                                    1
+                {/* 3 Corporate Step Cards Row */}
+                <div className="flex flex-col md:flex-row items-stretch justify-between gap-4 md:gap-2.5 lg:gap-4 max-w-[1240px] mx-auto">
+                    {steps.map((item, idx) => (
+                        <React.Fragment key={item.step}>
+                            <div className="flex-1 w-full bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_28px_rgba(3,113,102,0.10)] hover:border-[#037166]/30 transition-all flex flex-col justify-between">
+                                <div className="flex items-center justify-between gap-3 mb-4">
+                                    <div className="w-12 h-12 rounded-xl bg-[#037166]/10 border border-[#037166]/20 flex items-center justify-center text-[#037166] shrink-0">
+                                        {item.icon}
+                                    </div>
+                                    <span className="text-[11px] font-bold tracking-widest uppercase text-[#037166] bg-[#E6F8F3] px-2.5 py-1 rounded-full border border-[#BCEEDA]">
+                                        {item.step}
+                                    </span>
                                 </div>
-                                <div className="w-8 h-8 rounded-full bg-[#E6F8F3] border border-[#BCEEDA] flex items-center justify-center text-[#00796F] shadow-xs">
-                                    <Search className="w-4 h-4 stroke-[2.5]" />
-                                </div>
-                            </div>
-                            <h3 className="text-sm sm:text-[15px] font-black text-[#102033] mb-0.5">
-                                Select Category
-                            </h3>
-                            <p className="text-[11px] sm:text-[11.5px] text-[#64748B] leading-tight">
-                                Choose your preferred type of stay<br />(Hostel, PG, Dormitory, etc.)
-                            </p>
-                        </div>
-                        <Image
-                            src="/pghostels/step1_art_sharp.png"
-                            alt="Select Category"
-                            className="h-[125px] sm:h-[135px] w-auto object-contain -mr-1 shrink-0 select-none pointer-events-none"
-                         width={500} height={300} />
-                    </div>
-
-                    {/* Dashed Arrow 1 */}
-                    <div className="hidden md:flex items-center justify-center shrink-0 w-6 lg:w-8 text-[#00796F]">
-                        <svg className="w-full h-3" viewBox="0 0 36 12" fill="none">
-                            <line x1="2" y1="6" x2="30" y2="6" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 3" />
-                            <polyline points="26,2 32,6 26,10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                    </div>
-
-                    {/* Step 2: Compare PGs & Hostels */}
-                    <div className="flex-1 w-full bg-white rounded-2xl p-3.5 sm:p-4 border border-[#E2F3EE] shadow-[0_4px_20px_rgba(0,121,111,0.06)] hover:shadow-[0_8px_28px_rgba(0,121,111,0.12)] transition-all flex items-center justify-between h-[135px] sm:h-[142px] relative overflow-hidden">
-                        <div className="flex flex-col justify-center z-10 pr-2">
-                            <div className="flex items-center gap-1.5 mb-1.5">
-                                <div className="w-6 h-6 rounded-lg bg-[#00796F] text-white font-black text-xs flex items-center justify-center shadow-xs">
-                                    2
-                                </div>
-                                <div className="w-8 h-8 rounded-full bg-[#E6F8F3] border border-[#BCEEDA] flex items-center justify-center text-[#00796F] shadow-xs">
-                                    <Star className="w-4 h-4 stroke-[2.5]" />
+                                <div>
+                                    <h3 className="text-base sm:text-[17px] font-bold text-[#0F172A] mb-1.5">
+                                        {item.title}
+                                    </h3>
+                                    <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
+                                        {item.description}
+                                    </p>
                                 </div>
                             </div>
-                            <h3 className="text-sm sm:text-[15px] font-black text-[#102033] mb-0.5">
-                                Compare PGs & Hostels
-                            </h3>
-                            <p className="text-[11px] sm:text-[11.5px] text-[#64748B] leading-tight">
-                                View room images, amenities,<br />ratings and prices
-                            </p>
-                        </div>
-                        <Image
-                            src="/pghostels/step2_art_sharp.png"
-                            alt="Compare PGs and Hostels"
-                            className="h-[125px] sm:h-[135px] w-auto object-contain -mr-1 shrink-0 select-none pointer-events-none"
-                         width={500} height={300} />
-                    </div>
 
-                    {/* Dashed Arrow 2 */}
-                    <div className="hidden md:flex items-center justify-center shrink-0 w-6 lg:w-8 text-[#00796F]">
-                        <svg className="w-full h-3" viewBox="0 0 36 12" fill="none">
-                            <line x1="2" y1="6" x2="30" y2="6" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 3" />
-                            <polyline points="26,2 32,6 26,10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                    </div>
-
-                    {/* Step 3: Book & Move In */}
-                    <div className="flex-1 w-full bg-white rounded-2xl p-3.5 sm:p-4 border border-[#E2F3EE] shadow-[0_4px_20px_rgba(0,121,111,0.06)] hover:shadow-[0_8px_28px_rgba(0,121,111,0.12)] transition-all flex items-center justify-between h-[135px] sm:h-[142px] relative overflow-hidden">
-                        <div className="flex flex-col justify-center z-10 pr-2">
-                            <div className="flex items-center gap-1.5 mb-1.5">
-                                <div className="w-6 h-6 rounded-lg bg-[#00796F] text-white font-black text-xs flex items-center justify-center shadow-xs">
-                                    3
+                            {idx < steps.length - 1 && (
+                                <div className="hidden md:flex items-center justify-center shrink-0 w-6 lg:w-8 text-[#037166]/70">
+                                    <svg className="w-full h-3" viewBox="0 0 36 12" fill="none">
+                                        <line x1="2" y1="6" x2="30" y2="6" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 3" />
+                                        <polyline points="26,2 32,6 26,10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
                                 </div>
-                                <div className="w-8 h-8 rounded-full bg-[#E6F8F3] border border-[#BCEEDA] flex items-center justify-center text-[#00796F] shadow-xs">
-                                    <Check className="w-4 h-4 stroke-[2.5]" />
-                                </div>
-                                <div className="w-5 h-5 rounded-full bg-[#00796F] text-white flex items-center justify-center shadow-xs">
-                                    <Check className="w-3 h-3 stroke-[3]" />
-                                </div>
-                            </div>
-                            <h3 className="text-sm sm:text-[15px] font-black text-[#102033] mb-0.5">
-                                Book & Move In
-                            </h3>
-                            <p className="text-[11px] sm:text-[11.5px] text-[#64748B] leading-tight">
-                                Confirm your booking and<br />move in with confidence
-                            </p>
-                        </div>
-                        <Image
-                            src="/pghostels/step3_art_sharp.png"
-                            alt="Book & Move In"
-                            className="h-[125px] sm:h-[135px] w-auto object-contain -mr-1 shrink-0 select-none pointer-events-none"
-                         width={500} height={300} />
-                    </div>
+                            )}
+                        </React.Fragment>
+                    ))}
                 </div>
             </div>
         </section>

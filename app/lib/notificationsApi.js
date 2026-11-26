@@ -115,10 +115,80 @@ export async function fetchNotifications({ token, category = 'all', page = 1, li
 
     const readSet = getReadNotificationIds();
 
-    const merged = [...apiNotifications, ...defaultFeed].map(n => ({
-        ...n,
-        isRead: readSet.has(String(n.id)) || Boolean(n.read)
-    }));
+    const normalizeCategory = (rawCat, title, message) => {
+        const lower = String(rawCat || '').toLowerCase();
+        if (lower === 'booking' || lower === 'bookings' || lower === 'order') return 'bookings';
+        if (lower === 'wallet' || lower === 'payment' || lower === 'payments') return 'wallet';
+        if (lower === 'offer' || lower === 'offers' || lower === 'promo') return 'offers';
+        if (lower === 'system') return 'system';
+
+        const haystack = `${title} ${message}`.toLowerCase();
+        if (haystack.includes('booking') || haystack.includes('order') || haystack.includes('service')) return 'bookings';
+        if (haystack.includes('payment') || haystack.includes('wallet') || haystack.includes('refund')) return 'wallet';
+        if (haystack.includes('offer') || haystack.includes('discount')) return 'offers';
+        return 'system';
+    };
+
+    const merged = [...apiNotifications, ...defaultFeed].map((n, idx) => {
+        const id = n.id || n._id || `notif-${idx}`;
+        const title = n.title || n.subject || 'Notification';
+        const rawMessage =
+            n.message ||
+            n.description ||
+            n.body ||
+            n.content ||
+            n.text ||
+            n.msg ||
+            n.notificationMessage ||
+            '';
+        const timestamp =
+            n.timestamp ||
+            n.createdAt ||
+            n.logCreatedDate ||
+            n.date ||
+            n.updatedAt ||
+            '';
+        const resolvedCategory = normalizeCategory(n.category || n.type || n.notificationType, title, rawMessage);
+
+        const message =
+            rawMessage ||
+            (resolvedCategory === 'bookings'
+                ? 'Your booking update is ready. Open your bookings to view full schedule and provider details.'
+                : resolvedCategory === 'wallet'
+                    ? 'A payment or wallet transaction update was recorded on your account.'
+                    : 'Tap to view the latest update from Doorstep Hub.');
+
+        const actionUrl =
+            n.actionUrl ||
+            n.url ||
+            n.link ||
+            (resolvedCategory === 'bookings'
+                ? '/account/bookings'
+                : resolvedCategory === 'wallet'
+                    ? '/account/wallet'
+                    : '');
+        const actionText =
+            n.actionText ||
+            (actionUrl === '/account/bookings'
+                ? 'View Booking'
+                : actionUrl === '/account/wallet'
+                    ? 'View Wallet'
+                    : actionUrl
+                        ? 'View Details'
+                        : '');
+
+        return {
+            ...n,
+            id,
+            title,
+            message,
+            timestamp,
+            category: resolvedCategory,
+            actionUrl,
+            actionText,
+            isRead: readSet.has(String(id)) || Boolean(n.isRead ?? n.read ?? n.seen)
+        };
+    });
 
     // Filter by category
     const filtered = category === 'all'

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import DOMPurify from 'dompurify';
 import { ArrowLeft, Star, MapPin, Zap, ArrowRight, Filter, X } from 'lucide-react';
 import { fetchFeaturedServices, imageLoader } from '@/lib/api';
+import { getImageUrl } from '@/config/env';
 import { useLocation } from '@/hooks/useLocation';
 import { useGlobalSettings } from '@/context/GlobalSettingsContext';
 import { ApplianceHowItWorks } from '@/components/appliances/ApplianceHowItWorks';
@@ -93,7 +94,7 @@ export function ViewAllPage({
             setCategories(result.data.map(item => ({
               ...item,
               title: item.name,
-              image: `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${item.image}`
+              image: getImageUrl(item.image)
             })));
           }
         } catch (error) {

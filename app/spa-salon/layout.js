@@ -2,8 +2,8 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 
 export const metadata = {
-    title: 'Spa & Salon Services',
-    description: 'Book premium spa, salon, and wellness services at home or nearby.',
+    title: 'Salon, Spa & Pet Grooming Services at Home | Doorstep Hub',
+    description: 'Book certified hair salon, beauty spa, wellness, and pet grooming experts at your doorstep or nearby centers.',
     alternates: {
         canonical: 'https://doorstephub.com/spa-salon',
     },

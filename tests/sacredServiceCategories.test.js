@@ -105,11 +105,11 @@ describe('SacredServiceCategoriesSection Test Suite', () => {
     it('verifies heading copy matches approved design reference', () => {
       const content = fs.readFileSync(componentPath, 'utf8');
       assert.ok(content.includes('Explore & Book'), 'Badge copy must match reference');
-      assert.ok(content.includes('Sacred Service'), 'H2 text part 1 must match reference');
-      assert.ok(content.includes('Categories'), 'H2 text part 2 must match reference');
+      assert.ok(content.includes('Vedic Pooja, Homam'), 'H1 text part 1 must match SEO heading');
+      assert.ok(content.includes('Spiritual Services'), 'H1 text part 2 must match SEO heading');
       assert.ok(
-        content.includes('Browse divine categories and find the exact ritual or spiritual service you need.'),
-        'Subtitle must match reference'
+        content.includes('Book certified pandits and experienced priests for home poojas, homams, life-event ceremonies, and astrology consultations with complete Vedic rituals.'),
+        'Subtitle must match SEO description'
       );
     });
 
@@ -117,7 +117,7 @@ describe('SacredServiceCategoriesSection Test Suite', () => {
       const content = fs.readFileSync(componentPath, 'utf8');
       assert.ok(content.includes('Browse Categories'), 'Sidebar title must match reference');
       assert.ok(content.includes('All Services'), 'Sidebar must include All Services option');
-      assert.ok(content.includes('sidebar-diya-lotus.webp'), 'Sidebar must include bottom diya illustration');
+      assert.ok(content.includes('Vedic &amp; Verified Rituals'), 'Sidebar must include bottom corporate icon badge');
     });
 
     it('verifies 16th card "View All Categories" exists in right grid', () => {

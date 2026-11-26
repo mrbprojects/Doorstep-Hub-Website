@@ -1213,10 +1213,10 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
     "telephone": centerData.phone || "+918886688666",
     "areaServed": centerData.cityName || centerData.city || "",
     "serviceType": centerData.speciality || "Appliance Repair Services",
-    "aggregateRating": centerData.avgRating ? {
+    "aggregateRating": (centerData.avgRating && (centerData.totalRatings || centerData.reviews?.length)) ? {
       "@type": "AggregateRating",
       "ratingValue": centerData.avgRating,
-      "reviewCount": centerData.totalRatings || centerData.reviews?.length || 10
+      "reviewCount": centerData.totalRatings || centerData.reviews.length
     } : undefined
   } : null;
 

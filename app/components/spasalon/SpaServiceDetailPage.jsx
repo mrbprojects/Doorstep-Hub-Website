@@ -321,11 +321,6 @@ export default function SpaServiceDetailPage({ slugOverride = null }) {
                 "addressCountry": "IN"
             }
         },
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": serviceData.rating,
-            "reviewCount": serviceData.reviews.length || 10
-        },
         "offers": serviceData.packages.map(pkg => ({
             "@type": "Offer",
             "name": pkg.name,

@@ -107,24 +107,6 @@ export default function RootLayout({ children }) {
         {/* Unsplash / Dicebear (image CDNs used in cards) */}
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://api.dicebear.com" />
-
-        {/* Google AdSense Site Verification & Ad Serving */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9096117264343047"
-          crossOrigin="anonymous"
-        />
-
-        {/*
-          Define the Maps callback function BEFORE the Maps script loads.
-          This is tiny (<50 bytes), synchronous, and required so the Maps
-          SDK can call it when ready — replaces the 100ms polling interval.
-        */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.__onGoogleMapsLoaded=function(){window.dispatchEvent(new Event('google-maps-loaded'));};`,
-          }}
-        />
       </head>
       <body suppressHydrationWarning className={`${ubuntu.variable} font-ubuntu min-h-screen overflow-x-hidden`}>
         {/* Google Tag Manager (noscript) */}
@@ -144,6 +126,19 @@ export default function RootLayout({ children }) {
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
             })(window,document,'script','dataLayer','GTM-P35XQW2B');`,
+          }}
+        />
+
+        {/*
+          Define the Maps callback function BEFORE the Maps script loads.
+          Placed in <body> via afterInteractive/inline after hydration-safe head so third-party
+          scripts (like AdSense) never mutate <head> before React 19 hydrates.
+        */}
+        <Script
+          id="google-maps-callback"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `window.__onGoogleMapsLoaded=function(){window.dispatchEvent(new Event('google-maps-loaded'));};`,
           }}
         />
 

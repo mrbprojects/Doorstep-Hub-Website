@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createSlugRegistry } from './app/lib/slugRegistry';
+import { resolveServiceListCategory, checkServiceCenterAvailability } from './app/lib/serviceListResolution';
 import {
     resolveApplianceRepairFlatPath,
     resolveApplianceCategoryCityFlatPath,
@@ -278,13 +279,38 @@ export async function proxy(request) {
             }
         }
 
-        // Dedicated /service-list/[slug] pages (except book-now, category, and featured-services subpaths) pass straight through
+        // Handle /service-list/category/:slug with authoritative 308 redirect or real HTTP 404
+        if (normalizedPath.startsWith('service-list/category/')) {
+            const categorySlug = normalizedPath.slice('service-list/category/'.length).split('/')[0];
+            const resolution = await resolveServiceListCategory(categorySlug);
+            if (resolution.action === 'redirect' && resolution.destination) {
+                const url = request.nextUrl.clone();
+                url.pathname = resolution.destination;
+                url.search = '';
+                return NextResponse.redirect(url, 308);
+            }
+            if (resolution.action === 'not_found' && resolution.authoritative) {
+                const url = request.nextUrl.clone();
+                url.pathname = '/_not-found';
+                return NextResponse.rewrite(url, { status: 404 });
+            }
+            return NextResponse.next();
+        }
+
+        // Dedicated /service-list/[slug] pages: return real HTTP 404 only when backend authoritatively confirms missing
         if (
             normalizedPath.startsWith('service-list/') &&
             !normalizedPath.startsWith('service-list/book-now/') &&
             !normalizedPath.startsWith('service-list/category/') &&
             !normalizedPath.startsWith('service-list/featured-services')
         ) {
+            const providerSlug = normalizedPath.slice('service-list/'.length).split('/')[0];
+            const availability = await checkServiceCenterAvailability(providerSlug);
+            if (!availability.exists && availability.authoritative) {
+                const url = request.nextUrl.clone();
+                url.pathname = '/_not-found';
+                return NextResponse.rewrite(url, { status: 404 });
+            }
             return NextResponse.next();
         }
 

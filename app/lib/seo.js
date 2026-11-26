@@ -478,7 +478,7 @@ export function getFallbackMetadata(path) {
     // Default site fallback
     return {
         title: 'Doorstep Hub | One-Stop Home & Lifestyle Services in India',
-        description: 'Doorstep Hub Delivers Professional Appliance Repair, Spa & Saloon, PG & Hostel Booking System, Lifestyle and Religious services across India.',
+        description: 'Doorstep Hub Delivers Professional Appliance Repair, Spa & Salon, PG & Hostel Booking System, Lifestyle and Religious services across India.',
         keywords: ['home services', 'doorstep repair', 'appliance repair', 'spa home services', 'pandits online', 'pg hostels']
     };
 }
@@ -602,7 +602,12 @@ export async function getSEOMetadata(rawPath, defaultFallback = null) {
                 const result = await response.json();
                 if (result.success && result.data) {
                     const d = result.data.data || result.data;
-                    if (d.title && d.title !== 'Doorstep Hub | One-Stop Home & Lifestyle Services in India') {
+                    const genericDefaultTitles = new Set([
+                        'doorstep hub | one-stop home & lifestyle services in india',
+                        'doorstep hub | everything you need, right at your doorstep',
+                    ]);
+                    const normalizedApiTitle = String(d.title || '').trim().toLowerCase();
+                    if (d.title && !genericDefaultTitles.has(normalizedApiTitle)) {
                         resolvedData = d;
                         if (d.image || d.bannerImage || d.coverImage || d.logo) {
                             resolvedImageObj = getSocialPreviewImage(d, { path: cleanPath });

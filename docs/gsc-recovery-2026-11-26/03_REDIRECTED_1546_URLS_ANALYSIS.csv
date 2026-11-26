@@ -1,0 +1,11 @@
+Source_Classification,Sample_Or_Group,URL_Pattern_Or_Count,Live_HTTP_Status_No_Follow,Redirect_Destination,Sitemap_Inclusion,Classification,Action_Required
+LIVE_PRODUCTION_CRAWL,All 16 non-image child sitemaps,1517 live page URLs tested via HEAD,200 (1517/1517),None (0 redirects),Yes (100% of live sitemap),Canonical Indexable Destinations,NO_FIX_REQUIRED_SITEMAP_CLEAN
+LIVE_PRODUCTION_CRAWL,Legacy Vertical Alias,/appliance-repair-services,308,/appliances,No,Intentional 308 Redirect (next.config.js),EXPECTED_EXCLUSION_NO_FIX
+LIVE_PRODUCTION_CRAWL,Legacy Vertical Alias,/appliance-repairs,308,/appliances,No,Intentional 308 Redirect (next.config.js),EXPECTED_EXCLUSION_NO_FIX
+LIVE_PRODUCTION_CRAWL,Legacy Vertical Alias,/pg-hostel,308,/pghostels,No,Intentional 308 Redirect (next.config.js),EXPECTED_EXCLUSION_NO_FIX
+LIVE_PRODUCTION_CRAWL,Legacy Vertical Alias,/religious,308,/religious-services,No,Intentional 308 Redirect (next.config.js),EXPECTED_EXCLUSION_NO_FIX
+LIVE_PRODUCTION_CRAWL,Legacy Blog Alias,/blog and /blog/:slug*,308,/knowledge and /knowledge/:slug*,No,Intentional 308 Redirect (next.config.js),EXPECTED_EXCLUSION_NO_FIX
+LIVE_PRODUCTION_CRAWL,Legacy City Pattern,/appliances-repair-service-{city},308,/appliances-repair-service-center-{city},No,Intentional 308 Redirect (proxy.js),EXPECTED_EXCLUSION_NO_FIX
+LIVE_PRODUCTION_CRAWL,Legacy Book-Now Pattern,/service-list/book-now/{service}?city={city},308,/nearby/{service}/{city},No,Intentional 308 Redirect (proxy.js),EXPECTED_EXCLUSION_NO_FIX
+LIVE_PRODUCTION_CRAWL,Legacy Brand Pattern,/{city}/{brand}-...,308,/{brand}-.../{city},No,Intentional 308 Redirect (proxy.js),EXPECTED_EXCLUSION_NO_FIX
+MISSING_GSC_EXPORT,GSC Headline Count (1546 pages),Not exported by user,N/A,N/A,N/A,Incomplete URL-level list; likely historical legacy aliases & http/www redirects,EXPORT_GSC_REDIRECT_TABLE_TO_CONFIRM

@@ -148,18 +148,6 @@ function BrandPageContent() {
       "name": "Doorstep Hub",
       "url": "https://doorstephub.com"
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "1240"
-    },
-    "review": reviewsData.map((r, i) => ({
-      "@type": "Review",
-      "author": { "@type": "Person", "name": r.name },
-      "datePublished": i === 0 ? "2026-07-28" : "2026-07-27",
-      "reviewBody": r.body,
-      "reviewRating": { "@type": "Rating", "ratingValue": String(r.rating) }
-    })),
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
       "name": `${selectedCategory?.name} Brand Services`,

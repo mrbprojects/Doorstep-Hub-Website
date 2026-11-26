@@ -1,0 +1,5 @@
+Source_Classification,URL_Group_Or_Pattern,Sitemap_Count,Content_Assessment,Classification,Recommended_Action
+LOCAL_SITEMAP_INVENTORY,City + Brand Matrix (city-brands-1.xml),962,Programmatic 26 cities x 37 brands; many combinations share identical boilerplate copy and lack city-specific provider counts,Requires provider/service data or consolidation,AWAITS_GSC_CSV_AND_PRUNING_AUTH
+LOCAL_SITEMAP_INVENTORY,City + Category Matrix (city-categories-1.xml),208,Programmatic 26 cities x 8 categories; client-loaded category/provider lists,Requires SSR above-the-fold service data,AWAITS_GSC_CSV
+LOCAL_SITEMAP_INVENTORY,City + Service Matrix (city-services-1.xml),130,Programmatic 26 cities x 5 services (/nearby/{service}/{city}),Valuable if provider availability exists; thin if empty,AWAITS_GSC_CSV
+MISSING_GSC_EXPORT,Remaining URLs in 906 Crawled-Not-Indexed report,Not exported by user,Cannot determine exact subset without GSC CSV,INCOMPLETE_AWAITS_GSC_CSV,Export Crawled - currently not indexed CSV from GSC

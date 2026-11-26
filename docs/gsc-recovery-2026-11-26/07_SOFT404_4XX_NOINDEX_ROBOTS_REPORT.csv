@@ -1,0 +1,6 @@
+Source_Classification,GSC_Category,Reported_Count,Confirmed_Live_Example,Root_Cause,Recommended_Action
+LIVE_PRODUCTION_CRAWL,Soft 404,13,https://doorstephub.com/service-list/computer-repair-service-center-vizag,Backend returns {"success":false,"message":"Service center not found"} while Next.js serves HTTP 200 with client-side fallback,REQUIRES_AUTH: Return HTTP 404/410 when service_center_services returns not found
+LIVE_PRODUCTION_CRAWL,Soft 404,13,https://doorstephub.com/service-list/category/computer-repair-services,Matches /[citySlug]/[categorySlug]/[brandSlug] with citySlug="service-list" and serves HTTP 200 empty/fallback state,REQUIRES_AUTH: Redirect 308 to /appliances/categories or return HTTP 404
+MISSING_GSC_EXPORT,Blocked due to other 4xx,8,Not exported by user,Likely protected/auth/API routes or deleted ads; requires GSC CSV,AWAITS_GSC_CSV
+LOCAL_CODE_DISCOVERY,Excluded by noindex,3,Checkout/payment/account/preview routes,Intentional noindex on private/transactional routes,EXPECTED_EXCLUSION_DO_NOT_REMOVE
+LOCAL_CODE_DISCOVERY,Blocked by robots.txt,3,/api/ and /admin/ in app/robots.js,Intentional Disallow: /api/ and /admin/,EXPECTED_EXCLUSION_DO_NOT_REMOVE

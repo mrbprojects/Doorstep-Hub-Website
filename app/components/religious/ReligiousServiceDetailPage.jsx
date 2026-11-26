@@ -343,11 +343,6 @@ export default function ReligiousServiceDetailPage({ slugOverride = null }) {
                 "addressCountry": "IN"
             }
         },
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": serviceData.rating,
-            "reviewCount": serviceData.orders || 10
-        },
         "offers": serviceData.packages.map(pkg => ({
             "@type": "Offer",
             "name": pkg.name,

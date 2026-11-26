@@ -1,8 +1,7 @@
 'use client';
 
 import { useParams, useSearchParams } from 'next/navigation';
-import dynamic from 'next/dynamic';
-const StoreDetailPage = dynamic(() => import('@/components/appliances/StoreDetailPage').then(m => m.StoreDetailPage), { ssr: false });
+import { StoreDetailPage } from '@/components/appliances/StoreDetailPage';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ApplianceHowItWorks } from '@/components/appliances/ApplianceHowItWorks';
@@ -70,7 +69,7 @@ function ServiceCenterContent({ initialSlug = '' }) {
 export default function ServiceCenterDetailPageClient({ params }) {
     const initialSlug = params?.slug || '';
     return (
-        <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-gray-50/30 pt-24 pb-20" />}>
             <ServiceCenterContent initialSlug={initialSlug} />
         </Suspense>
     );

@@ -113,13 +113,11 @@ export function getCityReviews(cityName = 'Hyderabad', serviceName = 'Home Servi
 }
 
 /**
- * Generates Service / LocalBusiness Schema with AggregateRating & 10 City Reviews for Google rich snippets
+ * Generates LocalBusiness Schema for verified service listings (without fabricated reviews or ratings)
  */
-export function getServiceSchema({ name, description, city, image, priceRange = '₹₹', ratingValue = '4.8', reviewCount = '1240', reviews = null }) {
+export function getServiceSchema({ name, description, city, image, priceRange = '₹₹', ratingValue = null, reviewCount = null, reviews = null }) {
     const cityName = city || 'Hyderabad';
-    const serviceReviews = (Array.isArray(reviews) && reviews.length > 0) ? reviews : getCityReviews(cityName, name);
-
-    return {
+    const schema = {
         '@context': 'https://schema.org',
         '@type': 'LocalBusiness',
         'name': name || 'Doorstep Hub Home Services',
@@ -132,14 +130,22 @@ export function getServiceSchema({ name, description, city, image, priceRange = 
             '@type': 'PostalAddress',
             'addressLocality': cityName,
             'addressCountry': 'IN'
-        },
-        'aggregateRating': {
+        }
+    };
+
+    if (ratingValue && reviewCount && Number(reviewCount) > 0) {
+        schema.aggregateRating = {
             '@type': 'AggregateRating',
             'ratingValue': String(ratingValue),
             'reviewCount': String(reviewCount)
-        },
-        'review': serviceReviews
-    };
+        };
+    }
+
+    if (Array.isArray(reviews) && reviews.length > 0) {
+        schema.review = reviews;
+    }
+
+    return schema;
 }
 
 /**

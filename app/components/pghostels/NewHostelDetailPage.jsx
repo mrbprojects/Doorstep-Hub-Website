@@ -684,11 +684,13 @@ export default function NewHostelDetailPage({ slugOverride = null }) {
             "streetAddress": hostelData.address,
             "addressCountry": "IN"
         },
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": hostelData.rating,
-            "reviewCount": hostelData.totalReviews || 15
-        },
+        ...(hostelData.rating && hostelData.totalReviews ? {
+            "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": hostelData.rating,
+                "reviewCount": hostelData.totalReviews
+            }
+        } : {}),
         "priceRange": "₹₹",
         "makesOffer": hostelData.packages.map(pkg => ({
             "@type": "Offer",

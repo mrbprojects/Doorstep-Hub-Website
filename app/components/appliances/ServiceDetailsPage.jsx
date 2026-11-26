@@ -489,11 +489,6 @@ export function ServiceDetailsPage({
       "image": "https://doorstephub.com/d-hub-logo.png",
       "telephone": "+918886688666"
     },
-    "aggregateRating": storeData.avgRating ? {
-      "@type": "AggregateRating",
-      "ratingValue": storeData.avgRating,
-      "reviewCount": storeData.totalRatings || customerRatings?.length || 10
-    } : undefined,
     "offers": provider_rate_cards?.map(card => ({
       "@type": "Offer",
       "name": cleanHtmlEntities(card.title),

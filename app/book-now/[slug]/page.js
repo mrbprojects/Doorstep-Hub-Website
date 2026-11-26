@@ -169,12 +169,7 @@ function BookNowPageContent() {
       "@type": "Country",
       "name": "India"
     },
-    "image": service.image ? getImageUrl(service.image) : undefined,
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": service.avgRating || "4.9",
-      "reviewCount": service.totalRatings || "150"
-    }
+    "image": service.image ? getImageUrl(service.image) : undefined
   } : null;
 
 

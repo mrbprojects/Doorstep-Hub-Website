@@ -1,0 +1,4 @@
+Source_Classification,Pattern_Or_Example,Declared_Canonical,GSC_Count,Likely_Cause,Action_Required
+LOCAL_CODE_DISCOVERY,Dynamic routes hitting backend generic SEO title,"Self-referencing canonical on duplicate generic title/desc",Part of 267 reported,When multiple URLs share the exact same title/description ("Everything you Need..."), Google overrides user canonical,FIXED_LOCALLY_IN_SEO_JS; AWAITS_GSC_CSV
+LOCAL_CODE_DISCOVERY,Legacy flat vs nested routes,Flat canonical vs nested route rewrites in proxy.js,Part of 267 reported,Internal links or stale sitemaps pointing to non-canonical variants,AWAITS_GSC_CSV_TO_INSPECT_SPECIFIC_URLS
+MISSING_GSC_EXPORT,Exact 267 URLs,Not exported by user,267,Cannot inspect Google-selected canonical without GSC CSV export,EXPORT_GSC_GOOGLE_CHOSE_DIFFERENT_CANONICAL_CSV

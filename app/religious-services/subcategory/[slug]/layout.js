@@ -1,14 +1,14 @@
-import { getSEOMetadata, slugToTitle } from '@/lib/seo';
+import { getSEOMetadata } from '@/lib/seo';
+import { VERTICAL_SEO_DEFAULTS, slugToReadableTitle } from '@/lib/seo/categorySeoRegistry';
 
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
     const slug = resolvedParams?.slug || '';
-    const name = slugToTitle(slug) || 'Religious Ritual';
-
-    return getSEOMetadata(`/religious-services/subcategory/${slug}`, {
-        title: `${name} | Online Pandit Booking & Pooja Services - Doorstep Hub`,
-        description: `Perform ${name} with certified Vedic pandits. Complete ritual guidance, auspicious muhurat, and doorstep puja service on Doorstep Hub.`,
-    });
+    const readable = slugToReadableTitle(slug) || 'Pooja Services';
+    return await getSEOMetadata(
+        `/religious-services/subcategory/${slug}`,
+        VERTICAL_SEO_DEFAULTS['religious-services'].subcategory(readable, slug)
+    );
 }
 
 export default function ReligiousSubcategoryLayout({ children }) {

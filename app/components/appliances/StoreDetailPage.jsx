@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { useRouter } from 'next/navigation';
@@ -24,6 +24,9 @@ import {
   Wrench,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
+  Search,
+  Layers,
   MessageCircle,
   Zap,
   ShieldCheck,
@@ -35,6 +38,17 @@ import { AdSenseUnit } from '@/components/sell-buy/ads/AdSenseUnit';
 import { ADSENSE_CONFIG } from '@/config/adsense';
 import { useLocationContext } from '@/context/LocationContext';
 import DOMPurify from 'dompurify';
+
+const sanitizeHtml = (html, options) => {
+  if (!html || typeof html !== 'string') return '';
+  if (typeof DOMPurify?.sanitize === 'function') {
+    return options ? DOMPurify.sanitize(html, options) : DOMPurify.sanitize(html);
+  }
+  return html
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, '')
+    .replace(/\son\w+=(?:"[^"]*"|'[^']*'|[^\s>]*)/gi, '');
+};
 import { AmcServiceCoverage } from '@/components/amc/AmcServiceCoverage';
 import { fetchCategories, fetchSubcategoriesByCategorySlug } from '@/lib/api';
 import { getImageUrl } from '@/config/env';
@@ -218,7 +232,59 @@ const resolveServiceImageUrl = (imagePath, serviceName = '', subcategoryName = '
   return getImageUrl(imagePath.trim(), fallback);
 };
 
-export function StoreDetailPage({ storeId, serviceId, onBack }) {
+function extractStorePayload(data) {
+  if (!data?.success) return null;
+  const center = data.nearByServiceCenters?.[0] || data.data || data.serviceCenter || null;
+  if (!center) return null;
+
+  const centerId = center?._id || center?.id || (Array.isArray(data.services) && data.services[0]?.providerId) || null;
+  const mappedServices = Array.isArray(data.services)
+    ? data.services.map(s => ({
+        id: s._id || s.id,
+        name: s.name || s.title,
+        description: s.description || s.bio,
+        price: s.price || s.minFare || s.inspectionCost || 0,
+        image: s.image || s.logo,
+        rating: s.rating || 4.5,
+        totalOrders: s.totalOrders || 0,
+        duration: s.duration || '60 mins',
+        subcategoryName: s.subcategoryName,
+        subcategoryId: s.subcategoryId || s.subCategoryId || null,
+        categoryId: s.categoryId || s.bookingCategoryId || null,
+        categoryName: s.categoryName || s.bookingCategoryName || '',
+        bannerImages: s.banner_images || []
+      }))
+    : [];
+
+  let portfolioUrls = (data.portfolio?.images || [])
+    .map((img) => {
+      const path = typeof img === 'object' && img?.path ? img.path : img;
+      if (!path || typeof path !== 'string' || path.includes('default_image.jpg')) return null;
+      return getImageUrl(path);
+    })
+    .filter(Boolean);
+
+  if (portfolioUrls.length === 0 && Array.isArray(data.services) && data.services.length > 0) {
+    portfolioUrls = data.services
+      .map(s => s.image ? getImageUrl(s.image) : null)
+      .filter(Boolean)
+      .slice(0, 8);
+  }
+
+  return {
+    center,
+    centerId,
+    services: mappedServices,
+    reviews: data.reviews || center?.reviews || [],
+    portfolioUrls,
+    bannerImage: data.banner_image ? `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${data.banner_image}` : '',
+    aboutBio: data.about?.bio || '',
+    locationData: data.location || null,
+  };
+}
+
+export function StoreDetailPage({ storeId, serviceId, onBack, initialData = null }) {
+  const initialStore = extractStorePayload(initialData);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('Service Rates');
   const [lightboxIndex, setLightboxIndex] = useState(null);
@@ -231,21 +297,25 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
   }
   const [faqActiveIndex, setFaqActiveIndex] = useState(null);
 
-  // API data state
-  const [loading, setLoading] = useState(true);
-  const [centerData, setCenterData] = useState(null);
-  const [resolvedProviderId, setResolvedProviderId] = useState(null); // Always a real MongoDB _id
-  const [services, setServices] = useState([]);
-  const [reviews, setReviews] = useState([]);
-  const [portfolioImages, setPortfolioImages] = useState([]);
-  const [bannerImage, setBannerImage] = useState('');
-  const [aboutBio, setAboutBio] = useState('');
-  const [locationData, setLocationData] = useState(null);
+  // API data state (hydrated immediately from SSR when available)
+  const [loading, setLoading] = useState(!initialStore);
+  const [loadingServices, setLoadingServices] = useState(false);
+  const [centerData, setCenterData] = useState(initialStore?.center || null);
+  const [resolvedProviderId, setResolvedProviderId] = useState(initialStore?.centerId || null); // Always a real MongoDB _id
+  const [services, setServices] = useState(initialStore?.services || []);
+  const [allServices, setAllServices] = useState(initialStore?.services || []);
+  const [reviews, setReviews] = useState(initialStore?.reviews || []);
+  const [portfolioImages, setPortfolioImages] = useState(initialStore?.portfolioUrls || []);
+  const [bannerImage, setBannerImage] = useState(initialStore?.bannerImage || '');
+  const [aboutBio, setAboutBio] = useState(initialStore?.aboutBio || '');
+  const [locationData, setLocationData] = useState(initialStore?.locationData || null);
   const [globalSettings, setGlobalSettings] = useState(null);
 
-  // Subcategory filtering states
+  // Subcategory & category filtering states
   const [subcategories, setSubcategories] = useState([]);
+  const [selectedCategoryKey, setSelectedCategoryKey] = useState('all');
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState('all');
+  const [rateSearchQuery, setRateSearchQuery] = useState('');
   const [, setLoadingSubcategories] = useState(false);
   const [, setLoadingAddons] = useState(false);
 
@@ -289,10 +359,26 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
   // Get user's real location
   const { location, isMapsLoaded } = useLocationContext();
 
-  // Handle subcategory filtering
+  // Handle subcategory filtering (never toggles full-page loading so scroll position stays stable)
   const handleSubcategoryTabChange = useCallback(async (subcatId) => {
     setSelectedSubcategoryId(subcatId);
-    setLoading(true);
+
+    // Filter in-memory immediately when allServices is already loaded
+    if (allServices.length > 0) {
+      if (!subcatId || subcatId === 'all') {
+        setServices(allServices);
+        return;
+      }
+      const inMemoryMatches = allServices.filter(
+        (s) => String(s.subcategoryId) === String(subcatId) || s.subcategoryName === subcatId
+      );
+      if (inMemoryMatches.length > 0) {
+        setServices(inMemoryMatches);
+        return;
+      }
+    }
+
+    setLoadingServices(true);
     try {
       const providerId = resolvedProviderId || storeId;
       let url = `${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/service_center_services/${providerId}`;
@@ -300,7 +386,6 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
         url += `?subcategoryId=${subcatId}`;
       }
 
-      console.log('Fetching services for subcategory:', subcatId, 'from:', url);
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
@@ -318,18 +403,22 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
             subcategoryName: s.subcategoryName,
             subcategoryId: s.subcategoryId || s.subCategoryId || null,
             categoryId: s.categoryId || s.bookingCategoryId || null,
+            categoryName: s.categoryName || s.bookingCategoryName || '',
             bannerImages: s.banner_images || []
           }));
           setServices(mappedServices);
+          if (!subcatId || subcatId === 'all') {
+            setAllServices(mappedServices);
+          }
         }
       }
     } catch (error) {
       console.error('Error fetching filtered services:', error);
       toast.error('Failed to load services for this subcategory');
     } finally {
-      setLoading(false);
+      setLoadingServices(false);
     }
-  }, [resolvedProviderId, storeId]);
+  }, [resolvedProviderId, storeId, allServices]);
 
   // Fetch subcategories once resolvedProviderId is determined
   useEffect(() => {
@@ -346,16 +435,6 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
           if (data.success) {
             const list = data.subcategories || data.data || [];
             setSubcategories(list);
-            if (list.length > 0) {
-              const firstId = list[0].subcategoryId || list[0]._id || list[0].id;
-              setSelectedSubcategoryId(firstId);
-              // Trigger the service load for this subcategory by default
-              handleSubcategoryTabChange(firstId);
-            } else {
-              // No subcategories, show all services
-              setSelectedSubcategoryId('all');
-              handleSubcategoryTabChange('all');
-            }
           }
         }
       } catch (error) {
@@ -440,128 +519,92 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
   }, [lightboxIndex, portfolioImages.length]);
 
   useEffect(() => {
+    // Already hydrated from Server Component initialData — avoid re-fetching or flashing fallback
+    if (initialData?.success && extractStorePayload(initialData)) {
+      return;
+    }
+
+    const applyStoreData = (parsed) => {
+      setCenterData(parsed.center);
+      if (parsed.centerId) {
+        setResolvedProviderId(prev => prev || parsed.centerId);
+      }
+      if (parsed.services.length > 0) {
+        setServices(parsed.services);
+        setAllServices(parsed.services);
+      }
+      setReviews(parsed.reviews);
+      setPortfolioImages(parsed.portfolioUrls);
+      if (parsed.bannerImage) {
+        setBannerImage(parsed.bannerImage);
+      }
+      setAboutBio(parsed.aboutBio);
+      setLocationData(parsed.locationData);
+    };
+
     const fetchCenterDetails = async () => {
       setLoading(true);
       try {
-        let resolvedStoreId = storeId;
-
-        // If storeId is not a valid MongoDB ID (24 hex chars), treat it as a slug
         const isMongoId = /^[0-9a-fA-F]{24}$/.test(storeId);
-
         if (isMongoId) {
-          // Already a real ID — use directly
           setResolvedProviderId(storeId);
-        } else {
-          // Resolve slug to real MongoDB _id
-          try {
-            const centersRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/get_service_center`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                lattitude: location?.lat ?? 17.3850,  // Use real user location, fallback to Hyderabad
-                longitude: location?.lng ?? 78.4867,
-                page: 1,
-                limit: 100
-              })
-            });
-            const centersData = await centersRes.json();
-            if (centersData.success && Array.isArray(centersData.nearByServiceCenters)) {
-              const generateSlug = (name) => name?.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || '';
-              const matched = centersData.nearByServiceCenters.find(c =>
-                c.slug === storeId ||
-                c._id === storeId ||
-                generateSlug(c.business_name || c.name) === storeId
+        }
+
+        // Try direct lookup by slug or ID first so we don't depend on location hydration
+        let directData = null;
+        try {
+          const directRes = await fetch(
+            `${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/service_center_services/${storeId}`,
+            { method: 'GET', headers: { 'Content-Type': 'application/json' } }
+          );
+          if (directRes.ok) {
+            directData = await directRes.json();
+          }
+        } catch {
+          // Fall back to nearby resolution below
+        }
+
+        const directParsed = extractStorePayload(directData);
+        if (directParsed) {
+          applyStoreData(directParsed);
+          return;
+        }
+
+        // Fallback: resolve slug to MongoDB _id via nearby centers if direct slug fetch didn't match
+        if (!isMongoId) {
+          const centersRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/get_service_center`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              lattitude: location?.lat ?? 17.3850,
+              longitude: location?.lng ?? 78.4867,
+              page: 1,
+              limit: 100
+            })
+          });
+          const centersData = await centersRes.json();
+          if (centersData.success && Array.isArray(centersData.nearByServiceCenters)) {
+            const generateSlug = (name) => name?.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || '';
+            const matched = centersData.nearByServiceCenters.find(c =>
+              c.slug === storeId ||
+              c._id === storeId ||
+              generateSlug(c.business_name || c.name) === storeId
+            );
+            if (matched) {
+              setResolvedProviderId(matched._id);
+              const res = await fetch(
+                `${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/service_center_services/${matched._id}`,
+                { method: 'GET', headers: { 'Content-Type': 'application/json' } }
               );
-              if (matched) {
-                resolvedStoreId = matched._id;
-                setResolvedProviderId(matched._id);
-                console.log('Resolved slug to provider _id:', matched._id);
+              if (res.ok) {
+                const fallbackData = await res.json();
+                const fallbackParsed = extractStorePayload(fallbackData);
+                if (fallbackParsed) {
+                  applyStoreData(fallbackParsed);
+                }
               }
             }
-          } catch (resError) {
-            console.error('Error resolving slug to ID:', resError);
           }
-        }
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/service_center_services/${resolvedStoreId}`,
-          {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' }
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch service center details');
-        }
-
-        const data = await response.json();
-
-        if (data.success) {
-          // Set center data
-          const center = data.nearByServiceCenters?.[0] || data.data || data.serviceCenter;
-          setCenterData(center);
-
-          // If we still don't have a resolved provider ID, extract it from center data or services
-          const centerId = center?._id || center?.id || (Array.isArray(data.services) && data.services[0]?.providerId);
-          if (centerId) {
-            setResolvedProviderId(prev => prev || centerId);
-          }
-
-          // Immediately map and populate services from data.services if available
-          if (Array.isArray(data.services) && data.services.length > 0) {
-            const mappedInitialServices = data.services.map(s => ({
-              id: s._id || s.id,
-              name: s.name || s.title,
-              description: s.description || s.bio,
-              price: s.price || s.minFare || s.inspectionCost || 0,
-              image: s.image || s.logo,
-              rating: s.rating || 4.5,
-              totalOrders: s.totalOrders || 0,
-              duration: s.duration || '60 mins',
-              subcategoryName: s.subcategoryName,
-              subcategoryId: s.subcategoryId || s.subCategoryId || null,
-              categoryId: s.categoryId || s.bookingCategoryId || null,
-              bannerImages: s.banner_images || []
-            }));
-            setServices(mappedInitialServices);
-          }
-
-
-
-          // Set reviews
-          setReviews(data.reviews || center?.reviews || []);
-
-          // Set portfolio images
-          let portfolioUrls = (data.portfolio?.images || [])
-            .map((img) => {
-              const path = typeof img === 'object' && img?.path ? img.path : img;
-              if (!path || typeof path !== 'string' || path.includes('default_image.jpg')) return null;
-              return getImageUrl(path);
-            })
-            .filter(Boolean);
-
-          // If center has no custom working photos uploaded yet, show verified service project photos
-          if (portfolioUrls.length === 0 && Array.isArray(data.services) && data.services.length > 0) {
-            portfolioUrls = data.services
-              .map(s => s.image ? getImageUrl(s.image) : null)
-              .filter(Boolean)
-              .slice(0, 8);
-          }
-          setPortfolioImages(portfolioUrls);
-
-          // Set banner image
-          if (data.banner_image) {
-            setBannerImage(`${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${data.banner_image}`);
-          }
-
-          // Set about bio
-          setAboutBio(data.about?.bio || '');
-
-          // Set location data
-          setLocationData(data.location || null);
-
-          console.log('Service center data loaded:', data);
         }
       } catch (error) {
         console.warn('[StoreDetailPage] Service center slug not directly found, falling back to instant doorstep booking view:', error);
@@ -573,7 +616,7 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
     if (storeId) {
       fetchCenterDetails();
     }
-  }, [storeId, location?.lat, location?.lng]);
+  }, [storeId, initialData, location?.lat, location?.lng]);
 
   // Fetch Global Settings for App Links
   useEffect(() => {
@@ -656,6 +699,9 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
 
   const handleAddToCart = async (service) => {
     console.log('Add to cart clicked for service:', service);
+    // Mark package as selected and show instant confirmation toast
+    setSelectedPackages(prev => (prev.includes(service.id) ? prev : [...prev, service.id]));
+    toast.success(`You selected "${service.name || 'this service'}"`);
     // Store current service
     setCurrentService(service);
 
@@ -778,17 +824,125 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
     }
   };
 
+  const resolveApplianceCategory = (name = '', explicitCategory = '') => {
+    if (explicitCategory && typeof explicitCategory === 'string' && explicitCategory.trim()) {
+      return explicitCategory.trim();
+    }
+    const n = String(name || '').toLowerCase();
+    if (/tv|television|led|lcd|oled|qled/.test(n)) return 'Television & Display';
+    if (/fridge|refrigerator|deep freezer/.test(n)) return 'Refrigerator & Cooling';
+    if (/wash|laundry|dryer/.test(n)) return 'Washing Machine & Laundry';
+    if (/oven|microwave|otg|grill/.test(n)) return 'Microwave & Oven';
+    if (/\bac\b|air condition|split ac|window ac|cooler/.test(n)) return 'AC & Air Cooling';
+    if (/geyser|water heater/.test(n)) return 'Geyser & Water Heater';
+    if (/chimney|hob|gas stove|ro|purifier|mixer|dishwasher/.test(n)) return 'Kitchen Appliances';
+    if (/laptop|computer|desktop|pc|printer/.test(n)) return 'Laptop & Computer';
+    return 'Appliance Services';
+  };
+
+  const categoryTree = useMemo(() => {
+    const groups = new Map();
+    const sourceServices = allServices.length > 0 ? allServices : services;
+
+    const addSubcat = (subId, subName, explicitCat) => {
+      if (!subName) return;
+      const catName = resolveApplianceCategory(subName, explicitCat);
+      const catKey = catName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      if (!groups.has(catKey)) {
+        groups.set(catKey, { key: catKey, name: catName, subcategories: new Map() });
+      }
+      const group = groups.get(catKey);
+      const key = String(subId || subName);
+      if (!group.subcategories.has(key)) {
+        const count = sourceServices.filter(
+          (s) => (subId && String(s.subcategoryId) === String(subId)) || s.subcategoryName === subName
+        ).length;
+        group.subcategories.set(key, {
+          id: subId || subName,
+          name: subName,
+          count,
+          categoryKey: catKey,
+        });
+      }
+    };
+
+    subcategories.forEach((sub) => {
+      const id = sub.subcategoryId || sub._id || sub.id;
+      addSubcat(id, sub.name, sub.categoryName);
+    });
+
+    sourceServices.forEach((s) => {
+      if (s.subcategoryName || s.subcategoryId) {
+        addSubcat(s.subcategoryId, s.subcategoryName || 'General Service', s.categoryName);
+      }
+    });
+
+    return Array.from(groups.values()).map((g) => {
+      const subList = Array.from(g.subcategories.values());
+      const catCount = sourceServices.filter((s) => {
+        const cName = resolveApplianceCategory(s.subcategoryName || s.name, s.categoryName);
+        return cName.toLowerCase().replace(/[^a-z0-9]+/g, '-') === g.key;
+      }).length;
+      return {
+        key: g.key,
+        name: g.name,
+        count: catCount,
+        subcategories: subList,
+      };
+    });
+  }, [subcategories, allServices, services]);
+
+  const handleSelectAllCategories = () => {
+    setSelectedCategoryKey('all');
+    setSelectedSubcategoryId('all');
+    if (allServices.length > 0) {
+      setServices(allServices);
+    } else {
+      handleSubcategoryTabChange('all');
+    }
+  };
+
+  const handleSelectCategory = (catKey) => {
+    setSelectedCategoryKey(catKey);
+    setSelectedSubcategoryId('all');
+    if (allServices.length > 0) {
+      const filtered = allServices.filter((s) => {
+        const cName = resolveApplianceCategory(s.subcategoryName || s.name, s.categoryName);
+        return cName.toLowerCase().replace(/[^a-z0-9]+/g, '-') === catKey;
+      });
+      setServices(filtered);
+    } else {
+      handleSubcategoryTabChange('all');
+    }
+  };
+
+  const handleSelectSubcategory = (catKey, subId) => {
+    setSelectedCategoryKey(catKey);
+    handleSubcategoryTabChange(subId);
+  };
+
+  const displayedServices = useMemo(() => {
+    const q = rateSearchQuery.trim().toLowerCase();
+    if (!q) return services;
+    return services.filter(
+      (s) =>
+        (s.name || '').toLowerCase().includes(q) ||
+        (s.subcategoryName || '').toLowerCase().includes(q) ||
+        (s.description || '').toLowerCase().includes(q)
+    );
+  }, [services, rateSearchQuery]);
+
   const ShimmerServiceCard = () => (
-    <div className="h-[280px] rounded-2xl bg-white border border-gray-100 overflow-hidden relative flex flex-col">
-      <div className="animate-shimmer absolute inset-0 bg-gradient-to-r from-transparent via-gray-50 to-transparent" />
-      <div className="w-full h-32 bg-gray-100 flex-shrink-0" />
-      <div className="p-3 flex-1 flex flex-col justify-between space-y-2">
-        <div className="space-y-1.5">
-          <div className="h-3.5 w-3/4 bg-gray-200 rounded animate-pulse" />
-          <div className="h-2.5 w-1/2 bg-gray-100 rounded animate-pulse" />
-          <div className="h-4 w-1/3 bg-gray-200 rounded animate-pulse mt-2" />
-        </div>
-        <div className="h-7 w-full bg-gray-200 rounded-full animate-pulse" />
+    <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+      <div className="w-full sm:w-40 h-36 sm:h-28 rounded-xl bg-slate-200 animate-pulse shrink-0" />
+      <div className="flex-1 space-y-2.5">
+        <div className="h-4 w-32 bg-slate-200 rounded animate-pulse" />
+        <div className="h-5 w-2/3 bg-slate-200 rounded animate-pulse" />
+        <div className="h-3.5 w-full bg-slate-100 rounded animate-pulse" />
+      </div>
+      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+        <div className="h-6 w-16 bg-slate-200 rounded animate-pulse" />
+        <div className="h-10 w-32 bg-slate-200 rounded-xl animate-pulse" />
       </div>
     </div>
   );
@@ -1248,183 +1402,232 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
           Back
         </motion.button>
 
-        {/* Hero Image Gallery - 3 Cards Layout */}
+        {/* Corporate Hero Section */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           className="relative mb-6 sm:mb-8"
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[4.5fr_3.8fr_250px] gap-4 sm:gap-5">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_10px_35px_-10px_rgba(3,113,102,0.12)] overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-12">
 
-            {/* CARD 1: BANNER IMAGE CARD */}
-            <div className="relative w-full h-28 sm:h-44 lg:h-[230px] rounded-2xl border border-gray-100 shadow-lg overflow-hidden bg-white flex items-center justify-center">
-              {bannerImage ? (
-                <Image
-                  src={bannerImage}
-                  alt={center.business_name}
-                  className="w-full h-full object-cover"
-                  fetchpriority="high"
-                 width={500} height={300} />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                  <Sparkles className="w-12 h-12 text-[#037166]/10" />
-                </div>
-              )}
-            </div>
-
-            {/* CARD 2: STORE INFO CARD */}
-            <div className="relative h-auto lg:h-[230px] bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 shadow-lg flex flex-col justify-between">
-              <div>
-                <div className="flex items-start sm:items-center gap-3 mb-3">
-                  <div className="relative flex-shrink-0">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border border-gray-100 shadow-sm bg-white flex items-center justify-center">
-                      {(center.logo || center.image) ? (
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${(center.logo || center.image).startsWith('/') ? (center.logo || center.image).slice(1) : (center.logo || center.image)}`}
-                          alt={`${businessName} Logo`}
-                          className="w-full h-full object-contain bg-white"
-                          onError={(e) => {
-                            e.target.src = 'https://images.unsplash.com/photo-1667503779301-3120a323859a?auto=format&fit=crop&q=80';
-                          }}
-                         width={500} height={300} />
-                      ) : (
-                        <div className="w-full h-full bg-gray-50 flex items-center justify-center">
-                          <Store className="w-7 h-7 text-[#037166]/20" />
-                        </div>
-                      )}
+              {/* LEFT: STOREFRONT BANNER SHOWCASE */}
+              <div className="lg:col-span-5 relative min-h-[210px] sm:min-h-[250px] lg:min-h-full bg-slate-900 overflow-hidden flex items-center justify-center">
+                {bannerImage ? (
+                  <>
+                    {/* Ambient blurred backdrop eliminates side whitespace while keeping full banner uncropped */}
+                    <Image
+                      src={bannerImage}
+                      alt=""
+                      fill
+                      unoptimized
+                      aria-hidden="true"
+                      className="object-cover scale-110 blur-xl opacity-40"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-900/20 to-slate-950/30" />
+                    <div className="relative w-full h-full min-h-[210px] sm:min-h-[250px] p-3 sm:p-4 flex items-center justify-center">
+                      <Image
+                        src={bannerImage}
+                        alt={center.business_name || 'Service Center Banner'}
+                        fill
+                        unoptimized
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 42vw"
+                        className="object-contain p-2 sm:p-3 drop-shadow-lg"
+                      />
                     </div>
+                  </>
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-[#024d45] to-[#037166] flex items-center justify-center">
+                    <Sparkles className="w-12 h-12 text-white/25" />
+                  </div>
+                )}
+
+                <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-sm">
+                  <VerifiedIcon className="w-3.5 h-3.5 text-[#037166]" />
+                  <span className="text-[11px] font-bold text-slate-800 tracking-wide uppercase">Verified Partner</span>
+                </div>
+              </div>
+
+              {/* RIGHT: CORPORATE IDENTITY, DETAILS, HOURS & ACTIONS */}
+              <div className="lg:col-span-7 p-4 sm:p-6 flex flex-col justify-between gap-4">
+
+                {/* Top Identity Header */}
+                <div className="flex items-start gap-3.5 sm:gap-4">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-white flex items-center justify-center shrink-0 p-1">
+                    {(center.logo || center.image) ? (
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${(center.logo || center.image).startsWith('/') ? (center.logo || center.image).slice(1) : (center.logo || center.image)}`}
+                        alt={`${businessName} Logo`}
+                        className="w-full h-full object-contain bg-white"
+                        onError={(e) => {
+                          e.target.src = 'https://images.unsplash.com/photo-1667503779301-3120a323859a?auto=format&fit=crop&q=80';
+                        }}
+                        width={500}
+                        height={300}
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-slate-50 flex items-center justify-center">
+                        <Store className="w-7 h-7 text-[#037166]/30" />
+                      </div>
+                    )}
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h1 className="text-base sm:text-lg font-bold text-gray-900 leading-tight mb-1 truncate">
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-bold">
+                        <Star className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
+                        {(center.avgRating || center.rating)?.toFixed(1) || '4.5'}
+                        <span className="text-emerald-700/75 font-medium">({center.totalRatings || center.reviews?.length || 0})</span>
+                      </span>
+
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#037166]/8 border border-[#037166]/15 text-[#037166] text-[11px] font-semibold">
+                        <Clock className="w-3 h-3" />
+                        Express Service
+                      </span>
+
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold">
+                        24/7 Online Booking
+                      </span>
+                    </div>
+
+                    <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
                       {center.title || center.business_name || `${center.firstName || ''} ${center.lastName || ''}`}
                     </h1>
+
                     {center.description && (
-                      <p className="text-gray-500 text-xs sm:text-sm mb-1.5 leading-relaxed line-clamp-2">
+                      <p className="text-slate-600 text-xs sm:text-sm mt-1 leading-relaxed line-clamp-2">
                         {center.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                      <div className="flex items-center gap-1">
-                        <Star className="w-3.5 h-3.5 fill-[#037166] text-[#037166]" />
-                        <span className="text-gray-900 font-bold text-xs sm:text-sm">{(center.avgRating || center.rating)?.toFixed(1) || '4.5'}</span>
-                        <span className="text-gray-400 text-[10px] sm:text-xs">({center.totalRatings || center.reviews?.length || 0})</span>
-                      </div>
+                  </div>
+                </div>
 
-                      <div className="px-2 py-0.5 rounded-full bg-[#037166]/5 border border-[#037166]/10 flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-[#037166]" />
-                        <span className="text-[#037166] text-[10px] font-bold">Express Service</span>
+                {/* Middle Grid: Location & Stats + Working Hours */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-3.5 border-t border-slate-100 items-stretch">
+                  <div className="sm:col-span-7 flex flex-col justify-center gap-2.5">
+                    <div className="flex items-start gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-[#037166]/10 flex items-center justify-center shrink-0 mt-0.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#037166]" />
                       </div>
-                      <div className="px-2 py-0.5 rounded-full bg-[#037166]/5 border border-[#037166]/10 flex items-center gap-1">
-                        <VerifiedIcon className="w-3 h-3 text-[#037166]" />
-                        <span className="text-[#037166] text-[10px] font-bold">Verified Partner</span>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Service Location</span>
+                        <span className="text-slate-700 text-xs sm:text-sm font-medium line-clamp-2">
+                          {center.address}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-[#037166]/10 flex items-center justify-center shrink-0">
+                        <CheckCheck className="w-3.5 h-3.5 text-[#037166]" />
+                      </div>
+                      <div>
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Track Record</span>
+                        <span className="text-slate-800 text-xs sm:text-sm font-bold">
+                          {center.totalOrders || 0}+ Verified Jobs Completed
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Working Hours Panel */}
+                  <div className="sm:col-span-5 rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200/70">
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#037166]" />
+                        <h3 className="text-xs font-bold text-slate-900">Working Hours</h3>
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                        </span>
+                        <span className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Open</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-500 font-medium">Mon - Sat</span>
+                        <span className="text-slate-900 font-bold text-right">
+                          {center.opening_time && center.closing_time
+                            ? `${center.opening_time} - ${center.closing_time}`
+                            : center.timings || "09:00 AM - 08:00 PM"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-500 font-medium">Sunday</span>
+                        <span className="text-slate-900 font-bold text-right">
+                          {center.sunday_opening_time && center.sunday_closing_time
+                            ? `${center.sunday_opening_time} - ${center.sunday_closing_time}`
+                            : "11:00 AM - 04:00 PM"}
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-2 mt-2">
-                  <div className="flex items-start gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#037166] flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-600 text-xs sm:text-sm font-medium line-clamp-2">
-                      {center.address}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <div className="flex items-center justify-center w-4 h-4 rounded-full bg-[#037166]/10">
-                      <CheckCheck className="w-2.5 h-2.5 text-[#037166]" />
-                    </div>
-                    <span className="text-gray-700 text-xs sm:text-sm font-semibold">
-                      {center.totalOrders || 0}+ Jobs Done
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-2.5 mt-3">
+                {/* Bottom Action Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <a
                       href={globalSettings?.customerAndroidAppLink || "https://play.google.com/store/apps/details?id=com.doorstephub.customer"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center w-24 sm:w-28 md:w-32 h-9 sm:h-10 rounded-full bg-[#DEF2EF] hover:bg-[#cbece6] transition-all border border-[#9ecbc3]/50 shadow-sm overflow-hidden p-0.5"
+                      className="inline-flex items-center gap-2.5 h-10 sm:h-11 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-800 shadow-sm transition-all hover:-translate-y-0.5"
                       title="Get it on Google Play"
                     >
-                      <Image src="/andriod1.png" alt="Google Play" className="h-full w-auto object-contain"  width={500} height={300} />
+                      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.335V3.149c0-.517.224-.995.61-1.335z" />
+                        <path fill="#34A853" d="M17.216 8.577L13.793 12l3.423 3.423 3.868-2.203c.688-.392.688-1.384 0-1.776l-3.868-2.867z" />
+                        <path fill="#FBBC05" d="M3.61 22.186L13.793 12l3.423 3.423-12.11 6.898a1.69 1.69 0 0 1-1.496-.135z" />
+                        <path fill="#EA4335" d="M17.216 8.577L5.106 1.679a1.69 1.69 0 0 0-1.496.135L13.793 12l3.423-3.423z" />
+                      </svg>
+                      <div className="flex flex-col leading-none text-left">
+                        <span className="text-[9px] uppercase tracking-wider text-slate-300 font-semibold">Get it on</span>
+                        <span className="text-xs sm:text-sm font-bold text-white mt-0.5">Google Play</span>
+                      </div>
                     </a>
+
                     <a
                       href={globalSettings?.customerIosAppLink || "https://apps.apple.com/in/app/doorstep-hub/id6475340236"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center w-24 sm:w-28 md:w-32 h-9 sm:h-10 rounded-full bg-[#DEF2EF] hover:bg-[#cbece6] transition-all border border-[#9ecbc3]/50 shadow-sm overflow-hidden p-0.5"
+                      className="inline-flex items-center gap-2.5 h-10 sm:h-11 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-800 shadow-sm transition-all hover:-translate-y-0.5"
                       title="Download on the App Store"
                     >
-                      <Image src="/apple2.png" alt="App Store" className="h-full w-auto object-contain"  width={500} height={300} />
-                    </a>
-                    <a
-                      href={whatsappLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center w-9 sm:w-10 h-9 sm:h-10 rounded-full bg-[#25D366] hover:bg-[#20bd5a] transition-all border border-[#1da851]/40 shadow-sm shrink-0"
-                      title="Chat on WhatsApp"
-                      aria-label="Chat on WhatsApp"
-                    >
-                      <Image
-                        src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
-                        alt="WhatsApp"
-                        className="w-4 sm:w-5 h-4 sm:h-5"
-                       width={500} height={300} />
+                      <svg className="w-5 h-5 shrink-0 fill-current text-white" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+                      </svg>
+                      <div className="flex flex-col leading-none text-left">
+                        <span className="text-[9px] tracking-wide text-slate-300 font-medium">Download on the</span>
+                        <span className="text-xs sm:text-sm font-bold text-white mt-0.5">App Store</span>
+                      </div>
                     </a>
                   </div>
+
+                  <a
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-4 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-bold transition-all shadow-sm hover:-translate-y-0.5 shrink-0"
+                    title="Chat on WhatsApp"
+                    aria-label="Chat on WhatsApp"
+                  >
+                    <Image
+                      src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
+                      alt="WhatsApp"
+                      className="w-4 h-4 brightness-0 invert"
+                      width={500}
+                      height={300}
+                    />
+                    <span>Chat on WhatsApp</span>
+                  </a>
                 </div>
+
               </div>
             </div>
-
-            {/* CARD 3: STORE TIMINGS CARD */}
-            <div className="relative h-auto lg:h-[230px] bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 shadow-lg flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-2.5 pb-2 border-b border-gray-100">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#037166]/10 flex items-center justify-center shrink-0">
-                    <Clock className="w-4 h-4 text-[#037166]" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-xs sm:text-sm font-extrabold text-gray-900 leading-tight truncate">Working Hours</h3>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                      </span>
-                      <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Open Now</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 text-xs">
-                  <div>
-                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider block mb-0.5">Monday - Saturday</span>
-                    <span className="text-gray-800 text-xs sm:text-sm font-extrabold block">
-                      {center.opening_time && center.closing_time
-                        ? `${center.opening_time} - ${center.closing_time}`
-                        : center.timings || "09:00 AM - 08:00 PM"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider block mb-0.5">Sunday</span>
-                    <span className="text-gray-800 text-xs sm:text-sm font-extrabold block">
-                      {center.sunday_opening_time && center.sunday_closing_time
-                        ? `${center.sunday_opening_time} - ${center.sunday_closing_time}`
-                        : "11:00 AM - 04:00 PM"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-center">
-                <span className="inline-flex w-auto max-w-[210px] flex-col items-center justify-center rounded-full px-4 py-1.5 text-white bg-gradient-to-r from-[#00907f] to-[#007367] text-center shadow-md">
-                  <span className="text-[9px] font-bold tracking-wider uppercase text-white/90">Available For</span>
-                  <span className="text-xs font-extrabold whitespace-nowrap">24/7 Booking</span>
-                </span>
-              </div>
-            </div>
-
           </div>
         </motion.div>
 
@@ -1465,153 +1668,354 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
-              {/* Header & Subcategory Filter Tabs */}
-              <div className="mb-8 w-full px-1 border-b border-gray-100 pb-6">
-                <div className="mb-4">
-                  <h2 className="text-xl sm:text-3xl font-bold text-gray-900 mb-1.5">Our Services & Rate Cards</h2>
-                  <p className="text-gray-500 text-sm sm:text-base">Choose from our professional repair packages</p>
+              {/* Section Header + Search Bar */}
+              <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 pb-5">
+                <div>
+                  <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-1">
+                    Our Services &amp; Rate Cards
+                  </h2>
+                  <p className="text-slate-500 text-sm sm:text-base">
+                    Browse by category &amp; subcategory and choose transparent doorstep repair packages
+                  </p>
                 </div>
 
-                {/* Subcategory Filter Tabs */}
-                {subcategories.length > 0 && (
-                  <div className="relative flex items-center max-w-full shrink-0">
-                    {/* Tabs Container */}
-                    <div
-                      ref={tabsRef}
-                      className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide scroll-smooth"
-                    >
-                      {subcategories.map((subcat) => {
-                        const id = subcat.subcategoryId || subcat._id || subcat.id;
-                        return (
-                          <button
-                            key={id}
-                            onClick={() => handleSubcategoryTabChange(id)}
-                            className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all whitespace-nowrap border ${selectedSubcategoryId === id
-                              ? 'bg-[#037166] text-white border-[#037166] shadow-md shadow-[#037166]/20'
-                              : 'bg-white text-gray-600 border-gray-200 hover:border-[#123F4A]'
-                              }`}
-                          >
-                            {subcat.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                  </div>
-                )}
+                <div className="relative w-full sm:w-72 shrink-0">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={rateSearchQuery}
+                    onChange={(e) => setRateSearchQuery(e.target.value)}
+                    placeholder="Search rate cards..."
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#037166] focus:ring-2 focus:ring-[#037166]/15 transition-all"
+                  />
+                </div>
               </div>
 
-              {/* Service Cards: 6 per row on desktop with responsive breakdown */}
-              {loading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 mb-8 w-full">
-                  {Array.from({ length: 6 }).map((_, i) => <ShimmerServiceCard key={i} />)}
-                </div>
-              ) : services && services.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 mb-8 w-full">
-                  {services.map((service, index) => (
-                    <motion.div
-                      key={service.id || index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.04 }}
-                      onClick={() => handleSelectPackage(service.id)}
-                      className={`group relative h-full bg-white border-2 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-lg flex flex-col justify-between ${selectedPackages.includes(service.id)
-                        ? 'border-[#037166] shadow-md shadow-[#037166]/10'
-                        : 'border-gray-100 hover:border-[#037166]/40'
-                        }`}
+              {/* Mobile & Tablet Category + Subcategory Filters */}
+              {categoryTree.length > 0 && (
+                <div className="lg:hidden mb-5 space-y-2.5">
+                  {/* Categories Row */}
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                    <button
+                      onClick={handleSelectAllCategories}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${
+                        selectedCategoryKey === 'all' && selectedSubcategoryId === 'all'
+                          ? 'bg-[#037166] text-white border-[#037166] shadow-sm'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-[#037166]/40'
+                      }`}
                     >
-                      {/* Service Image */}
-                      <div className="relative w-full h-32 sm:h-36 overflow-hidden bg-gray-50 flex-shrink-0">
-                        <Image
-                          src={resolveServiceImageUrl(service.image, service.name, service.subcategoryName)}
-                          alt={service.name || 'Service Rate Card'}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = getServiceFallbackImage(service.name, service.subcategoryName);
-                          }}
-                         width={500} height={300} />
+                      All Services ({allServices.length || services.length})
+                    </button>
+                    {categoryTree.map((cat) => (
+                      <button
+                        key={cat.key}
+                        onClick={() => handleSelectCategory(cat.key)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${
+                          selectedCategoryKey === cat.key && selectedSubcategoryId === 'all'
+                            ? 'bg-[#037166] text-white border-[#037166] shadow-sm'
+                            : selectedCategoryKey === cat.key
+                            ? 'bg-[#037166]/10 text-[#037166] border-[#037166]/30'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-[#037166]/40'
+                        }`}
+                      >
+                        {cat.name} ({cat.count})
+                      </button>
+                    ))}
+                  </div>
 
-                        {/* Selected Tag */}
-                        {selectedPackages.includes(service.id) && (
-                          <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#037166] text-white shadow-sm flex items-center gap-1">
-                            <CheckCircle className="w-2.5 h-2.5" />
-                            <span className="text-[8px] font-bold uppercase tracking-wider">Selected</span>
-                          </div>
-                        )}
-
-                        {/* Rating Badge */}
-                        {service.rating && (
-                          <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-white/95 shadow-sm border border-gray-100 flex items-center gap-1 backdrop-blur-sm">
-                            <Star className="w-2.5 h-2.5 fill-[#037166] text-[#037166]" />
-                            <span className="text-gray-900 font-bold text-[9px]">{service.rating}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Card Body */}
-                      <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between">
-                        <div className="flex-1 mb-2">
-                          <h4 className="text-[13px] sm:text-[14px] font-extrabold text-gray-900 leading-snug line-clamp-2 mb-1 group-hover:text-[#037166] transition-colors">
-                            {service.name}
-                          </h4>
-
-                          {service.subcategoryName && (
-                            <div className="mb-1.5 inline-flex px-1.5 py-0.5 rounded bg-[#037166]/10 border border-[#037166]/20 max-w-full">
-                              <span className="text-[#037166] text-[9px] font-semibold uppercase tracking-wide truncate">{service.subcategoryName}</span>
-                            </div>
-                          )}
-
-                          {service.description && (
-                            <div
-                              className="text-gray-500 text-[10px] sm:text-[11px] font-normal line-clamp-2 leading-relaxed mb-2"
-                              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(service.description) }}
-                            />
-                          )}
-
-                          <div className="mt-1">
-                            <p className="text-gray-400 text-[9px] italic leading-tight">Starting from</p>
-                            <div className="flex items-baseline gap-1">
-                              <span className="text-base sm:text-lg font-extrabold text-[#037166] leading-none">₹{service.price}</span>
-                              {service.priceUnit && (
-                                <span className="text-gray-400 text-[9px] sm:text-[10px]">/{service.priceUnit}</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Card Footer: Orders & CTA */}
-                        <div className="flex flex-col gap-1.5 border-t border-gray-50 pt-2 mt-auto">
-                          {service.totalOrders > 0 && (
-                            <div className="flex items-center gap-1 text-gray-500 text-[10px] whitespace-nowrap">
-                              <CheckCheck className="w-3 h-3 text-[#037166]" />
-                              <span>{service.totalOrders} orders</span>
-                            </div>
-                          )}
-
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAddToCart(service);
-                            }}
-                            className="w-full py-1.5 px-2 rounded-full bg-[#037166] text-white font-bold text-[11px] whitespace-nowrap hover:bg-[#04a99d] transition-all flex items-center justify-center gap-1 shadow-sm hover:shadow active:scale-95"
-                          >
-                            Choose Service
-                            <ArrowLeft className="w-2.5 h-2.5 rotate-180" />
-                          </button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              ) : (
-                <div className="col-span-full text-center py-12">
-                  <p className="text-gray-500 text-lg mb-4">No services available at this center yet.</p>
+                  {/* Subcategories Row */}
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                    {(selectedCategoryKey === 'all'
+                      ? categoryTree.flatMap((c) => c.subcategories)
+                      : categoryTree.find((c) => c.key === selectedCategoryKey)?.subcategories || []
+                    ).map((sub) => (
+                      <button
+                        key={sub.id}
+                        onClick={() => handleSelectSubcategory(sub.categoryKey, sub.id)}
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-all ${
+                          String(selectedSubcategoryId) === String(sub.id)
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        {sub.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
+              {/* Desktop 2-Column Layout: Left Sidebar (Categories & Subcategories) + Right List View */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
+
+                {/* Left Sidebar Menu (Desktop) */}
+                {categoryTree.length > 0 && (
+                  <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-36 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div className="px-4 py-3.5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-[#037166]" />
+                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                          Categories &amp; Subcategories
+                        </h3>
+                      </div>
+                    </div>
+
+                    <div className="p-2.5 space-y-2 max-h-[70vh] overflow-y-auto">
+                      {/* All Services Button */}
+                      <button
+                        onClick={handleSelectAllCategories}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left ${
+                          selectedCategoryKey === 'all' && selectedSubcategoryId === 'all'
+                            ? 'bg-[#037166] text-white shadow-sm'
+                            : 'text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        <span>All Services</span>
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                            selectedCategoryKey === 'all' && selectedSubcategoryId === 'all'
+                              ? 'bg-white/20 text-white'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {allServices.length || services.length}
+                        </span>
+                      </button>
+
+                      {/* Category Groups with Nested Subcategories */}
+                      {categoryTree.map((cat) => {
+                        const isCatSelected = selectedCategoryKey === cat.key;
+                        const isCatOnlySelected = isCatSelected && selectedSubcategoryId === 'all';
+                        return (
+                          <div
+                            key={cat.key}
+                            className={`rounded-xl border overflow-hidden transition-all ${
+                              isCatSelected
+                                ? 'border-[#037166]/40 shadow-xs'
+                                : 'border-slate-200/80 bg-white'
+                            }`}
+                          >
+                            {/* Parent Category Header (Distinct Highlight) */}
+                            <button
+                              onClick={() => handleSelectCategory(cat.key)}
+                              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-extrabold text-left transition-all ${
+                                isCatOnlySelected
+                                  ? 'bg-[#037166] text-white'
+                                  : isCatSelected
+                                  ? 'bg-[#037166]/15 text-[#037166]'
+                                  : 'bg-slate-100/85 text-slate-900 hover:bg-slate-200/70'
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                <span
+                                  className={`w-2 h-2 rounded-full shrink-0 ${
+                                    isCatOnlySelected ? 'bg-white' : 'bg-[#037166]'
+                                  }`}
+                                />
+                                <span className="truncate uppercase tracking-wide text-[11px]">{cat.name}</span>
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+                                  isCatOnlySelected
+                                    ? 'bg-white/20 text-white'
+                                    : isCatSelected
+                                    ? 'bg-[#037166]/20 text-[#037166]'
+                                    : 'bg-white text-slate-700 border border-slate-200/80'
+                                }`}
+                              >
+                                {cat.count}
+                              </span>
+                            </button>
+
+                            {/* Nested Subcategories (Indented Tree Items) */}
+                            <div className="p-2 space-y-1 bg-white">
+                              <div className="pl-2 ml-1 border-l-2 border-slate-200/80 space-y-0.5">
+                                {cat.subcategories.map((sub) => {
+                                  const isSubActive = String(selectedSubcategoryId) === String(sub.id);
+                                  return (
+                                    <button
+                                      key={sub.id}
+                                      onClick={() => handleSelectSubcategory(cat.key, sub.id)}
+                                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] text-left transition-all ${
+                                        isSubActive
+                                          ? 'bg-[#037166]/12 text-[#037166] font-bold ring-1 ring-[#037166]/30'
+                                          : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900'
+                                      }`}
+                                    >
+                                      <span className="truncate flex items-center gap-1.5">
+                                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSubActive ? 'bg-[#037166]' : 'bg-slate-300'}`} />
+                                        <span className="truncate">{sub.name}</span>
+                                      </span>
+                                      {sub.count > 0 && (
+                                        <span
+                                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
+                                            isSubActive
+                                              ? 'bg-[#037166] text-white'
+                                              : 'bg-slate-100 text-slate-500'
+                                          }`}
+                                        >
+                                          {sub.count}
+                                        </span>
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </aside>
+                )}
+
+                {/* Right Main Content: 2-Column List View for Rate Cards */}
+                <div className={categoryTree.length > 0 ? 'lg:col-span-9 min-h-[360px]' : 'lg:col-span-12 min-h-[360px]'}>
+                  {loadingServices ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {Array.from({ length: 4 }).map((_, i) => <ShimmerServiceCard key={i} />)}
+                    </div>
+                  ) : displayedServices && displayedServices.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {displayedServices.map((service, index) => {
+                      const isSelected = selectedPackages.includes(service.id);
+                      return (
+                        <motion.div
+                          key={service.id || index}
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: Math.min(index * 0.03, 0.25) }}
+                          onClick={() => handleSelectPackage(service.id)}
+                          className={`group relative bg-white border rounded-2xl p-3.5 cursor-pointer transition-all duration-200 hover:shadow-md flex flex-col justify-between gap-3 ${
+                            isSelected
+                              ? 'border-[#037166] ring-2 ring-[#037166]/20 shadow-sm bg-[#037166]/[0.015]'
+                              : 'border-slate-200/90 hover:border-[#037166]/45'
+                          }`}
+                        >
+                          <div className="flex flex-col sm:flex-row gap-3.5 items-start">
+                            {/* Left: Service Thumbnail */}
+                            <div className="relative w-full sm:w-28 md:w-32 h-40 sm:h-28 rounded-xl overflow-hidden bg-slate-100 shrink-0">
+                              <Image
+                                src={resolveServiceImageUrl(service.image, service.name, service.subcategoryName)}
+                                alt={service.name || 'Service Rate Card'}
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                onError={(e) => {
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src = getServiceFallbackImage(service.name, service.subcategoryName);
+                                }}
+                                width={500}
+                                height={300}
+                              />
+
+                              {isSelected && (
+                                <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-emerald-600 text-white shadow-sm flex items-center gap-1">
+                                  <CheckCircle className="w-3 h-3" />
+                                  <span className="text-[10px] font-bold uppercase tracking-wider">Selected</span>
+                                </div>
+                              )}
+
+                              {service.rating && (
+                                <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/95 shadow-sm border border-slate-100 flex items-center gap-1 backdrop-blur-sm">
+                                  <Star className="w-3 h-3 fill-[#037166] text-[#037166]" />
+                                  <span className="text-slate-900 font-bold text-[11px]">{service.rating}</span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Middle: Service Details */}
+                            <div className="flex-1 min-w-0 space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {service.subcategoryName && (
+                                  <span className="inline-flex px-2 py-0.5 rounded-md bg-[#037166]/10 border border-[#037166]/20 text-[#037166] text-[10px] font-bold uppercase tracking-wide max-w-full truncate">
+                                    {service.subcategoryName}
+                                  </span>
+                                )}
+                                {service.totalOrders > 0 && (
+                                  <span className="inline-flex items-center gap-1 text-slate-500 text-[11px] font-medium">
+                                    <CheckCheck className="w-3 h-3 text-[#037166]" />
+                                    {service.totalOrders} orders
+                                  </span>
+                                )}
+                              </div>
+
+                              <h4 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#037166] transition-colors">
+                                {service.name}
+                              </h4>
+
+                              {service.description && (
+                                <div
+                                  className="text-slate-600 text-xs font-normal line-clamp-2 leading-relaxed"
+                                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(service.description) }}
+                                />
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Bottom Bar: Price & Choose Service CTA */}
+                          <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
+                            <div>
+                              <p className="text-slate-400 text-[10px] font-medium leading-tight">Starting from</p>
+                              <div className="flex items-baseline gap-1">
+                                <span className="text-lg sm:text-xl font-extrabold text-[#037166] leading-none">
+                                  ₹{service.price}
+                                </span>
+                                {service.priceUnit && (
+                                  <span className="text-slate-400 text-xs">/{service.priceUnit}</span>
+                                )}
+                              </div>
+                            </div>
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleAddToCart(service);
+                              }}
+                              className={`px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 ${
+                                isSelected
+                                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                  : 'bg-[#037166] hover:bg-[#025951] text-white'
+                              }`}
+                            >
+                              {isSelected ? (
+                                <>
+                                  <CheckCircle className="w-3.5 h-3.5" />
+                                  <span>Selected</span>
+                                </>
+                              ) : (
+                                <>
+                                  <span>Choose Service</span>
+                                  <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                    </div>
+                  ) : (
+                    <div className="bg-white rounded-2xl border border-slate-200/80 text-center py-12 px-4">
+                      <p className="text-slate-600 text-base font-medium mb-3">
+                        No rate cards match this filter.
+                      </p>
+                      {(selectedCategoryKey !== 'all' || selectedSubcategoryId !== 'all' || rateSearchQuery) && (
+                        <button
+                          onClick={() => {
+                            setRateSearchQuery('');
+                            handleSelectAllCategories();
+                          }}
+                          className="px-4 py-2 rounded-xl bg-[#037166] text-white text-xs font-bold hover:bg-[#025951] transition-colors"
+                        >
+                          Show All Services
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
               {/* Action Buttons */}
-              {services && services.length > 0 && (
+              {displayedServices && displayedServices.length > 0 && (
                 <div className="flex justify-center sm:justify-start gap-4 w-full mb-8">
                   <button
                     onClick={handleContinueBooking}
@@ -1639,7 +2043,7 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
                 <div
                   className="text-gray-600 text-lg leading-relaxed whitespace-break-spaces [&_a]:text-[#037166] [&_a]:underline"
                   dangerouslySetInnerHTML={{
-                    __html: DOMPurify.sanitize(aboutBio || '', {
+                    __html: sanitizeHtml(aboutBio || '', {
                       ADD_ATTR: ['target', 'rel'],
                     })
                   }}
@@ -1847,10 +2251,12 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
           )}
         </AnimatePresence>
 
-        {/* ── RESPONSIVE ADSENSE UNIT ── */}
-        <div className="my-8">
-          <AdSenseUnit slotId={ADSENSE_CONFIG.slots.categoryFeed} />
-        </div>
+        {/* ── RESPONSIVE ADSENSE UNIT (only on populated store pages) ── */}
+        {centerData && services.length > 0 && (
+          <div className="my-8">
+            <AdSenseUnit slotId={ADSENSE_CONFIG.slots.categoryFeed} />
+          </div>
+        )}
       </div>
 
       <AnimatePresence>
@@ -1889,7 +2295,7 @@ export function StoreDetailPage({ storeId, serviceId, onBack }) {
                       </div>
                       <div className="flex-1">
                         <h4 className="text-gray-900 font-bold">{addon.childServiceName}</h4>
-                        <div className="text-gray-500 text-xs" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(addon.description) }} />
+                        <div className="text-gray-500 text-xs" dangerouslySetInnerHTML={{ __html: sanitizeHtml(addon.description) }} />
                         <span className="text-[#037166] font-bold">₹{addon.price.toFixed(2)}</span>
                       </div>
                     </div>

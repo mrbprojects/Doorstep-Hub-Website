@@ -5,7 +5,11 @@ import { useParams } from 'next/navigation';
 import { CategoryOrListingPage } from '@/components/appliances/CategoryOrListingPage';
 import { SubCategoryPageSkeleton } from '@/components/skeletons';
 
-export default function RootCatchAllPageClient() {
+export default function RootCatchAllPageClient({
+    initialCategoryData = null,
+    initialListingData = null,
+    initialServiceData = null,
+}) {
     const params = useParams();
     const slugParts = params.slug; // This will be an array
 
@@ -21,7 +25,13 @@ export default function RootCatchAllPageClient() {
 
     return (
         <Suspense fallback={<SubCategoryPageSkeleton />}>
-            <CategoryOrListingPage slug={lastSlug} categorySlug={parentSlug} />
+            <CategoryOrListingPage
+                slug={lastSlug}
+                categorySlug={parentSlug}
+                initialCategoryData={parentSlug ? null : initialCategoryData}
+                initialListingData={initialListingData}
+                initialServiceData={initialServiceData}
+            />
         </Suspense>
     );
 }

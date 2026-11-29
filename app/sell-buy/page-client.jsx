@@ -409,11 +409,6 @@ export default function SellBuyHomePage() {
       {/* Dual Promotional Banner Cards */}
       <DualBannerSection sliders={sliders} onPostAdClick={handleOpenPostAdModal} />
 
-      {/* ── PLACEMENT 1: TOP BODY UNIT ── */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <AdSenseUnit slotId={ADSENSE_CONFIG.slots.sellBuyTop} />
-      </div>
-
       {/* Popular Categories */}
       <PopularCategories categories={categories} isLoading={isLoading} />
 
@@ -454,6 +449,37 @@ export default function SellBuyHomePage() {
 
       {/* Sell & Buy How It Works */}
       <SellBuyHowItWorks />
+
+      {/* Original Buyer & Seller Safety Guidance */}
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">
+            Buyer &amp; Seller Safety Checklist on Doorstep Hub
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+            Before completing any pre-owned appliance or electronics purchase, verify the item in person and follow these practical checks:
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-700">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <h3 className="font-bold text-slate-900 mb-1">1. Inspect Power &amp; Core Function</h3>
+              <p className="text-slate-600">Test cooling, heating, spin cycle, or display uniformity for at least 5–10 minutes and check for unusual compressor or motor noise.</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <h3 className="font-bold text-slate-900 mb-1">2. Verify Serial &amp; Invoice</h3>
+              <p className="text-slate-600">Match the model/serial plate with the original purchase invoice or warranty card when available, and check for prior repair seals.</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <h3 className="font-bold text-slate-900 mb-1">3. Meet Safely &amp; Pay After Check</h3>
+              <p className="text-slate-600">Meet in a safe public or residential handover spot, avoid advance transfers to unverified accounts, and use Doorstep Hub chat to keep records.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── PLACEMENT 1: MOVED BELOW BUYER GUIDANCE ── */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <AdSenseUnit slotId={ADSENSE_CONFIG.slots.sellBuyTop} />
+      </div>
 
       <div className="pb-8" />
 

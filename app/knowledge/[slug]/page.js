@@ -1,4 +1,5 @@
 import { ArticleViewPage } from '@/components/knowledge/ArticleViewPage';
+import { normalizeArticle } from '@/components/help-center/helpCenterData';
 
 
 export const revalidate = 3600;
@@ -25,10 +26,12 @@ async function getArticleData(slug) {
 
             const fullContent = foundArticle.content || foundArticle.description || foundArticle.summary || 'No content available.';
 
+            const normalizedHelp = normalizeArticle(foundArticle);
             const article = {
                 id: foundArticle._id,
                 title: foundArticle.title,
                 category: foundArticle.subcategoryId?.name || foundArticle.categoryId?.name || 'General',
+                helpCategorySlug: normalizedHelp?.categorySlug || 'appliance-repair',
                 readTime: foundArticle.readTime ? `${foundArticle.readTime} min read` : '3 min read',
                 image: foundArticle.coverImage?.url ? encodeURI(`https://api.doorstephub.com${foundArticle.coverImage.url}`) : 'https://images.unsplash.com/photo-1582498674105-ad104fcc5784?w=800',
                 content: fullContent,
@@ -70,16 +73,18 @@ export async function generateMetadata({ params }) {
     const { article } = data;
     const cleanDesc = article.summary || `${article.title} - Step-by-step guidance and repair tips by Doorstep Hub experts.`;
 
+    const canonicalUrl = `https://doorstephub.com/help-center/${article.helpCategorySlug || 'appliance-repair'}/${slug}`;
+
     return {
         title: `${article.title} | Doorstep Hub`,
         description: cleanDesc,
         alternates: {
-            canonical: `https://doorstephub.com/knowledge/${slug}`,
+            canonical: canonicalUrl,
         },
         openGraph: {
             title: article.title,
             description: cleanDesc,
-            url: `https://doorstephub.com/knowledge/${slug}`,
+            url: canonicalUrl,
             type: 'article',
             publishedTime: article.isoDate,
             images: [

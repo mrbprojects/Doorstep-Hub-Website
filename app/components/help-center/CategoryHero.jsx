@@ -2,71 +2,90 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { BookOpen, Sparkles, CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
+import { BookOpen, Sparkles, CheckCircle2, ArrowRight, ShieldCheck } from 'lucide-react';
+
+const VERTICAL_BOOKING_LINKS = {
+    'appliance-repair': { label: 'Book Appliance Repair', href: '/appliances' },
+    'salon-beauty-services': { label: 'Book Salon & Spa', href: '/spa-salon' },
+    'pet-care-services': { label: 'Explore Pet Care', href: '/services' },
+    'pg-hostel': { label: 'Browse PGs & Hostels', href: '/pghostels' },
+    'pooja-religious-services': { label: 'Book a Pandit', href: '/religious-services' },
+    'buy-sell-old-things': { label: 'Explore Buy & Sell', href: '/sell-buy' },
+};
 
 export function CategoryHero({ category, articleCount = 0 }) {
-    const heroImage = category?.heroImage || '/hero-technician.jpg';
+    const heroImage = category?.heroImage || '/help-center/appliance-repair-hero.jpg';
+    const cta = VERTICAL_BOOKING_LINKS[category?.slug] || { label: 'Explore Services', href: '/appliances' };
 
     return (
-        <section className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#ECF9F7] via-white to-[#F0FDF9] border border-[#E4E7EC] p-4 sm:p-5 lg:p-6 shadow-2xs transition-all">
-            {/* Subtle decorative background glow */}
-            <div className="absolute top-0 right-0 -mt-12 -mr-12 w-80 h-80 bg-[#037166]/5 rounded-full blur-3xl pointer-events-none" />
+        <section className="relative overflow-hidden rounded-2xl border border-[#D7EAE6] bg-gradient-to-br from-[#F2FBF9] via-white to-[#ECF8F5] px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:py-5 shadow-xs">
+            {/* Subtle ambient corner glow */}
+            <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-[#037166]/8 blur-3xl" />
 
-            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-center">
-                {/* Left Column: Category Info */}
-                <div className="lg:col-span-7 space-y-2 sm:space-y-3">
-                    {/* Badge */}
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DEF2EF] border border-[#9ecbc3]/50 text-[#037166] text-[11px] font-black tracking-wider uppercase shadow-2xs">
-                        <Sparkles className="w-3 h-3 text-[#037166]" />
-                        <span>{category?.badge || 'HELP CENTER CATEGORY'}</span>
+            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6 items-center">
+                {/* Left Column: Category Content */}
+                <div className="lg:col-span-8 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#037166]/10 border border-[#037166]/20 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-[#037166]">
+                            <Sparkles className="h-3 w-3" />
+                            <span>{category?.badge || 'HELP CENTER'}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                            <span>Expert-Verified Guides</span>
+                        </span>
                     </div>
 
-                    {/* Category Title */}
-                    <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-[#101B3F] leading-tight">
-                        {category?.name || 'Help Center Articles'}
+                    <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight text-slate-900 leading-snug">
+                        {category?.heroTitle || category?.name || 'Help Center Articles'}
                     </h1>
 
-                    {/* Description */}
-                    <p className="text-slate-600 text-xs sm:text-sm lg:text-[15px] leading-relaxed max-w-2xl font-normal line-clamp-3 sm:line-clamp-none">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
                         {category?.description ||
                             'Find expert guides, troubleshooting checklists, and step-by-step solutions verified by Doorstep Hub technicians.'}
                     </p>
 
-                    {/* Dynamic Article Count & Service Trust Pills */}
-                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E4E7EC] text-slate-800 text-xs font-bold shadow-2xs">
-                            <BookOpen className="w-3.5 h-3.5 text-[#037166]" />
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <div className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200/90 px-2.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs">
+                            <BookOpen className="h-3.5 w-3.5 text-[#037166]" />
                             <span>
-                                {articleCount} {articleCount === 1 ? 'article' : 'articles'}
+                                {articleCount} {articleCount === 1 ? 'Guide' : 'Guides'}
                             </span>
                         </div>
 
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50/80 border border-emerald-200/60 text-emerald-800 text-xs font-semibold">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Doorstep Hub Verified</span>
+                        <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/70 px-2.5 py-1.5 text-xs font-semibold text-emerald-800">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                            <span>Updated Regularly</span>
                         </div>
+
+                        <Link
+                            href={cta.href}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#037166] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#025a51] transition-colors shadow-2xs"
+                        >
+                            <span>{cta.label}</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
                     </div>
                 </div>
 
-                {/* Right Column: Hero Visual Graphic */}
-                <div className="lg:col-span-5 relative">
-                    <div className="relative mx-auto max-w-full sm:max-w-md lg:max-w-none rounded-xl overflow-hidden border border-[#E4E7EC] bg-white shadow-2xs group">
-                        <div className="relative aspect-[16/9] sm:aspect-[16/10] lg:aspect-[4/3] w-full max-h-[190px] sm:max-h-none overflow-hidden bg-slate-100">
+                {/* Right Column: Compact Responsive Visual */}
+                <div className="lg:col-span-4">
+                    <div className="relative mx-auto w-full max-w-md lg:max-w-none overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs group">
+                        <div className="relative aspect-[16/9] sm:aspect-[16/10] w-full max-h-[165px] sm:max-h-[185px] lg:max-h-[195px] overflow-hidden bg-slate-100">
                             <Image
                                 src={heroImage}
                                 alt={`${category?.name || 'Doorstep Hub'} Technician Guide`}
                                 fill
-                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-                                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
+                                className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                                 priority
                             />
-                            {/* Bottom gradient overlay for contrast */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent pointer-events-none" />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/65 via-slate-900/10 to-transparent" />
 
-                            {/* Floating technician badge */}
-                            <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-white">
-                                <div className="flex items-center gap-1.5 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/20 text-[11px] font-medium">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between">
+                                <div className="inline-flex items-center gap-1.5 rounded-md bg-slate-900/70 backdrop-blur-sm px-2.5 py-1 border border-white/15 text-[11px] font-medium text-white">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                                     <span>Verified D-Hub Technicians</span>
                                 </div>
                             </div>

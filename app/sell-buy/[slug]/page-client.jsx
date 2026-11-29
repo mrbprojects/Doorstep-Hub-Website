@@ -62,8 +62,10 @@ export default function CategoryClient({ slug }) {
           </p>
         </div>
 
-        {/* ── PLACEMENT 1: CATEGORY TOP RESPONSIVE UNIT ── */}
-        <AdSenseUnit slotId={ADSENSE_CONFIG.slots.categoryTop} />
+        {/* ── PLACEMENT 1: CATEGORY TOP RESPONSIVE UNIT (only when loaded with listings) ── */}
+        {!isLoading && listings.length >= 2 && (
+          <AdSenseUnit slotId={ADSENSE_CONFIG.slots.categoryTop} />
+        )}
 
         {/* Listings Grid */}
         {isLoading ? (

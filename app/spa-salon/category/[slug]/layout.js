@@ -1,14 +1,14 @@
-import { getSEOMetadata, slugToTitle } from '@/lib/seo';
+import { getSEOMetadata } from '@/lib/seo';
+import { VERTICAL_SEO_DEFAULTS, slugToReadableTitle } from '@/lib/seo/categorySeoRegistry';
 
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
     const slug = resolvedParams?.slug || '';
-    const name = slugToTitle(slug) || 'Beauty & Salon';
-
-    return getSEOMetadata(`/spa-salon/category/${slug}`, {
-        title: `${name} at Home | Salon & Spa Services - Doorstep Hub`,
-        description: `Book premium ${name} services at home. Certified beauticians, top-quality hygienic products, and doorstep service from Doorstep Hub.`,
-    });
+    const readable = slugToReadableTitle(slug) || 'Spa & Salon';
+    return await getSEOMetadata(
+        `/spa-salon/category/${slug}`,
+        VERTICAL_SEO_DEFAULTS['spa-salon'].category(readable, slug)
+    );
 }
 
 export default function SpaCategoryLayout({ children }) {

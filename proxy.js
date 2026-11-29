@@ -366,7 +366,9 @@ export async function proxy(request) {
         if (flatBrandPath) {
             const url = request.nextUrl.clone();
             url.pathname = flatBrandPath;
-            return NextResponse.rewrite(url);
+            const requestHeaders = new Headers(request.headers);
+            requestHeaders.set('x-dh-public-path', pathname);
+            return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
         }
 
         const bookNowRewrite = resolveBookNowCityFlatRewrite(normalizedPath, slugRegistry);

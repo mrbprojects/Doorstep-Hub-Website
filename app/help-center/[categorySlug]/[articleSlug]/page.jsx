@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { API_BASE_URL } from '@/config/env';
 import {
@@ -8,13 +8,12 @@ import {
 } from '@/components/help-center/helpCenterData';
 import ArticlePageClient from './ArticlePageClient';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 /**
- * Fetch single article and related articles by slug for SSR
+ * Fetch single article and related articles by slug for SSR (deduped per request + ISR cached)
  */
-async function fetchArticleData(categorySlug, articleSlug) {
+const fetchArticleData = cache(async function fetchArticleData(categorySlug, articleSlug) {
     const category = getCategoryBySlug(categorySlug);
     let article = null;
     let relatedArticles = [];
@@ -22,7 +21,7 @@ async function fetchArticleData(categorySlug, articleSlug) {
     try {
         // 1. Fetch single article by slug from backend
         const res = await fetch(`${API_BASE_URL}/app/applience-repairs-website/knowledge-base/${articleSlug}`, {
-            cache: 'no-store'
+            next: { revalidate: 3600 }
         }).catch(() => null);
 
         if (res && res.ok) {
@@ -35,9 +34,9 @@ async function fetchArticleData(categorySlug, articleSlug) {
             }
         }
 
-        // 2. Fetch related articles belonging strictly to THIS VERTICAL ONLY and randomly shuffle
+        // 2. Fetch related articles belonging strictly to THIS VERTICAL ONLY
         const listRes = await fetch(`${API_BASE_URL}/app/applience-repairs-website/knowledge-base?limit=100`, {
-            cache: 'no-store'
+            next: { revalidate: 3600 }
         }).catch(() => null);
 
         if (listRes && listRes.ok) {
@@ -50,9 +49,7 @@ async function fetchArticleData(categorySlug, articleSlug) {
                     item => item.categorySlug === categorySlug && item.slug !== articleSlug
                 );
 
-                // Randomly shuffle articles from this vertical
-                const shuffled = [...sameVerticalArticles].sort(() => 0.5 - Math.random());
-                relatedArticles = shuffled.slice(0, 3);
+                relatedArticles = sameVerticalArticles.slice(0, 3);
             }
         }
     } catch (err) {
@@ -60,7 +57,7 @@ async function fetchArticleData(categorySlug, articleSlug) {
     }
 
     return { category, article, relatedArticles };
-}
+});
 
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
@@ -83,6 +80,12 @@ export async function generateMetadata({ params }) {
     return {
         title,
         description,
+        keywords: [
+            article.title.toLowerCase(),
+            categorySlug.replace(/-/g, ' '),
+            'doorstep hub help center',
+            'repair guide',
+        ],
         alternates: {
             canonical,
         },

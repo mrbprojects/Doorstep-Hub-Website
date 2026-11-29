@@ -58,7 +58,7 @@ export function ApplianceHomePage() {
     };
 
     const openModal = () => setShowModal(true);
-    const openExploreModal = () => setShowExploreModal(true);
+    const openExploreModal = () => router.push(`/${serviceSlugs.category}`);
 
     const handleExploreSelect = (type) => {
         if (type === 'partner') {
@@ -119,6 +119,7 @@ export function ApplianceHomePage() {
                     onBookService={openModal}
                     onViewServices={openExploreModal}
                 />
+                <ApplianceBookingFlow />
                 <ServiceBookingModal
                     isOpen={showModal}
                     onClose={() => setShowModal(false)}
@@ -132,7 +133,6 @@ export function ApplianceHomePage() {
                 {/* Nearby Service Provider Locations moved from Home Page */}
                 <NearbyServiceCenters />
                 <ApplianceHowItWorks />
-                <ApplianceBookingFlow />
                 <FeaturedServices
                     onServiceClick={handleServiceClick}
                     onViewAll={() => router.push(`/${serviceSlugs.featuredServices}`)}

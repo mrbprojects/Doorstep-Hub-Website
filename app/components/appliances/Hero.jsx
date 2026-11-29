@@ -166,75 +166,79 @@ export function Hero({ onViewServices, onBookService }) {
                 </span>
               </div>
 
-              {/* WhatsApp Quick Connect Card */}
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block rounded-2xl overflow-hidden border border-amber-300/80 bg-gradient-to-b from-amber-50/80 to-white shadow-sm hover:shadow-md hover:border-emerald-400 transition-all"
-              >
-                {/* Amber Ribbon */}
-                <div className="bg-[#F59E0B] px-3 py-1 text-center text-[10px] sm:text-xs font-black uppercase tracking-wider text-slate-900 flex items-center justify-center gap-1.5">
-                  <span>🎁</span>
-                  <span>SAVE ₹100 EXTRA - WHATSAPP INSTANT BOOKING</span>
-                </div>
-
-                {/* WhatsApp Action */}
-                <div className="p-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform flex-shrink-0">
-                      <MessageCircle className="w-4.5 h-4.5 fill-white" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-emerald-700 transition-colors">
-                        Chat with us on WhatsApp
-                      </h4>
-                      <p className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        Reply within 2 mins · Instant quote
-                      </p>
-                    </div>
+              {/* WhatsApp Quick Connect Card + Highlighted App Store / Google Play Buttons */}
+              <div className="flex flex-col sm:flex-row items-stretch gap-2.5 sm:gap-3">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex-1 min-w-0 rounded-2xl overflow-hidden border border-amber-300/80 bg-gradient-to-b from-amber-50/80 to-white shadow-sm hover:shadow-md hover:border-emerald-400 transition-all flex flex-col justify-between"
+                >
+                  {/* Amber Ribbon */}
+                  <div className="bg-[#F59E0B] px-2.5 py-1 text-center text-[10px] font-black uppercase tracking-wider text-slate-900 flex items-center justify-center gap-1.5">
+                    <span>🎁</span>
+                    <span className="truncate">SAVE ₹100 EXTRA - WHATSAPP INSTANT BOOKING</span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all shrink-0" />
+
+                  {/* WhatsApp Action */}
+                  <div className="p-3 flex items-center justify-between gap-2.5 flex-1">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+                        <MessageCircle className="w-4.5 h-4.5 fill-white" />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-emerald-700 transition-colors truncate">
+                          Chat with us on WhatsApp
+                        </h4>
+                        <p className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1 truncate">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                          <span className="truncate">Reply within 2 mins · Instant quote</span>
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all shrink-0" />
+                  </div>
+                </a>
+
+                {/* Highlighted Android & iOS App Buttons Beside WhatsApp Card */}
+                <div className="grid grid-cols-2 sm:flex sm:flex-col justify-center gap-2 shrink-0 sm:w-[152px]">
+                  <a
+                    href={globalSettings?.playStore || globalSettings?.customerAndroidAppLink || DEFAULT_APP_LINKS.android}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center sm:justify-start gap-2 px-3 py-2 rounded-xl bg-[#0F172A] hover:bg-[#037166] text-white border border-slate-800 hover:border-[#037166] ring-2 ring-[#037166]/15 shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 flex-1"
+                    title="Get it on Google Play"
+                  >
+                    <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3.608 1.636a1.442 1.442 0 0 0-.358.988v18.752c0 .385.127.733.358.988l.056.056 10.5-10.428v-.248L3.664 1.58l-.056.056Z" fill="#2196F3"/>
+                      <path d="M17.664 15.492l-3.5-3.48v-.248l3.5-3.48.08.046 4.148 2.357c1.184.673 1.184 1.774 0 2.447l-4.148 2.358-.08.046Z" fill="#FFC107"/>
+                      <path d="M14.244 11.764L3.608 22.364c.389.412 1.05.464 1.79.043l12.346-7.015-3.5-3.628Z" fill="#F44336"/>
+                      <path d="M14.244 11.764l3.5-3.628L5.398 1.121c-.74-.421-1.401-.369-1.79.043l10.636 10.6Z" fill="#4CAF50"/>
+                    </svg>
+                    <div className="flex flex-col text-left leading-none">
+                      <span className="text-[8px] uppercase tracking-wider text-slate-300">GET IT ON</span>
+                      <span className="text-xs font-bold text-white tracking-tight mt-0.5">Google Play</span>
+                    </div>
+                  </a>
+
+                  <a
+                    href={globalSettings?.appStore || globalSettings?.customerIosAppLink || DEFAULT_APP_LINKS.ios}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center sm:justify-start gap-2 px-3 py-2 rounded-xl bg-[#0F172A] hover:bg-[#037166] text-white border border-slate-800 hover:border-[#037166] ring-2 ring-[#037166]/15 shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 flex-1"
+                    title="Download on App Store"
+                  >
+                    <svg className="w-5 h-5 shrink-0 fill-current text-white" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.64-.78 1.08-1.86.96-2.84-.93.04-2.05.62-2.7 1.39-.58.67-1.08 1.76-.95 2.82 1.04.08 2.06-.59 2.69-1.37z"/>
+                    </svg>
+                    <div className="flex flex-col text-left leading-none">
+                      <span className="text-[8px] text-slate-300">Download on the</span>
+                      <span className="text-xs font-bold text-white tracking-tight mt-0.5">App Store</span>
+                    </div>
+                  </a>
                 </div>
-              </a>
+              </div>
 
-            </motion.div>
-
-            {/* App Store / Google Play Buttons */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: 0.35 }}
-              className="mt-4 flex items-center gap-2.5"
-            >
-              <a
-                href={globalSettings?.playStore || globalSettings?.customerAndroidAppLink || DEFAULT_APP_LINKS.android}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-9 sm:h-10 w-28 sm:w-32 items-center justify-center overflow-hidden rounded-full border border-[#9ecbc3] bg-[#DEF2EF] shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5"
-                title="Get it on Google Play"
-              >
-                <Image
-                  src="/andriod1.png"
-                  alt="Google Play"
-                  className="h-full w-full object-cover opacity-95 brightness-0 invert"
-                 width={500} height={300} />
-              </a>
-
-              <a
-                href={globalSettings?.appStore || globalSettings?.customerIosAppLink || DEFAULT_APP_LINKS.ios}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-9 sm:h-10 w-28 sm:w-32 items-center justify-center overflow-hidden rounded-full border border-[#9ecbc3] bg-[#DEF2EF] shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5"
-                title="Download on App Store"
-              >
-                <Image
-                  src="/apple2.png"
-                  alt="App Store"
-                  className="h-full w-full object-cover opacity-95 brightness-0 invert"
-                 width={500} height={300} />
-              </a>
             </motion.div>
 
           </div>

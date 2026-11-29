@@ -1,4 +1,5 @@
 import { getSEOMetadata, slugToTitle, getCityAsset, getApplianceCategoryAsset, getBrandAsset } from '@/lib/seo';
+import { getNearbyCitySeo, formatCityDisplayName, getSeoFaqs, buildFaqPageSchema } from '@/lib/seo/categorySeoRegistry';
 
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
@@ -6,7 +7,6 @@ export async function generateMetadata({ params }) {
     const citySlug = resolvedParams?.citySlug || '';
 
     const cityAsset = getCityAsset(citySlug);
-    const cityName = cityAsset?.name || slugToTitle(citySlug);
     const brandAsset = getBrandAsset(slug);
     const catAsset = getApplianceCategoryAsset(slug);
 
@@ -14,19 +14,56 @@ export async function generateMetadata({ params }) {
         slug.replace(/-(?:book-doorstep-service-today|repair-service-today|repair-services?|service-today).*$/i, '')
     );
     const serviceName = rawServiceName || slugToTitle(slug);
-
-    const title = `Book ${serviceName} in ${cityName} | Doorstep Hub`;
-    const description = `Book certified ${serviceName} in ${cityName} at Doorstep Hub. Same-day doorstep service, genuine spare parts, transparent pricing, and doorstep warranty.`;
-
-    const image = catAsset?.image || brandAsset?.image || cityAsset?.image;
+    const seo = getNearbyCitySeo(serviceName, slug, citySlug, cityAsset?.name);
+    const image = brandAsset?.image || catAsset?.image || cityAsset?.image;
 
     return await getSEOMetadata(`/nearby/${slug}/${citySlug}`, {
-        title,
-        description,
-        image
+        ...seo,
+        image,
     });
 }
 
-export default function NearbyServiceCityLayout({ children }) {
-    return children;
+export default async function NearbyServiceCityLayout({ children, params }) {
+    const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
+    const slug = resolvedParams?.slug || '';
+    const citySlug = resolvedParams?.citySlug || '';
+    const cityName = formatCityDisplayName(citySlug);
+    const serviceName = slugToTitle(slug);
+    const canonicalUrl = `https://doorstephub.com/nearby/${slug}/${citySlug}`;
+
+    const faqSchema = buildFaqPageSchema(getSeoFaqs({ name: serviceName, cityName }));
+    const jsonLd = slug && citySlug ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://doorstephub.com' },
+                    { '@type': 'ListItem', position: 2, name: 'Appliances', item: 'https://doorstephub.com/appliances' },
+                    { '@type': 'ListItem', position: 3, name: `${serviceName} in ${cityName}`, item: canonicalUrl },
+                ],
+            },
+            {
+                '@type': 'Service',
+                name: `${serviceName} in ${cityName}`,
+                serviceType: serviceName,
+                areaServed: { '@type': 'City', name: cityName },
+                provider: { '@type': 'Organization', name: 'Doorstep Hub', url: 'https://doorstephub.com' },
+                url: canonicalUrl,
+            },
+            ...(faqSchema ? [faqSchema] : []),
+        ],
+    } : null;
+
+    return (
+        <>
+            {jsonLd && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+            )}
+            {children}
+        </>
+    );
 }

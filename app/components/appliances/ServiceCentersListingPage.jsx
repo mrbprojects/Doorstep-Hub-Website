@@ -1,23 +1,37 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, Star, MapPin, ArrowRight, Filter, X, Search } from 'lucide-react';
+import { ArrowLeft, Star, MapPin, ArrowRight, Filter, X, Search, CheckCircle2, Layers, SlidersHorizontal, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocation } from '@/hooks/useLocation';
+import { fetchCategories, fetchSubcategoriesByCategorySlug } from '@/lib/api';
 
 const ShimmerGrid = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="group">
-                <div className="relative h-80 rounded-3xl overflow-hidden bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] border border-white/10 shadow-lg">
-                    <div className="w-full h-full bg-gradient-to-br from-gray-800 via-gray-700 to-gray-800 animate-shimmer" />
+                <div className="relative h-80 rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
+                    <div className="w-full h-36 bg-slate-200 animate-pulse" />
+                    <div className="p-5 space-y-3">
+                        <div className="h-5 w-3/4 bg-slate-200 rounded animate-pulse" />
+                        <div className="h-4 w-1/2 bg-slate-100 rounded animate-pulse" />
+                        <div className="h-10 w-full bg-slate-200 rounded-xl animate-pulse mt-4" />
+                    </div>
                 </div>
             </div>
         ))}
     </div>
 );
+
+const QUICK_CITIES = [
+    { name: 'Hyderabad', lat: 17.385, lng: 78.4867 },
+    { name: 'Bengaluru', lat: 12.9716, lng: 77.5946 },
+    { name: 'Chennai', lat: 13.0827, lng: 80.2707 },
+    { name: 'Mumbai', lat: 19.076, lng: 72.8777 },
+    { name: 'Pune', lat: 18.5204, lng: 73.8567 },
+];
 
 export function ServiceCentersListingPage() {
     const router = useRouter();
@@ -25,6 +39,14 @@ export function ServiceCentersListingPage() {
     const [stores, setStores] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [selectedRating, setSelectedRating] = useState(null);
+    const [selectedCategory, setSelectedCategory] = useState('all');
+    const [selectedSubcategory, setSelectedSubcategory] = useState('all');
+    const [selectedCity, setSelectedCity] = useState('all');
+    const [overrideCoords, setOverrideCoords] = useState(null);
+    const [verifiedOnly, setVerifiedOnly] = useState(false);
+    const [sortBy, setSortBy] = useState('recommended');
+    const [apiCategories, setApiCategories] = useState([]);
+    const [apiSubcategories, setApiSubcategories] = useState([]);
     const [filterOpen, setFilterOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [serviceSlugs, setServiceSlugs] = useState({
@@ -61,10 +83,56 @@ export function ServiceCentersListingPage() {
     }, []);
 
     useEffect(() => {
+        const loadCategories = async () => {
+            try {
+                const cats = await fetchCategories(
+                    overrideCoords?.lat ?? location?.lat ?? 17.385,
+                    overrideCoords?.lng ?? location?.lng ?? 78.4867
+                );
+                if (Array.isArray(cats)) {
+                    setApiCategories(cats);
+                }
+            } catch {
+                // Non-blocking fallback
+            }
+        };
+        loadCategories();
+    }, [location?.lat, location?.lng, overrideCoords]);
+
+    useEffect(() => {
+        const loadSubcategories = async () => {
+            if (selectedCategory === 'all') {
+                setApiSubcategories([]);
+                return;
+            }
+            const catObj = apiCategories.find(
+                (c) => String(c._id || c.id || c.slug || c.name) === String(selectedCategory)
+            );
+            const slugOrId = catObj?.slug || catObj?.name || selectedCategory;
+            try {
+                const subs = await fetchSubcategoriesByCategorySlug(
+                    slugOrId,
+                    overrideCoords?.lat ?? location?.lat ?? 17.385,
+                    overrideCoords?.lng ?? location?.lng ?? 78.4867
+                );
+                if (Array.isArray(subs)) {
+                    setApiSubcategories(subs);
+                }
+            } catch {
+                setApiSubcategories([]);
+            }
+        };
+        loadSubcategories();
+    }, [selectedCategory, apiCategories, location?.lat, location?.lng, overrideCoords]);
+
+    useEffect(() => {
         const fetchStores = async () => {
             try {
                 setIsLoading(true);
-                if (!location) {
+                const activeLat = overrideCoords?.lat ?? location?.lat;
+                const activeLng = overrideCoords?.lng ?? location?.lng;
+
+                if (!activeLat || !activeLng) {
                     setIsLoading(false);
                     return;
                 }
@@ -75,17 +143,15 @@ export function ServiceCentersListingPage() {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        lattitude: location.lat,
-                        longitude: location.lng,
+                        lattitude: activeLat,
+                        longitude: activeLng,
                         page: 1,
-                        limit: 50
+                        limit: 100
                     }),
                 });
 
                 if (!response.ok) throw new Error('Failed to fetch stores');
                 const result = await response.json();
-                console.log(result)
-
 
                 const toImageUrl = (path, fallback) => {
                     if (!path) return fallback;
@@ -97,10 +163,15 @@ export function ServiceCentersListingPage() {
                 if (result.success && result.nearByServiceCenters) {
                     setStores(result.nearByServiceCenters.map(item => ({
                         id: item._id,
-                        slug: item.slug, // Map the slug
-                        name: item.business_name || `${item.firstName} ${item.lastName}`,
+                        slug: item.slug,
+                        name: item.business_name || `${item.firstName || ''} ${item.lastName || ''}`.trim() || 'Service Center',
                         address: item.address || item.cityName || 'Location not specified',
-                        rating: item.rating || item.avgRating || 4.5,
+                        cityName: item.cityName || '',
+                        rating: Number(item.rating || item.avgRating || 4.5),
+                        totalOrders: Number(item.totalOrders || 0),
+                        isVerified: item.isVerified !== false,
+                        categories: Array.isArray(item.categories) ? item.categories : (item.categoryName ? [item.categoryName] : []),
+                        subcategories: Array.isArray(item.subcategories) ? item.subcategories : (item.subcategoryName ? [item.subcategoryName] : []),
                         bannerImage: toImageUrl(item.banner_image, ''),
                         logo: toImageUrl(item.logo, 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400'),
                         image: toImageUrl(item.image, 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400'),
@@ -115,11 +186,277 @@ export function ServiceCentersListingPage() {
         };
 
         fetchStores();
-    }, [location]);
+    }, [location, overrideCoords]);
 
     const handleRatingSelect = (rating) => {
         setSelectedRating(rating === selectedRating ? null : rating);
     };
+
+    const handleCityQuickSelect = (cityObj) => {
+        if (!cityObj) {
+            setOverrideCoords(null);
+            setSelectedCity('all');
+            return;
+        }
+        setOverrideCoords({ lat: cityObj.lat, lng: cityObj.lng, name: cityObj.name });
+        setSelectedCity('all');
+    };
+
+    const handleResetFilters = () => {
+        setSelectedRating(null);
+        setSelectedCategory('all');
+        setSelectedSubcategory('all');
+        setSelectedCity('all');
+        setOverrideCoords(null);
+        setVerifiedOnly(false);
+        setSortBy('recommended');
+        setSearchQuery('');
+    };
+
+    const areaOptions = useMemo(() => {
+        const set = new Set();
+        stores.forEach((s) => {
+            if (s.cityName) set.add(s.cityName.trim());
+            const firstPart = String(s.address || '').split(',')[0]?.trim();
+            if (firstPart && firstPart.length > 2 && firstPart.length < 30 && firstPart !== 'Location not specified') {
+                set.add(firstPart);
+            }
+        });
+        return Array.from(set).slice(0, 12);
+    }, [stores]);
+
+    const filteredStores = useMemo(() => {
+        const selectedCatObj = apiCategories.find(
+            (c) => String(c._id || c.id || c.slug || c.name) === String(selectedCategory)
+        );
+        const catKeyword = (selectedCatObj?.name || '').toLowerCase().replace(/repair|services?/g, '').trim();
+
+        const selectedSubObj = apiSubcategories.find(
+            (s) => String(s._id || s.id || s.slug || s.name) === String(selectedSubcategory)
+        );
+        const subKeyword = (selectedSubObj?.name || '').toLowerCase().replace(/repair|services?/g, '').trim();
+
+        const list = stores.filter((s) => {
+            const matchesRating = !selectedRating || s.rating >= selectedRating;
+            const matchesVerified = !verifiedOnly || s.isVerified;
+            const matchesSearch = !searchQuery ||
+                s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                s.address.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesCity = selectedCity === 'all' ||
+                s.cityName.toLowerCase().includes(selectedCity.toLowerCase()) ||
+                s.address.toLowerCase().includes(selectedCity.toLowerCase());
+
+            const searchableText = [
+                s.name,
+                ...(s.categories || []).map((c) => (typeof c === 'string' ? c : c?.name || '')),
+                ...(s.subcategories || []).map((sc) => (typeof sc === 'string' ? sc : sc?.name || '')),
+            ].join(' ').toLowerCase();
+
+            const matchesCategory = selectedCategory === 'all' || !catKeyword ||
+                searchableText.includes(catKeyword) ||
+                catKeyword.split(/\s+/).some((w) => w.length > 2 && searchableText.includes(w));
+
+            const matchesSubcategory = selectedSubcategory === 'all' || !subKeyword ||
+                searchableText.includes(subKeyword) ||
+                subKeyword.split(/\s+/).some((w) => w.length > 2 && searchableText.includes(w));
+
+            return matchesRating && matchesVerified && matchesSearch && matchesCity && matchesCategory && matchesSubcategory;
+        });
+
+        if (sortBy === 'rating') {
+            return [...list].sort((a, b) => b.rating - a.rating);
+        }
+        if (sortBy === 'orders') {
+            return [...list].sort((a, b) => b.totalOrders - a.totalOrders);
+        }
+        return list;
+    }, [stores, selectedRating, verifiedOnly, searchQuery, selectedCity, selectedCategory, selectedSubcategory, apiCategories, apiSubcategories, sortBy]);
+
+    const activeFilterCount =
+        (selectedRating ? 1 : 0) +
+        (selectedCategory !== 'all' ? 1 : 0) +
+        (selectedSubcategory !== 'all' ? 1 : 0) +
+        (selectedCity !== 'all' ? 1 : 0) +
+        (overrideCoords ? 1 : 0) +
+        (verifiedOnly ? 1 : 0) +
+        (sortBy !== 'recommended' ? 1 : 0);
+
+    const renderFilterControls = (isMobile = false) => (
+        <div className="space-y-5">
+            {/* City Switcher */}
+            <div>
+                <h6 className="flex items-center gap-1.5 mb-2.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                    <MapPin className="w-3.5 h-3.5 text-[#037166]" />
+                    City
+                </h6>
+                <div className="flex flex-wrap gap-1.5">
+                    <button
+                        onClick={() => handleCityQuickSelect(null)}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                            !overrideCoords
+                                ? 'bg-[#037166] text-white border-[#037166]'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-[#037166]/50'
+                        }`}
+                    >
+                        Near Me
+                    </button>
+                    {QUICK_CITIES.map((c) => {
+                        const active = overrideCoords?.name === c.name;
+                        return (
+                            <button
+                                key={c.name}
+                                onClick={() => handleCityQuickSelect(c)}
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                                    active
+                                        ? 'bg-[#037166] text-white border-[#037166]'
+                                        : 'bg-white text-slate-700 border-slate-200 hover:border-[#037166]/50'
+                                }`}
+                            >
+                                {c.name}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {/* Area / Locality Filter */}
+            {areaOptions.length > 0 && (
+                <div>
+                    <h6 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                        Area / Locality
+                    </h6>
+                    <select
+                        value={selectedCity}
+                        onChange={(e) => setSelectedCity(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#037166]"
+                    >
+                        <option value="all">All Areas</option>
+                        {areaOptions.map((area) => (
+                            <option key={area} value={area}>{area}</option>
+                        ))}
+                    </select>
+                </div>
+            )}
+
+            {/* Category Filter */}
+            {apiCategories.length > 0 && (
+                <div>
+                    <h6 className="flex items-center gap-1.5 mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                        <Layers className="w-3.5 h-3.5 text-[#037166]" />
+                        Category
+                    </h6>
+                    <select
+                        value={selectedCategory}
+                        onChange={(e) => {
+                            setSelectedCategory(e.target.value);
+                            setSelectedSubcategory('all');
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#037166]"
+                    >
+                        <option value="all">All Categories</option>
+                        {apiCategories.map((cat) => {
+                            const val = cat._id || cat.id || cat.slug || cat.name;
+                            return (
+                                <option key={val} value={val}>{cat.name}</option>
+                            );
+                        })}
+                    </select>
+                </div>
+            )}
+
+            {/* Subcategory Filter */}
+            {selectedCategory !== 'all' && apiSubcategories.length > 0 && (
+                <div>
+                    <h6 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                        Subcategory
+                    </h6>
+                    <select
+                        value={selectedSubcategory}
+                        onChange={(e) => setSelectedSubcategory(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#037166]"
+                    >
+                        <option value="all">All Subcategories</option>
+                        {apiSubcategories.map((sub) => {
+                            const val = sub._id || sub.id || sub.slug || sub.name;
+                            return (
+                                <option key={val} value={val}>{sub.name}</option>
+                            );
+                        })}
+                    </select>
+                </div>
+            )}
+
+            {/* Sort By */}
+            <div>
+                <h6 className="flex items-center gap-1.5 mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#037166]" />
+                    Sort By
+                </h6>
+                <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#037166]"
+                >
+                    <option value="recommended">Recommended</option>
+                    <option value="rating">Highest Rated</option>
+                    <option value="orders">Most Jobs Completed</option>
+                </select>
+            </div>
+
+            {/* Verified Partner Toggle */}
+            <div>
+                <button
+                    onClick={() => setVerifiedOnly((prev) => !prev)}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all ${
+                        verifiedOnly
+                            ? 'bg-[#037166]/10 border-[#037166] text-[#037166]'
+                            : 'bg-white border-slate-200 text-slate-700 hover:border-[#037166]/40'
+                    }`}
+                >
+                    <span className="flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4" />
+                        Verified Partners Only
+                    </span>
+                    <CheckCircle2 className={`w-4 h-4 ${verifiedOnly ? 'text-[#037166]' : 'text-slate-300'}`} />
+                </button>
+            </div>
+
+            {/* Minimum Rating */}
+            <div>
+                <h6 className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">Minimum Rating</h6>
+                <div className="grid grid-cols-2 gap-2">
+                    {[4.5, 4.0, 3.5, 3.0].map((rating) => (
+                        <button
+                            key={rating}
+                            onClick={() => {
+                                handleRatingSelect(rating);
+                                if (isMobile) setFilterOpen(false);
+                            }}
+                            className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                                selectedRating === rating
+                                    ? 'bg-[#037166] text-white shadow-xs'
+                                    : 'bg-white border border-slate-200 text-slate-700 hover:border-[#037166]/50'
+                            }`}
+                        >
+                            <Star className="w-3.5 h-3.5 fill-current" />
+                            <span>{rating}+</span>
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* Reset Button */}
+            <button
+                onClick={() => {
+                    handleResetFilters();
+                    if (isMobile) setFilterOpen(false);
+                }}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-all text-xs font-bold text-slate-700"
+            >
+                Reset All Filters
+            </button>
+        </div>
+    );
 
     const handleStoreClick = (storeId) => {
         const store = stores.find(s => s.id === storeId);
@@ -173,66 +510,61 @@ export function ServiceCentersListingPage() {
                     <motion.aside
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.3 }}
+                        transition={{ delay: 0.2 }}
                         className="hidden lg:block w-80 flex-shrink-0"
                     >
-                        <div className="p-6 rounded-2xl bg-white border border-[#d8e2e8] sticky top-24 shadow-sm">
-                            <h4 className="text-xl font-bold mb-6 flex items-center gap-2" style={{ color: '#0f172a' }}>
-                                <Filter className="w-5 h-5 text-[#04a99d]" />
-                                Filters
-                            </h4>
-
-                            {/* Rating Filter */}
-                            <div className="mb-6">
-                                <h6 className="block mb-3 text-sm font-semibold" style={{ color: '#334155' }}>Minimum Rating</h6>
-                                <div className="space-y-2">
-                                    {[4.5, 4.0, 3.5, 3.0].map((rating) => (
-                                        <button
-                                            key={rating}
-                                            onClick={() => handleRatingSelect(rating)}
-                                            className={`w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${selectedRating === rating
-                                                ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white'
-                                                : 'bg-white border border-[#cbd5e1] hover:border-[#037166]/50 hover:bg-[#f8fafc]'
-                                                }`}
-                                            style={selectedRating === rating ? {} : { color: '#0f172a' }}
-                                        >
-                                            <Star className="w-4 h-4 fill-current" />
-                                            <span className="text-sm font-medium">{rating}+ Stars</span>
-                                        </button>
-                                    ))}
-                                </div>
+                        <div className="p-5 rounded-2xl bg-white border border-slate-200 sticky top-24 shadow-sm">
+                            <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                                <h4 className="text-base font-extrabold flex items-center gap-2 text-slate-900">
+                                    <Filter className="w-4 h-4 text-[#037166]" />
+                                    Filters
+                                </h4>
+                                {activeFilterCount > 0 && (
+                                    <span className="px-2 py-0.5 rounded-full bg-[#037166]/10 text-[#037166] text-xs font-bold">
+                                        {activeFilterCount} active
+                                    </span>
+                                )}
                             </div>
-
-                            {/* Reset Button */}
-                            <button
-                                onClick={() => setSelectedRating(null)}
-                                className="w-full mt-6 px-4 py-3 rounded-lg border border-[#cbd5e1] hover:bg-[#f8fafc] transition-all text-sm font-medium"
-                                style={{ color: '#334155' }}
-                            >
-                                Reset Filters
-                            </button>
+                            {renderFilterControls(false)}
                         </div>
                     </motion.aside>
 
                     {/* Mobile Filter Button */}
                     <button
                         onClick={() => setFilterOpen(true)}
-                        className="lg:hidden fixed bottom-6 right-6 z-50 px-6 py-3 rounded-full bg-gradient-to-r from-[#037166] to-[#04a99d] text-white font-medium shadow-2xl flex items-center gap-2"
+                        className="lg:hidden fixed bottom-6 right-6 z-50 px-5 py-3 rounded-full bg-gradient-to-r from-[#037166] to-[#04a99d] text-white font-bold shadow-2xl flex items-center gap-2 text-sm"
                     >
-                        <Filter className="w-5 h-5" />
-                        Filters
+                        <Filter className="w-4 h-4" />
+                        Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                     </button>
 
                     {/* Main Content */}
-                    <div className="flex-1">
-                        {!location && !isLoading ? (
+                    <div className="flex-1 min-w-0">
+                        {!isLoading && (location || overrideCoords) && (
+                            <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-white/10">
+                                <p className="text-sm font-medium text-white/80">
+                                    Showing <span className="font-bold text-white">{filteredStores.length}</span> service centers
+                                    {overrideCoords?.name ? ` in ${overrideCoords.name}` : ''}
+                                </p>
+                                {activeFilterCount > 0 && (
+                                    <button
+                                        onClick={handleResetFilters}
+                                        className="text-xs font-bold text-[#04a99d] hover:underline"
+                                    >
+                                        Clear all filters
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        {!location && !overrideCoords && !isLoading ? (
                             <div className="flex flex-col items-center justify-center py-20 bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] rounded-[2.5rem] border border-white/10 backdrop-blur-sm shadow-2xl">
                                 <div className="p-6 rounded-full bg-white/5 mb-6">
                                     <MapPin className="h-12 w-12 text-[#04a99d] animate-pulse" />
                                 </div>
                                 <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">Location Required</h2>
                                 <p className="text-white/60 text-center max-w-md mb-8 px-6 leading-relaxed">
-                                    To find the best service centers near you, we need to know your current location.
+                                    To find the best service centers near you, we need to know your current location or select a city from the filters.
                                 </p>
                                 <motion.button
                                     whileHover={{ scale: 1.05, y: -2 }}
@@ -246,40 +578,21 @@ export function ServiceCentersListingPage() {
                         ) : isLoading ? (
                             <>
                                 <ShimmerGrid />
-                                <style jsx>{`
-                                    @keyframes shimmer {
-                                        0% { background-position: -200% 0; }
-                                        100% { background-position: 200% 0; }
-                                    }
-                                    .animate-shimmer {
-                                        background-size: 200% 100%;
-                                        animation: shimmer 1.5s infinite;
-                                        background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%);
-                                    }
-                                `}</style>
                             </>
-                        ) : (
+                        ) : filteredStores.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {stores
-                                    .filter(s => {
-                                        const matchesRating = !selectedRating || s.rating >= selectedRating;
-                                        const matchesSearch = !searchQuery ||
-                                            s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                                            s.address.toLowerCase().includes(searchQuery.toLowerCase());
-                                        return matchesRating && matchesSearch;
-                                    })
-                                    .map((store, index) => (
+                                {filteredStores.map((store, index) => (
                                         <motion.div
                                             key={store.id || index}
-                                            initial={{ opacity: 0, y: 30 }}
+                                            initial={{ opacity: 0, y: 20 }}
                                             animate={{ opacity: 1, y: 0 }}
-                                            transition={{ delay: index * 0.05 }}
-                                            whileHover={{ y: -8 }}
+                                            transition={{ delay: Math.min(index * 0.04, 0.25) }}
+                                            whileHover={{ y: -6 }}
                                             onClick={() => handleStoreClick(store.id)}
                                             className="group cursor-pointer"
                                         >
-                                            <div className="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 bg-[#1a1a1a] border border-white/10 h-full flex flex-col">
-                                                <div className="relative h-32 sm:h-36 overflow-hidden bg-[#eaf5f2]">
+                                            <div className="rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 bg-white border border-slate-200 h-full flex flex-col">
+                                                <div className="relative h-36 sm:h-40 overflow-hidden bg-[#eaf5f2]">
                                                     <Image
                                                         src={store.bannerImage || store.logo || store.image}
                                                         alt={`${store.name} logo`}
@@ -290,25 +603,28 @@ export function ServiceCentersListingPage() {
                                                      width={500} height={300} />
                                                     {/* Rating Badge - Bottom Left Flush */}
                                                     <div className="absolute bottom-0 left-0 z-20">
-                                                        <div className="flex items-center gap-1 px-3 py-1.5 rounded-tr-xl bg-black/60 backdrop-blur-md border-t border-r border-white/10">
+                                                        <div className="flex items-center gap-1 px-3 py-1.5 rounded-tr-xl bg-black/70 backdrop-blur-md border-t border-r border-white/10">
                                                             <Star className="w-3.5 h-3.5 fill-[#04a99d] text-[#04a99d]" />
-                                                            <span className="text-white text-xs font-bold">{store.rating}</span>
+                                                            <span className="text-white text-xs font-bold">{store.rating.toFixed(1)}</span>
                                                         </div>
                                                     </div>
+                                                    {store.isVerified && (
+                                                        <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-white/95 text-[#037166] text-[10px] font-bold flex items-center gap-1 shadow-xs">
+                                                            <ShieldCheck className="w-3 h-3" />
+                                                            Verified
+                                                        </div>
+                                                    )}
                                                 </div>
                                                 <div className="p-4 sm:p-5 flex flex-col flex-1">
-                                                    <h4
-                                                        className="text-lg font-bold !text-[#0f172a] mb-4 group-hover:!text-[#037166] transition-colors line-clamp-1"
-                                                        style={{ color: '#0f172a', WebkitTextFillColor: '#0f172a' }}
-                                                    >
+                                                    <h4 className="text-base sm:text-lg font-extrabold text-slate-900 mb-1.5 group-hover:text-[#037166] transition-colors line-clamp-1">
                                                         {store.name}
                                                     </h4>
-                                                    {/* <p className="text-white/60 text-sm mb-4 flex items-center gap-2 line-clamp-1">
-                                                        <MapPin className="w-4 h-4 text-[#04a99d]" />
-                                                        {store.address}
-                                                    </p> */}
-                                                    <button className="w-full mt-auto px-4 py-2.5 rounded-lg bg-gradient-to-r from-[#037166] to-[#04a99d] text-white font-medium hover:shadow-lg hover:shadow-[#037166]/30 transition-all flex items-center justify-center gap-2 text-sm">
-                                                        Book Service
+                                                    <p className="text-slate-500 text-xs sm:text-sm mb-3 flex items-start gap-1.5 line-clamp-2">
+                                                        <MapPin className="w-3.5 h-3.5 text-[#037166] shrink-0 mt-0.5" />
+                                                        <span>{store.address}</span>
+                                                    </p>
+                                                    <button className="w-full mt-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#037166] to-[#04a99d] text-white font-bold hover:shadow-lg hover:shadow-[#037166]/30 transition-all flex items-center justify-center gap-2 text-xs sm:text-sm">
+                                                        View Center &amp; Rates
                                                         <ArrowRight className="w-4 h-4" />
                                                     </button>
                                                 </div>
@@ -316,10 +632,15 @@ export function ServiceCentersListingPage() {
                                         </motion.div>
                                     ))}
                             </div>
-                        )}
-                        {!isLoading && stores.length === 0 && (
-                            <div className="text-center py-20 text-gray-400">
-                                No service centers found nearby.
+                        ) : (
+                            <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/10">
+                                <p className="text-white/80 text-base font-medium mb-3">No service centers match your selected filters.</p>
+                                <button
+                                    onClick={handleResetFilters}
+                                    className="px-4 py-2 rounded-xl bg-[#037166] text-white text-xs font-bold hover:bg-[#04a99d] transition-colors"
+                                >
+                                    Reset Filters
+                                </button>
                             </div>
                         )}
                     </div>
@@ -341,51 +662,29 @@ export function ServiceCentersListingPage() {
                                 animate={{ y: 0 }}
                                 exit={{ y: '100%' }}
                                 transition={{ type: 'spring', damping: 30 }}
-                                className="fixed bottom-0 left-0 right-0 z-50 max-h-[80vh] overflow-y-auto bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] rounded-t-3xl border-t border-white/10 p-6 lg:hidden"
+                                className="fixed bottom-0 left-0 right-0 z-50 max-h-[85vh] overflow-y-auto bg-white rounded-t-3xl border-t border-slate-200 p-6 lg:hidden"
                             >
-                                <div className="flex items-center justify-between mb-6">
-                                    <h4 className="text-xl font-bold text-white flex items-center gap-2">
-                                        <Filter className="w-5 h-5 text-[#04a99d]" />
+                                <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                                    <h4 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                        <Filter className="w-5 h-5 text-[#037166]" />
                                         Filters
                                     </h4>
                                     <button
                                         onClick={() => setFilterOpen(false)}
-                                        className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                                        className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
                                     >
-                                        <X className="w-6 h-6 text-white" />
+                                        <X className="w-5 h-5 text-slate-700" />
                                     </button>
                                 </div>
 
-                                <div className="space-y-6">
-                                    <div>
-                                        <h6 className="block text-white/80 mb-3 text-sm font-medium">Minimum Rating</h6>
-                                        <div className="space-y-2">
-                                            {[4.5, 4.0, 3.5, 3.0].map((rating) => (
-                                                <button
-                                                    key={rating}
-                                                    onClick={() => {
-                                                        handleRatingSelect(rating);
-                                                        setFilterOpen(false);
-                                                    }}
-                                                    className={`w-full flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${selectedRating === rating
-                                                        ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white'
-                                                        : 'bg-white/5 text-white/70'
-                                                        }`}
-                                                >
-                                                    <Star className="w-4 h-4 fill-current" />
-                                                    <span className="text-sm">{rating}+ Stars</span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
+                                {renderFilterControls(true)}
 
-                                    <button
-                                        onClick={() => setFilterOpen(false)}
-                                        className="w-full px-4 py-3 rounded-lg bg-gradient-to-r from-[#037166] to-[#04a99d] text-white font-medium"
-                                    >
-                                        Apply Filters
-                                    </button>
-                                </div>
+                                <button
+                                    onClick={() => setFilterOpen(false)}
+                                    className="w-full mt-5 px-4 py-3 rounded-xl bg-gradient-to-r from-[#037166] to-[#04a99d] text-white font-bold text-sm"
+                                >
+                                    Show {filteredStores.length} Results
+                                </button>
                             </motion.div>
                         </>
                     )}

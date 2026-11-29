@@ -93,19 +93,21 @@ export function ServiceDetailsPage({
   category,
   subCategory,
   subCategoryId,
+  initialServiceDetails = null,
   onBack
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAuth();
 
-  const [loading, setLoading] = useState(true);
-  const [serviceDetails, setServiceDetails] = useState(null);
+  const [loading, setLoading] = useState(!initialServiceDetails);
+  const [serviceDetails, setServiceDetails] = useState(initialServiceDetails);
   const [selectedCards, setSelectedCards] = useState([]);
   const [isExpandedDescription, setIsExpandedDescription] = useState(false);
 
   // Fetch Service Details
   useEffect(() => {
+    if (initialServiceDetails?.success) return;
     const fetchServiceDetails = async () => {
       if (!serviceId && !serviceSlug) return;
       setLoading(true);
@@ -1020,8 +1022,13 @@ export function ServiceDetailsPage({
               >
                 <div className="relative h-40 overflow-hidden bg-slate-100">
                   <Image
-                    src={service.mainImage ? getImageUrl(service.mainImage) : '/placeholder-service.jpg'}
+                    src={service.mainImage ? getImageUrl(service.mainImage) : '/help-center/appliance-repair-hero.jpg'}
                     alt={service.name}
+                    unoptimized
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/help-center/appliance-repair-hero.jpg';
+                    }}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                    width={500} height={300} />
                   <div className="absolute bottom-3 left-3 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/60 backdrop-blur-md">

@@ -60,6 +60,7 @@ export function ServiceBookingModal({ isOpen, onClose }) {
 
     const handleCategorySelect = async (category) => {
         setSelectedCategory(category);
+        setSearchQuery('');
         setLoading(true);
         try {
             const body = {
@@ -125,99 +126,124 @@ export function ServiceBookingModal({ isOpen, onClose }) {
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-4">
                 {/* Backdrop */}
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     onClick={onClose}
-                    className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm pointer-events-none"
+                    className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm cursor-pointer"
+                    aria-hidden="true"
                 />
 
                 {/* Modal Content */}
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                    initial={{ opacity: 0, scale: 0.96, y: 14 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                    className="relative w-full max-w-2xl bg-white rounded-[2.5rem] shadow-[0_50px_100px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col max-h-[85vh] border border-gray-100"
+                    exit={{ opacity: 0, scale: 0.96, y: 14 }}
+                    transition={{ duration: 0.18, ease: 'easeOut' }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="relative z-10 w-full max-w-2xl bg-white rounded-2xl shadow-[0_24px_64px_-12px_rgba(15,23,42,0.28)] overflow-hidden flex flex-col max-h-[84vh] border border-slate-200"
                 >
-                    {/* Header */}
-                    <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-white">
-                        <div className="flex items-center gap-4">
+                    <div className="h-1 w-full bg-gradient-to-r from-[#037166] via-[#04a99d] to-[#025951] shrink-0" />
+
+                    {/* Compact Header */}
+                    <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
                             {step > 1 && (
                                 <button
-                                    onClick={() => setStep(step - 1)}
-                                    className="p-3 rounded-2xl bg-gray-50 text-gray-400 hover:text-[#037166] hover:bg-[#037166]/5 transition-all"
+                                    type="button"
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        setStep(step - 1);
+                                    }}
+                                    aria-label="Back to categories"
+                                    className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-[#037166] hover:border-[#037166]/30 transition-colors shrink-0"
                                 >
-                                    <ArrowLeft className="w-5 h-5" />
+                                    <ArrowLeft className="w-4 h-4" />
                                 </button>
                             )}
-                            <div>
-                                <h3 className="text-2xl font-black text-gray-900 flex items-center gap-2 tracking-tight">
-                                    <Sparkles className="w-6 h-6 text-[#037166]" />
-                                    {step === 1 ? "Help with repairs?" : "Which specific service?"}
+                            <div className="w-8 h-8 rounded-lg bg-[#037166]/10 border border-[#037166]/20 flex items-center justify-center text-[#037166] shrink-0">
+                                <Sparkles className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                                <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">
+                                    {step === 1 ? "Select Appliance Category" : selectedCategory?.name || "Select Service"}
                                 </h3>
-                                <p className="text-gray-500 font-medium">
-                                    {step === 1 ? "Choose a category to get started" : `Select a service under ${selectedCategory?.name}`}
+                                <p className="text-[11px] sm:text-xs text-slate-500 truncate">
+                                    {step === 1 ? "Choose a category to view pricing & book" : "Pick a specific repair or service"}
                                 </p>
                             </div>
                         </div>
-                        <button
-                            onClick={onClose}
-                            className="p-3 rounded-2xl bg-gray-50 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#037166] border border-[#037166]/20">
+                                Step {step} of 2
+                            </span>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                aria-label="Close modal"
+                                className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
                     </div>
 
-                    {/* Search Bar */}
-                    <div className="p-6 bg-white sticky top-0 z-10 border-b border-gray-50">
+                    {/* Compact Search Bar */}
+                    <div className="px-4 py-2.5 sm:px-5 bg-white border-b border-slate-100 shrink-0">
                         <div className="relative">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                             <input
                                 type="text"
                                 placeholder={step === 1 ? "Search categories (e.g. AC, TV, Fridge)..." : "Search specific services..."}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full bg-gray-50 border-2 border-transparent rounded-[1.25rem] py-4 pl-12 pr-6 text-gray-900 font-bold placeholder-gray-400 focus:outline-none focus:border-[#037166]/20 focus:bg-white transition-all shadow-inner"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 pl-9 pr-3 text-xs sm:text-sm text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#037166] focus:bg-white focus:ring-4 focus:ring-[#037166]/10 transition-all"
                             />
                         </div>
                     </div>
 
-                    {/* Content Area - Scrollable */}
-                    <div className="flex-1 overflow-y-auto p-6 custom-scrollbar bg-white">
+                    {/* Content Area - Compact Single-View Grid */}
+                    <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 custom-scrollbar bg-white">
                         {loading ? (
-                            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-                                <Loader2 className="w-10 h-10 animate-spin mb-4 text-[#037166]" />
-                                <p className="font-bold uppercase tracking-widest text-xs">Fetching Options...</p>
+                            <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+                                <Loader2 className="w-7 h-7 animate-spin mb-2.5 text-[#037166]" />
+                                <p className="font-semibold uppercase tracking-wider text-[11px] text-slate-500">Loading Options...</p>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                                 {step === 1 ? (
                                     // Categories Grid
                                     filteredCategories.map((cat) => (
                                         <motion.button
                                             key={cat._id}
+                                            type="button"
                                             onClick={() => handleCategorySelect(cat)}
-                                            whileHover={{ y: -5 }}
+                                            whileHover={{ y: -2 }}
                                             whileTap={{ scale: 0.98 }}
-                                            className="group flex items-center gap-4 p-5 rounded-[1.5rem] bg-white border border-gray-100 hover:border-[#037166]/30 hover:shadow-2xl hover:shadow-gray-200/50 transition-all text-left"
+                                            className="group flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#037166] hover:bg-emerald-50/30 hover:shadow-sm transition-all text-left"
                                         >
-                                            <div className="w-16 h-16 rounded-2xl bg-gray-50 overflow-hidden flex-shrink-0 border border-gray-100 group-hover:border-[#037166]/20 transition-colors">
+                                            <div className="w-11 h-11 rounded-lg bg-slate-50 overflow-hidden shrink-0 border border-slate-200/80">
                                                 <Image
-                                                    src={`${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${cat.image}`}
+                                                    src={getImageUrl(cat.image)}
                                                     alt={cat.name}
-                                                    className="w-full h-full object-cover transition-transform group-hover:scale-110"
-                                                 width={500} height={300} />
+                                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                    width={100}
+                                                    height={100}
+                                                />
                                             </div>
-                                            <div className="flex-1">
-                                                <h4 className="text-lg font-black text-gray-900 group-hover:text-[#037166] transition-colors tracking-tight">{cat.name}</h4>
-                                                <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">Explore All</p>
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 group-hover:text-[#037166] transition-colors leading-snug line-clamp-2">
+                                                    {cat.name}
+                                                </h4>
+                                                <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block mt-0.5">
+                                                    Select
+                                                </span>
                                             </div>
-                                            <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-[#037166] group-hover:text-white transition-all">
-                                                <ChevronRight className="w-5 h-5" />
-                                            </div>
+                                            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#037166] group-hover:translate-x-0.5 transition-all shrink-0" />
                                         </motion.button>
                                     ))
                                 ) : (
@@ -225,29 +251,34 @@ export function ServiceBookingModal({ isOpen, onClose }) {
                                     filteredSubCategories.map((sub) => (
                                         <motion.button
                                             key={sub._id}
+                                            type="button"
                                             onClick={() => handleSubCategorySelect(sub)}
-                                            whileHover={{ y: -5 }}
+                                            whileHover={{ y: -2 }}
                                             whileTap={{ scale: 0.98 }}
-                                            className="group flex items-center gap-4 p-5 rounded-[1.5rem] bg-white border border-gray-100 hover:border-[#037166]/30 hover:shadow-2xl hover:shadow-gray-200/50 transition-all text-left"
+                                            className="group flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#037166] hover:bg-emerald-50/30 hover:shadow-sm transition-all text-left"
                                         >
-                                            <div className="w-16 h-16 rounded-2xl bg-gray-50 overflow-hidden flex-shrink-0 border border-gray-100 group-hover:border-[#037166]/20 transition-colors">
+                                            <div className="w-11 h-11 rounded-lg bg-slate-50 overflow-hidden shrink-0 border border-slate-200/80">
                                                 <Image
                                                     src={getImageUrl(sub.image)}
                                                     alt={sub.name}
-                                                    className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                                     onError={(e) => {
                                                         e.target.style.display = 'none';
-                                                        e.target.parentElement.innerHTML = '<div class="w-full h-full flex items-center justify-center bg-gray-50"><svg class="w-8 h-8 text-[#037166]/20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>';
+                                                        e.target.parentElement.innerHTML = '<div class="w-full h-full flex items-center justify-center bg-slate-50"><svg class="w-5 h-5 text-[#037166]/30" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>';
                                                     }}
-                                                 width={500} height={300} />
+                                                    width={100}
+                                                    height={100}
+                                                />
                                             </div>
-                                            <div className="flex-1">
-                                                <h4 className="text-lg font-black text-gray-900 group-hover:text-[#037166] transition-colors tracking-tight">{sub.name}</h4>
-                                                <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">Book Now</p>
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 group-hover:text-[#037166] transition-colors leading-snug line-clamp-2">
+                                                    {sub.name}
+                                                </h4>
+                                                <span className="text-[10px] text-[#037166] font-semibold uppercase tracking-wider block mt-0.5">
+                                                    Book Now
+                                                </span>
                                             </div>
-                                            <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-[#037166] group-hover:text-white transition-all">
-                                                <ChevronRight className="w-5 h-5" />
-                                            </div>
+                                            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#037166] group-hover:translate-x-0.5 transition-all shrink-0" />
                                         </motion.button>
                                     ))
                                 )}
@@ -256,25 +287,25 @@ export function ServiceBookingModal({ isOpen, onClose }) {
 
                         {/* Empty States */}
                         {!loading && step === 1 && filteredCategories.length === 0 && (
-                            <div className="text-center py-20">
-                                <Search className="w-12 h-12 text-gray-200 mx-auto mb-4" />
-                                <p className="text-gray-500 font-bold">No categories found matching &quot;{searchQuery}&quot;</p>
+                            <div className="text-center py-10">
+                                <Search className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                                <p className="text-xs sm:text-sm text-slate-500 font-semibold">No categories found matching &quot;{searchQuery}&quot;</p>
                             </div>
                         )}
                         {!loading && step === 2 && filteredSubCategories.length === 0 && (
-                            <div className="text-center py-20">
-                                <Search className="w-12 h-12 text-gray-200 mx-auto mb-4" />
-                                <p className="text-gray-500 font-bold">No services found matching &quot;{searchQuery}&quot;</p>
+                            <div className="text-center py-10">
+                                <Search className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                                <p className="text-xs sm:text-sm text-slate-500 font-semibold">No services found matching &quot;{searchQuery}&quot;</p>
                             </div>
                         )}
                     </div>
 
-                    {/* Footer Progress */}
-                    <div className="p-6 bg-gray-50/50 border-t border-gray-50 flex items-center justify-between text-xs font-black text-gray-400">
-                        <span className="uppercase tracking-widest">Selection Step {step} of 2</span>
-                        <div className="flex gap-2">
-                            <div className={`h-2 w-16 rounded-full transition-all duration-500 ${step >= 1 ? 'bg-[#037166]' : 'bg-gray-200'}`} />
-                            <div className={`h-2 w-16 rounded-full transition-all duration-500 ${step >= 2 ? 'bg-[#037166]' : 'bg-gray-200'}`} />
+                    {/* Compact Footer Progress */}
+                    <div className="px-4 py-2.5 sm:px-5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500 shrink-0">
+                        <span>{step === 1 ? '1. Choose Category → 2. Select Service' : `Category: ${selectedCategory?.name}`}</span>
+                        <div className="flex items-center gap-1.5">
+                            <div className={`h-1.5 w-10 rounded-full transition-all duration-300 ${step >= 1 ? 'bg-[#037166]' : 'bg-slate-200'}`} />
+                            <div className={`h-1.5 w-10 rounded-full transition-all duration-300 ${step >= 2 ? 'bg-[#037166]' : 'bg-slate-200'}`} />
                         </div>
                     </div>
                 </motion.div>

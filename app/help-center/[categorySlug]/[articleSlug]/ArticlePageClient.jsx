@@ -120,6 +120,27 @@ export default function ArticlePageClient({
                                 onHeadingsExtracted={setHeadings}
                             />
 
+                            {/* Contextual Internal Service Links */}
+                            <div className="mt-8 p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                                <h3 className="text-sm font-extrabold text-slate-900 mb-3">
+                                    Explore Related Doorstep Hub Services
+                                </h3>
+                                <div className="flex flex-wrap gap-2">
+                                    <Link href={category?.bookingRoute || '/appliances'} className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#037166] hover:border-[#037166] transition-colors">
+                                        {category?.name || 'Appliance Repair'} Services
+                                    </Link>
+                                    <Link href="/nearby-service-centers" className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#037166] hover:text-[#037166] transition-colors">
+                                        Nearby Service Centers
+                                    </Link>
+                                    <Link href="/service-list/featured-services/all" className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#037166] hover:text-[#037166] transition-colors">
+                                        Featured Repair Packages
+                                    </Link>
+                                    <Link href={`/help-center/${categorySlug}`} className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#037166] hover:text-[#037166] transition-colors">
+                                        More {category?.name || 'Help'} Guides
+                                    </Link>
+                                </div>
+                            </div>
+
                             {/* Related Articles Section */}
                             <RelatedArticles
                                 articles={relatedArticles}

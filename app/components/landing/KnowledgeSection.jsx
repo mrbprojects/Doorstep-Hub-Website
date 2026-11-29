@@ -410,8 +410,10 @@ export function KnowledgeSection({
     let isMounted = true;
     const fetchArticles = async () => {
       try {
-        setLoading(true);
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/knowledge-base?limit=100`);
+        const response = await fetch('/api/help-center/articles', {
+          signal: AbortSignal.timeout(6000),
+        });
+        if (!response.ok) return;
         const data = await response.json();
 
         if (data.success && Array.isArray(data.data) && data.data.length > 0 && isMounted) {
@@ -603,12 +605,12 @@ export function KnowledgeSection({
                     >
                       <div>
                         {/* Rounded Article Image */}
-                        <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-slate-100 mb-3.5">
+                        <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-slate-50 border border-slate-100 mb-3.5">
                           <ImageWithFallback
                             src={article.image}
                             alt={article.title}
                             fallbackSrc={article.fallbackImage || '/hero-technician.jpg'}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
                           />
                         </div>
 

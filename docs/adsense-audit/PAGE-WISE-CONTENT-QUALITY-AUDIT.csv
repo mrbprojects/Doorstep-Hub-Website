@@ -1,0 +1,30 @@
+URL / Template,Category,Original Info,Completeness,Visitor Utility,Thin/Duplicate Risk,AdSense Ads Present,Status,Recommended Action
+/,Homepage,High,High,High,Low,No,Strong,Keep clean; ensure editorial links to Knowledge Base and Help Center remain prominent.
+/appliances,Appliance Home,Medium-High,High,High,Low-Medium,No,Acceptable,Add concise appliance troubleshooting & inspection process summary.
+/appliances/categories,Appliance Categories,Medium,Medium-High,High,Medium,No,Needs Enrichment,Add brief buying/repair selection guide above or below category grid.
+/service-list/featured-services/all,Featured Services,Medium,High,High,Medium,No,Acceptable,Recently improved hero/SEO; add short pricing transparency & warranty explanation.
+/nearby-service-centers,Nearby Service Centers,Medium,Medium-High,High,Medium,No,Needs Enrichment,Filters upgraded today; add city-wise service coverage & verification criteria note.
+/service-list/[slug],Service Center Detail,Medium-High,High (when populated),High,Medium-High (if 0 services),Yes (Gated),Improved,Now SSR-hydrated; gated AdSenseUnit on centerData && services.length > 0.
+/[citySlug]/[categorySlug]/[brandSlug],City + Category + Brand,Low-Medium,Medium,Medium,High (Templated),No,High Risk,Enrich with brand-specific fault guides or consolidate/noindex zero-provider combinations.
+/appliances/repair-service/[citySlug],City Appliance Repair,Low-Medium,Medium,Medium,High (Templated),No,High Risk,Add genuine city-specific SLA/service coverage data; avoid boilerplate duplication.
+/appliances/detail/[serviceId],Individual Service Detail,Medium,Medium-High,High,Medium,Yes,Needs Guard,Ensure AdSenseUnit only renders when service description & FAQs are populated.
+/appliances/categories/[slug] (CategoryPage),Appliance Category,Medium,Medium-High,High,Medium,Yes,Acceptable,Ensure category descriptions & FAQs are non-empty before rendering AdSenseUnit.
+/pghostels & /pg-hostel,PG & Hostel Landing,Medium,Medium-High,High,Medium,No,Acceptable,Add original tenant verification & safety checklist editorial section.
+/pghostels/hostel-detail/[slug],PG Detail,Medium-High,High,High,Low-Medium,No,Strong,Keep ad-free or ensure full amenities/rules content is rendered.
+/religious & /religious-services,Religious Services,Medium-High,High,High,Low-Medium,No,Acceptable,Rich category structure; add ritual preparation & samagri guide notes.
+/spa-salon,Salon & Pet Care,Medium,Medium-High,High,Medium,No,Acceptable,Add hygiene & pet-grooming safety standards explanation.
+/sell-buy,Buy & Sell Home,Low-Medium,Medium,High (Transactional),Medium-High,Yes (2 slots),High Risk,Reduce ad density (remove top-of-feed ad before content) and add buyer safety guide.
+/sell-buy/[slug],Buy & Sell Category,Low-Medium,Medium (empty risk),Medium,High,Yes (Gated),Improved,Fixed ad rendering during loading/empty state; add category buying checklist.
+/sell-buy/ad/[slug],Buy & Sell Listing Detail,Medium,Medium-High,High,Medium,Yes (2 slots),Needs Review,Keep ads below main product details; avoid placing ads on sparse user listings.
+/help-center,Help Center Home,High,High,High,Low,No,Strong,Good editorial hub; expand article count across all 6 verticals.
+/help-center/[categorySlug]/[articleSlug],Help Center Article,High,High,High,Low,No,Strong,Ideal AdSense-friendly editorial content; consider expanding library.
+/knowledge & /knowledge/[slug],Knowledge Base / Blog,High,High,High,Low,No,Strong,Primary original content asset; link prominently from service pages.
+/about-us,Trust Page,High,High,High,Low,No,Strong,Clear company identity, mission, and verified service model.
+/contact-us,Trust Page,High,High,High,Low,No (Excluded),Strong,Verified phone, email, Hyderabad address, and ContactPage JSON-LD.
+/privacy-policy,Legal Page,High,High,High,Low,No (Excluded),Strong,Accessible in footer with canonical URL.
+/terms-conditions,Legal Page,High,High,High,Low,No (Excluded),Strong,Accessible in footer with canonical URL.
+/refund-policy,Legal Page,High,High,High,Low,No (Excluded),Strong,Accessible in footer with clear refund/cancellation rules.
+/faqs,FAQ Page,High,High,High,Low,No (Excluded),Strong,Includes FAQPage JSON-LD and active customer FAQs.
+/offers,Offers Page,Medium,Medium,Medium-High,Medium,No,Acceptable,Useful promo directory; keep ad-free.
+/logo-test,Dev Test Page,None,None,None,Critical,No (Excluded),Fixed,Added noindex/nofollow layout and disallowed in robots.js.
+/*/cart & /*/checkout & /*/booking/*,Transactional Flows,N/A,N/A,High (App Flow),Critical if indexed,No (Excluded),Fixed,Expanded adsense.js exclusions and robots.js disallow coverage.

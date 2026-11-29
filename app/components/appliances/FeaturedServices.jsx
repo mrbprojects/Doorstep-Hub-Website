@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
 import { Star, ArrowRight, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
-import { fetchFeaturedServices, imageLoader } from '@/lib/api';
+import { fetchFeaturedServices, imageLoader, getServiceFallbackImage } from '@/lib/api';
 
 // Utility to clean raw HTML tags into clean, readable text
 function cleanDescription(html) {
@@ -192,10 +192,11 @@ export function FeaturedServices({ onViewAll, onServiceClick }) {
                   <Image
                     src={imageLoader({ src: service.mainImage || service.image })}
                     alt={service.serviceName || 'Featured Service'}
+                    unoptimized
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
-                      e.currentTarget.src = 'https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?w=400';
+                      e.currentTarget.src = getServiceFallbackImage(service.categoryName, service.serviceName);
                     }}
                    width={500} height={300} />
 

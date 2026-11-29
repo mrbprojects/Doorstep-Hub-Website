@@ -54,7 +54,7 @@ function cleanDescription(html) {
     .trim();
 }
 
-export function ServicesListingPage({ category, subCategory, subCategoryId, childCategoryId, slug }) {
+export function ServicesListingPage({ category, subCategory, subCategoryId, childCategoryId, slug, initialServices = null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -66,9 +66,10 @@ export function ServicesListingPage({ category, subCategory, subCategoryId, chil
   const [sortBy, setSortBy] = useState('nearest'); // 'nearest', 'rating', 'orders'
   const [minRating, setMinRating] = useState(parseFloat(searchParams.get('rating')) || 0);
 
-  const [services, setServices] = useState([]);
+  const hasInitialServices = Array.isArray(initialServices) && initialServices.length > 0;
+  const [services, setServices] = useState(() => (hasInitialServices ? initialServices : []));
   const [centers, setCenters] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!hasInitialServices);
 
   // Favorites state persisted in localStorage
   const [favorites, setFavorites] = useState(() => {
@@ -138,7 +139,7 @@ export function ServicesListingPage({ category, subCategory, subCategoryId, chil
   // Fetch Services & Centers from real backend API
   useEffect(() => {
     const fetchServices = async () => {
-      setLoading(true);
+      if (!hasInitialServices) setLoading(true);
       try {
         const apiUrl = `${API_BASE}/app/applience-repairs-website/services_by_subcategory`;
         const body = {
@@ -1059,6 +1060,7 @@ export function ServicesListingPage({ category, subCategory, subCategoryId, chil
                           <Image
                             src={serviceImg ? imageLoader({ src: serviceImg }) : serviceFallbackImg}
                             alt={service.name || 'Service'}
+                            unoptimized
                             className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                             onError={(e) => {
                               e.currentTarget.onerror = null;

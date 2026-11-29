@@ -1,4 +1,14 @@
 import { API_BASE_URL, IMAGE_BASE_URL, SITE_URL as BASE_URL } from '../config/env.js';
+import {
+    getCategorySeoOverride,
+    getSubcategorySeo,
+    getServiceDetailSeo,
+    getCityServiceCenterSeo,
+    getCategoryCitySeo,
+    getBrandCitySeo,
+    getNearbyCitySeo,
+    formatCityDisplayName,
+} from './seo/categorySeoRegistry.js';
 
 /**
  * Capitalizes words from a slug (e.g., ac-repair -> AC Repair, guguloth-raju -> Guguloth Raju)
@@ -41,7 +51,8 @@ export function getCityAsset(citySlug) {
     const norm = String(citySlug).toLowerCase().trim().replace(/_/g, '-');
     if (norm.includes('vizag') || norm.includes('visakhapatnam')) return { name: 'Vizag', image: `${BASE_URL}/Vizag.png` };
     if (norm.includes('hyderabad') || norm.includes('secunderabad')) return { name: 'Hyderabad', image: `${BASE_URL}/Hyderabad.png` };
-    if (norm.includes('bangalore') || norm.includes('bengaluru')) return { name: 'Bangalore', image: `${BASE_URL}/Banglore.png` };
+    if (norm.includes('bengaluru')) return { name: 'Bengaluru', image: `${BASE_URL}/Banglore.png` };
+    if (norm.includes('bangalore')) return { name: 'Bangalore', image: `${BASE_URL}/Banglore.png` };
     if (norm.includes('mumbai') || norm.includes('chembur') || norm.includes('goregaon') || norm.includes('thane')) return { name: 'Mumbai', image: `${BASE_URL}/Mumbai.png` };
     if (norm.includes('delhi') || norm.includes('noida') || norm.includes('gurgaon')) return { name: 'Delhi', image: `${BASE_URL}/Delhi.png` };
     if (norm.includes('chennai') || norm.includes('alandur') || norm.includes('tambaram')) return { name: 'Chennai', image: `${BASE_URL}/chennai.png` };
@@ -50,7 +61,10 @@ export function getCityAsset(citySlug) {
     if (norm.includes('vijayawada')) return { name: 'Vijayawada', image: `${BASE_URL}/Vijayawada.png` };
     if (norm.includes('rajampet')) return { name: 'Rajampet', image: `${BASE_URL}/Rajampet.png` };
     if (norm.includes('tirupati') || norm.includes('thirupathi') || norm.includes('thiruapathi')) return { name: 'Tirupati', image: `${BASE_URL}/Thirupathi.png` };
-    return null;
+    return {
+        name: formatCityDisplayName(norm),
+        image: `${BASE_URL}/electric-appliance.png`,
+    };
 }
 
 /**
@@ -344,23 +358,22 @@ export function getFallbackMetadata(path) {
             : cleanedSlug;
         const rawServiceName = slugToTitle(finalSlug);
         const cityAsset = getCityAsset(citySlug);
-        const cityName = cityAsset?.name || slugToTitle(citySlug);
         const catAsset = getApplianceCategoryAsset(serviceSlug);
-
-        const title = cityName
-            ? `Book ${rawServiceName} in ${cityName} | Doorstep Hub`
-            : `Book ${rawServiceName} | Doorstep Hub`;
-        const description = cityName
-            ? `Book certified ${rawServiceName} in ${cityName} at Doorstep Hub. Same day doorstep service, genuine spare parts, transparent pricing and service warranty.`
-            : `Book certified ${rawServiceName} at Doorstep Hub. Same day doorstep service, genuine spare parts, transparent pricing and service warranty.`;
-
         const image = brandAsset?.image || catAsset?.image || cityAsset?.image;
 
+        if (citySlug) {
+            const nearbySeo = getNearbyCitySeo(rawServiceName, serviceSlug, citySlug, cityAsset?.name);
+            return {
+                ...nearbySeo,
+                image,
+            };
+        }
+
         return {
-            title,
-            description,
-            keywords: [serviceSlug, cityName, 'doorstep repair', 'certified technician'],
-            image
+            title: `Book ${rawServiceName} | Doorstep Hub`,
+            description: `Book certified ${rawServiceName} at Doorstep Hub. Same day doorstep service, genuine spare parts, transparent pricing and service warranty.`,
+            keywords: [serviceSlug, 'doorstep repair', 'certified technician'],
+            image,
         };
     }
 
@@ -369,12 +382,10 @@ export function getFallbackMetadata(path) {
     if (flatCityMatch) {
         const citySlug = flatCityMatch[1];
         const cityAsset = getCityAsset(citySlug);
-        const cityName = cityAsset?.name || slugToTitle(citySlug);
+        const citySeo = getCityServiceCenterSeo(citySlug, cityAsset?.name);
         return {
-            title: `Appliance Repair Service Center in ${cityName} | Doorstep Hub`,
-            description: `Book trusted home appliance repair and service in ${cityName} at Doorstep Hub. Expert technicians for Refrigerator, Washing Machine, AC, TV, Microwave, Geyser and more with doorstep warranty.`,
-            keywords: [`appliance repair ${cityName}`, `home appliance service center ${cityName}`, `technician in ${cityName}`],
-            image: cityAsset?.image || `${BASE_URL}/electric-appliance.png`
+            ...citySeo,
+            image: cityAsset?.image || `${BASE_URL}/electric-appliance.png`,
         };
     }
 
@@ -386,13 +397,11 @@ export function getFallbackMetadata(path) {
         const catAsset = getApplianceCategoryAsset(catSlug);
         const cityAsset = getCityAsset(citySlug);
         const catName = catAsset?.categoryName || slugToTitle(catSlug);
-        const cityName = cityAsset?.name || slugToTitle(citySlug);
+        const catCitySeo = getCategoryCitySeo(catName, catSlug, citySlug, cityAsset?.name);
 
         return {
-            title: `Professional ${catName} & Service Center in ${cityName} | Doorstep Hub`,
-            description: `Get professional doorstep ${catName} in ${cityName} by expert technicians. Genuine spare parts, warranty on repairs, and same-day service.`,
-            keywords: [`${catName} ${cityName}`, `repair service center in ${cityName}`],
-            image: catAsset?.image || cityAsset?.image
+            ...catCitySeo,
+            image: catAsset?.image || cityAsset?.image,
         };
     }
 
@@ -414,15 +423,13 @@ export function getFallbackMetadata(path) {
             .replace(/-services?$/i, '');
         const brandAsset = getBrandAsset(cleanBrandSlug);
         const brand = brandAsset?.name || slugToTitle(cleanBrandSlug);
-
+        const catAsset = getApplianceCategoryAsset(rawBrandPart);
         const cityAsset = getCityAsset(rawCityPart);
-        const city = cityAsset?.name || slugToTitle(rawCityPart);
+        const brandSeo = getBrandCitySeo(brand, cleanBrandSlug, catAsset?.categoryName, '', rawCityPart, cityAsset?.name);
 
         return {
-            title: `${brand} Repair & Service Center in ${city} | Doorstep Hub`,
-            description: `Book ${brand} repair and service in ${city} at Doorstep Hub. Verified technicians, genuine ${brand} spare parts, and transparent pricing. Book now!`,
-            keywords: [`${brand} repair ${city}`, `${brand} service center ${city}`, `doorstep repair`],
-            image: brandAsset?.image || cityAsset?.image
+            ...brandSeo,
+            image: brandAsset?.image || catAsset?.image || cityAsset?.image,
         };
     }
 
@@ -430,18 +437,19 @@ export function getFallbackMetadata(path) {
     const brand3PartRegex = /\/(?:appliances\/repair-service\/)?([a-zA-Z0-9-]+)\/([a-zA-Z0-9-]+)\/([a-zA-Z0-9-]+)$/;
     if (brand3PartRegex.test(normalizedPath) && !normalizedPath.startsWith('/sell-buy/')) {
         const match = normalizedPath.match(brand3PartRegex);
-        const cityAsset = getCityAsset(match[1]);
-        const city = cityAsset?.name || slugToTitle(match[1]);
-        const catAsset = getApplianceCategoryAsset(match[2]);
-        const category = catAsset?.categoryName || slugToTitle(match[2]);
-        const brandAsset = getBrandAsset(match[3]);
-        const brand = brandAsset?.name || slugToTitle(match[3]);
+        const citySlug = match[1];
+        const catSlug = match[2];
+        const brandSlug = match[3];
+        const cityAsset = getCityAsset(citySlug);
+        const catAsset = getApplianceCategoryAsset(catSlug);
+        const category = catAsset?.categoryName || slugToTitle(catSlug);
+        const brandAsset = getBrandAsset(brandSlug);
+        const brand = brandAsset?.name || slugToTitle(brandSlug);
+        const brandSeo = getBrandCitySeo(brand, brandSlug, category, catSlug, citySlug, cityAsset?.name);
 
         return {
-            title: `${brand} ${category} Service Center in ${city} | Doorstep Hub`,
-            description: `Professional ${brand} ${category} repair and service in ${city}. Verified technicians, genuine spare parts, and transparent pricing. Book now!`,
-            keywords: [`${brand} ${category} repair ${city}`, `${brand} service center ${city}`, `doorstep repair`],
-            image: brandAsset?.image || catAsset?.image || cityAsset?.image
+            ...brandSeo,
+            image: brandAsset?.image || catAsset?.image || cityAsset?.image,
         };
     }
 
@@ -528,10 +536,21 @@ export async function getSEOMetadata(rawPath, defaultFallback = null) {
                 const result = await response.json();
                 if (result.success && result.serviceCenter) {
                     const sc = result.serviceCenter;
+                    const storeName = sc.business_name || sc.name || slugToTitle(slug);
+                    const cityText = sc.cityName ? ` in ${sc.cityName}` : '';
                     resolvedData = {
-                        title: sc.seo?.title || sc.metaTitle || (sc.business_name ? `${sc.business_name} | Doorstep Hub` : null) || (sc.name ? `${sc.name} | Doorstep Hub` : null),
-                        description: sc.seo?.description || sc.metaDescription || sc.bio,
-                        keywords: sc.seo?.keywords || sc.metakeywords,
+                        title: sc.seo?.title || sc.metaTitle || `${storeName}${cityText} — Appliance Service Center | Doorstep Hub`,
+                        description:
+                            sc.seo?.description ||
+                            sc.metaDescription ||
+                            sc.bio ||
+                            `Book verified doorstep appliance repair & servicing from ${storeName}${cityText} on Doorstep Hub. Transparent pricing, genuine spare parts, and warranty.`,
+                        keywords: sc.seo?.keywords || sc.metakeywords || [
+                            storeName.toLowerCase(),
+                            `${storeName.toLowerCase()} service center`,
+                            ...(sc.cityName ? [`appliance repair ${sc.cityName.toLowerCase()}`] : []),
+                            'doorstep hub',
+                        ],
                     };
                     resolvedImageObj = getSocialPreviewImage(sc, { services: result.services });
                 }
@@ -565,10 +584,10 @@ export async function getSEOMetadata(rawPath, defaultFallback = null) {
                 };
             }
         }
-        // 4. Root Slug / Category / Subcategory (/side-by-side-door-refrigerator-repair, etc.)
+        // 4. Root Slug / Category / Subcategory / Service Detail (/desktop-pc-repair-services, /peripheral-port-issues, etc.)
         else if (cleanPath.startsWith('/') && !cleanPath.includes('/', 1)) {
             const slug = cleanPath.slice(1);
-            // Try fetching category/subcategory
+            // 4a. Try matching parent category
             try {
                 const catResponse = await fetch(`${API_BASE_URL}/app/applience-repairs-website/getsubcategorysbycategoryid`, {
                     method: 'POST',
@@ -580,16 +599,101 @@ export async function getSEOMetadata(rawPath, defaultFallback = null) {
                     const catData = await catResponse.json();
                     if (catData.success && Array.isArray(catData.data) && catData.data.length > 0) {
                         const name = catData.categoryName || slugToTitle(slug);
-                        resolvedData = {
-                            title: `Best ${name} Services | Doorstep Hub`,
-                            description: `Book top-rated doorstep ${name} by certified technicians. Transparent pricing, genuine spare parts, and doorstep service.`,
-                            keywords: [slug, `${name} service`, `${name} repair`, 'doorstep service']
-                        };
+                        const seoOverride = getCategorySeoOverride(slug);
+                        if (seoOverride) {
+                            resolvedData = {
+                                title: seoOverride.title,
+                                description: seoOverride.description,
+                                keywords: seoOverride.keywords,
+                            };
+                        } else {
+                            resolvedData = {
+                                title: `Best ${name} Services | Doorstep Hub`,
+                                description: `Book top-rated doorstep ${name} by certified technicians. Transparent pricing, genuine spare parts, and doorstep service.`,
+                                keywords: [slug, `${name} service`, `${name} repair`, 'doorstep service']
+                            };
+                        }
                         resolvedImageObj = getSocialPreviewImage(catData);
                     }
                 }
             } catch {
-                // Ignore and fall through
+                // Ignore and continue to subcategory / service detail lookup
+            }
+
+            // 4b. Try matching Subcategory (e.g. /desktop-pc-repair-services, /split-ac-repair)
+            if (!resolvedData) {
+                try {
+                    const allCatsRes = await fetch(`${API_BASE_URL}/app/applience-repairs-website/getallcategorys`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ lattitude: '17.3850', longitude: '78.4867' }),
+                        next: { revalidate: 3600 }
+                    });
+                    if (allCatsRes.ok) {
+                        const allCatsJson = await allCatsRes.json();
+                        const categories = Array.isArray(allCatsJson?.data) ? allCatsJson.data : [];
+                        const normSlug = slug.toLowerCase();
+                        const subResponses = await Promise.all(
+                            categories
+                                .filter((c) => c?.slug)
+                                .map((c) =>
+                                    fetch(`${API_BASE_URL}/app/applience-repairs-website/getsubcategorysbycategoryid`, {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ slug: c.slug }),
+                                        next: { revalidate: 3600 }
+                                    })
+                                        .then((r) => (r.ok ? r.json() : null))
+                                        .then((data) => ({ cat: c, subs: Array.isArray(data?.data) ? data.data : [] }))
+                                        .catch(() => ({ cat: c, subs: [] }))
+                                )
+                        );
+                        for (const { cat, subs } of subResponses) {
+                            const matchedSub = subs.find(
+                                (s) =>
+                                    (s.slug && s.slug.toLowerCase() === normSlug) ||
+                                    s._id === slug ||
+                                    (s.name && s.name.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w-]/g, '') === normSlug)
+                            );
+                            if (matchedSub) {
+                                resolvedData = getSubcategorySeo(matchedSub.name, slug, cat.name);
+                                resolvedImageObj = getSocialPreviewImage(matchedSub);
+                                break;
+                            }
+                        }
+                    }
+                } catch {
+                    // Ignore and continue to service detail lookup
+                }
+            }
+
+            // 4c. Try matching Service Single-View Detail (e.g. /peripheral-port-issues)
+            if (!resolvedData) {
+                try {
+                    const svcRes = await fetch(`${API_BASE_URL}/app/applience-repairs-website/dhub_service_details/${slug}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({}),
+                        next: { revalidate: 3600 }
+                    });
+                    if (svcRes.ok) {
+                        const svcJson = await svcRes.json();
+                        const svc = svcJson?.data || svcJson?.service || null;
+                        if (svcJson?.success && (svc || svcJson?.seo)) {
+                            resolvedData = getServiceDetailSeo(
+                                svc?.name || svc?.title || slugToTitle(slug),
+                                slug,
+                                svc?.subcategoryName,
+                                svc?.categoryName,
+                                svcJson?.seo,
+                                svc?.description
+                            );
+                            resolvedImageObj = getSocialPreviewImage(svc || svcJson);
+                        }
+                    }
+                } catch {
+                    // Ignore and fall through
+                }
             }
         }
 

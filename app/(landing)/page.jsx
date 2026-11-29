@@ -2,6 +2,25 @@ import React from 'react';
 import nextDynamic from 'next/dynamic';
 import HeroSection from '@/components/landing/HeroSection';
 import { redirect } from 'next/navigation';
+import { getSEOMetadata } from '@/lib/seo';
+
+export async function generateMetadata() {
+    return await getSEOMetadata('/', {
+        title: 'Doorstep Hub | One-Stop Home, Appliance Repair, Spa & Lifestyle Services in India',
+        description:
+            'Book certified home appliance repair, AC & laptop technicians, salon & spa at home, Vedic pandits, verified PGs & hostels, and local services across India on Doorstep Hub.',
+        keywords: [
+            'doorstep hub',
+            'home services india',
+            'appliance repair at home',
+            'ac repair near me',
+            'laptop repair at home',
+            'salon and spa at home',
+            'book pandits online',
+            'pg hostels near me',
+        ],
+    });
+}
 
 // Dynamically load below-the-fold sections with SSR enabled
 const KnowledgeSection = nextDynamic(() => import('@/components/landing/KnowledgeSection').then(m => m.KnowledgeSection));

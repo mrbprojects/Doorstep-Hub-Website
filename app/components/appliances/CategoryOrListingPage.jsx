@@ -13,6 +13,7 @@ import { ApplianceHowItWorks } from '@/components/appliances/ApplianceHowItWorks
 import { ApplianceComparison } from '@/components/appliances/ApplianceComparison';
 import { PaymentMethodsSection } from '@/components/appliances/PaymentMethodsSection';
 import { SubCategoryPageSkeleton } from '@/components/skeletons';
+import { SeoInternalLinksSection } from '@/components/seo/SeoInternalLinksSection';
 
 const appliancesTheme = {
     bgScrolled: 'bg-white/80',
@@ -52,7 +53,7 @@ const footerTheme = {
     isLight: true,
 };
 
-function AppliancePageShell({ children, includeStandardSections = true }) {
+function AppliancePageShell({ children, includeStandardSections = true, seoServiceName = 'Appliance Repair', seoCityName = '' }) {
     return (
         <div className="appliance-global min-h-screen bg-white">
             <Header theme={appliancesTheme} />
@@ -64,20 +65,42 @@ function AppliancePageShell({ children, includeStandardSections = true }) {
                     <PaymentMethodsSection />
                 </>
             )}
+            <SeoInternalLinksSection serviceName={seoServiceName} cityName={seoCityName} />
             <Footer theme={footerTheme} />
         </div>
     );
 }
 
-export function CategoryOrListingPage({ slug, categorySlug, onBack }) {
+export function CategoryOrListingPage({
+    slug,
+    categorySlug,
+    onBack,
+    initialCategoryData = null,
+    initialListingData = null,
+    initialServiceData = null,
+}) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const queryServiceId = searchParams.get('id');
-    const [viewType, setViewType] = useState('loading'); // 'loading', 'category', 'listing', 'detail', '404', 'store'
-    const [categoryData, setCategoryData] = useState(null);
+    const hasInitialCategory = Boolean(!queryServiceId && !categorySlug && initialCategoryData?.success && Array.isArray(initialCategoryData?.data) && initialCategoryData.data.length > 0);
+    const hasInitialListing = Boolean(!queryServiceId && initialListingData && initialListingData.subCategoryId);
+    const hasInitialDetail = Boolean(!queryServiceId && initialServiceData?.success);
+
+    const [viewType, setViewType] = useState(() => {
+        if (hasInitialCategory) return 'category';
+        if (hasInitialListing) return 'listing';
+        if (hasInitialDetail) return 'detail';
+        return 'loading';
+    }); // 'loading', 'category', 'listing', 'detail', '404', 'store'
+    const [categoryData, setCategoryData] = useState(() => {
+        if (hasInitialCategory) return initialCategoryData;
+        if (hasInitialListing) return initialListingData;
+        return null;
+    });
     const [serviceId, setServiceId] = useState(queryServiceId);
 
     useEffect(() => {
+        if (hasInitialCategory || hasInitialListing || hasInitialDetail) return;
         const checkSlugType = async () => {
             try {
                 // 0. If we have a queryServiceId override, go straight to detail
@@ -302,9 +325,18 @@ export function CategoryOrListingPage({ slug, categorySlug, onBack }) {
         return <SubCategoryPageSkeleton />;
     }
 
+    const resolvedSeoServiceName =
+        categoryData?.subCategoryName ||
+        categoryData?.categoryName ||
+        initialServiceData?.data?.name ||
+        initialServiceData?.data?.serviceName ||
+        slug?.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) ||
+        'Appliance Repair';
+    const resolvedSeoCityName = categoryData?.detectedCity || '';
+
     if (viewType === 'category') {
         return (
-            <AppliancePageShell includeStandardSections={false}>
+            <AppliancePageShell includeStandardSections={false} seoServiceName={resolvedSeoServiceName} seoCityName={resolvedSeoCityName}>
                 <CategoryPage slug={slug} initialData={categoryData} onBack={onBack} />
             </AppliancePageShell>
         );
@@ -312,20 +344,26 @@ export function CategoryOrListingPage({ slug, categorySlug, onBack }) {
 
     if (viewType === 'detail') {
         return (
-            <AppliancePageShell>
-                <ServiceDetailsPage serviceSlug={slug} serviceId={serviceId} onBack={onBack} />
+            <AppliancePageShell seoServiceName={resolvedSeoServiceName} seoCityName={resolvedSeoCityName}>
+                <ServiceDetailsPage
+                    serviceSlug={slug}
+                    serviceId={serviceId}
+                    initialServiceDetails={initialServiceData}
+                    onBack={onBack}
+                />
             </AppliancePageShell>
         );
     }
 
     if (viewType === 'listing') {
         return (
-            <AppliancePageShell includeStandardSections={false}>
+            <AppliancePageShell includeStandardSections={false} seoServiceName={resolvedSeoServiceName} seoCityName={resolvedSeoCityName}>
                 <ServicesListingPage
                     slug={slug}
                     category={categoryData?.categorySlug || categorySlug}
                     subCategory={categoryData?.subCategoryName}
                     subCategoryId={categoryData?.subCategoryId}
+                    initialServices={initialListingData?.services || null}
                     onBack={onBack}
                 />
             </AppliancePageShell>

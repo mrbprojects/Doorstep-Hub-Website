@@ -194,6 +194,40 @@ export function imageLoader({ src }) {
 }
 
 /**
+ * Returns a verified Doorstep Hub category-specific fallback image when a service image 404s.
+ */
+export function getServiceFallbackImage(categoryName = '', serviceName = '') {
+    const base = (IMAGE_BASE_URL || process.env.NEXT_PUBLIC_IMAGE_BASE_URL || 'https://api.doorstephub.com').replace(/\/+$/, '');
+    const text = `${categoryName} ${serviceName}`.toLowerCase();
+
+    if (text.includes('tv') || text.includes('television') || text.includes('led') || text.includes('lcd')) {
+        return `${base}/uploads/ondemandcategory/1765533311561-LED tv.jpg`;
+    }
+    if (text.includes('washing') || text.includes('washer') || text.includes('laundry')) {
+        return `${base}/uploads/ondemandcategory/1780375679417-Washing_Machine_Repair.webp`;
+    }
+    if (text.includes('fridge') || text.includes('refrigerator')) {
+        return `${base}/uploads/ondemandcategory/1766396823192-df2e7e1d2cdfa6aa805b04d39928d00b.jpg`;
+    }
+    if (text.includes('computer') || text.includes('laptop') || text.includes('desktop') || text.includes('pc') || text.includes('cpu') || text.includes('peripheral')) {
+        return `${base}/uploads/ondemandcategory/1766397847160-laptop repair1.jpg`;
+    }
+    if (text.includes('microwave') || text.includes('oven')) {
+        return `${base}/uploads/ondemandcategory/1780375661938-Oven_Repair.webp`;
+    }
+    if (text.includes('geyser') || text.includes('water heater')) {
+        return `${base}/uploads/ondemandcategory/1765534457937-geyser fit.jpg`;
+    }
+    if (text.includes('purifier') || text.includes('ro ')) {
+        return `${base}/uploads/ondemandcategory/1766259651368-Water Purifier icon.jpg`;
+    }
+    if (text.includes('ac') || text.includes('air conditioner') || text.includes('cooling')) {
+        return `${base}/uploads/ondemandcategory/1766397470990-ac repair with tech.jpg`;
+    }
+    return '/help-center/appliance-repair-hero.jpg';
+}
+
+/**
  * Fetch cities list from the API
  * @param {string} searchQuery - Optional search query to filter cities
  * @returns {Promise<Array>} Array of city objects

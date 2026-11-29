@@ -20,12 +20,12 @@ export function ArticleCard({ article, categorySlug = 'appliance-repair', layout
                 className={`flex ${isVertical ? 'flex-col' : 'flex-col sm:flex-row'} items-stretch p-3 sm:p-4 gap-3 sm:gap-4.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008C80] rounded-xl sm:rounded-2xl h-full justify-between`}
             >
                 {/* Thumbnail Image Container */}
-                <div className={`relative w-full ${isVertical ? 'aspect-[16/9] h-auto' : 'sm:w-44 md:w-52 aspect-[16/9] sm:aspect-auto sm:h-32 md:h-36'} rounded-lg sm:rounded-xl overflow-hidden bg-slate-100 shrink-0`}>
+                <div className={`relative w-full ${isVertical ? 'aspect-[16/9] h-auto' : 'sm:w-56 md:w-64 aspect-[16/9] self-center'} rounded-lg sm:rounded-xl overflow-hidden bg-slate-50 border border-slate-100 shrink-0`}>
                     <ImageWithFallback
                         src={article.image || '/hero-technician.jpg'}
                         alt={article.title}
                         fallbackSrc="/hero-technician.jpg"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                     />
 
                     {/* Category Pill Badge (Overlay on Mobile when horizontal) */}

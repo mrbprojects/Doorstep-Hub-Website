@@ -48,7 +48,7 @@ const footerTheme = {
 
 import { Suspense } from 'react';
 
-function ServiceCenterContent({ initialSlug = '' }) {
+function ServiceCenterContent({ initialSlug = '', initialData = null }) {
     const params = useParams();
     const searchParams = useSearchParams();
     const slug = initialSlug || (Array.isArray(params?.slug) ? params.slug[0] : params?.slug) || '';
@@ -57,7 +57,7 @@ function ServiceCenterContent({ initialSlug = '' }) {
     return (
         <div className="min-h-screen">
             <Header theme={appliancesTheme} />
-            <StoreDetailPage storeId={slug} serviceId={serviceId} />
+            <StoreDetailPage storeId={slug} serviceId={serviceId} initialData={initialData} />
             <ApplianceHowItWorks />
             <ApplianceComparison />
             <PaymentMethodsSection />
@@ -66,11 +66,11 @@ function ServiceCenterContent({ initialSlug = '' }) {
     );
 }
 
-export default function ServiceCenterDetailPageClient({ params }) {
+export default function ServiceCenterDetailPageClient({ params, initialData = null }) {
     const initialSlug = params?.slug || '';
     return (
         <Suspense fallback={<div className="min-h-screen bg-gray-50/30 pt-24 pb-20" />}>
-            <ServiceCenterContent initialSlug={initialSlug} />
+            <ServiceCenterContent initialSlug={initialSlug} initialData={initialData} />
         </Suspense>
     );
 }

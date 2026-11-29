@@ -77,22 +77,35 @@ const getCleanSubcategoryDescription = (sub) => {
 
 export function CategoryPage({ slug, initialData }) {
   const router = useRouter();
-  const [subCategories, setSubCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [categoryImage, setCategoryImage] = useState(null);
+  const hasInitial = Boolean(initialData && initialData.success && Array.isArray(initialData.data));
+  const [subCategories, setSubCategories] = useState(() => (hasInitial ? initialData.data : []));
+  const [loading, setLoading] = useState(() => !hasInitial);
+  const [categoryImage, setCategoryImage] = useState(() => (hasInitial && initialData.image ? initialData.image : null));
   const [showAppModal, setShowAppModal] = useState(false);
   const [appLinks, setAppLinks] = useState({
     android: 'https://play.google.com/store/apps/details?id=com.doorstephub.customer',
     ios: 'https://apps.apple.com/in/app/doorstep-hub/id6475340236'
   });
-  const [categoryMetadata, setCategoryMetadata] = useState({
-    categoryName: '',
-    totalCount: 0,
-    detectedCity: null,
-    categoryTitle: '',
-    categoryDescription: '',
-    categoryFaqs: []
-  });
+  const [categoryMetadata, setCategoryMetadata] = useState(() =>
+    hasInitial
+      ? {
+          categoryName: initialData.categoryName || '',
+          slug: initialData.slug || initialData.categorySlug || slug,
+          totalCount: initialData.totalCount || initialData.data.length,
+          detectedCity: initialData.detectedCity || null,
+          categoryTitle: initialData.categoryTitle || initialData.title || '',
+          categoryDescription: initialData.categoryDescription || initialData.description || '',
+          categoryFaqs: initialData.categoryFaqs || initialData.faqs || []
+        }
+      : {
+          categoryName: '',
+          totalCount: 0,
+          detectedCity: null,
+          categoryTitle: '',
+          categoryDescription: '',
+          categoryFaqs: []
+        }
+  );
   const [faqActiveIndex, setFaqActiveIndex] = useState(null);
 
   // Fetch app links from global settings

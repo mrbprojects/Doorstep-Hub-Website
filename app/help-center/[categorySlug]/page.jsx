@@ -65,18 +65,52 @@ async function fetchCategoryData(categorySlug) {
     return { category, allArticles, categoryCounts, settings };
 }
 
+const CATEGORY_SEO_OVERRIDES = {
+    'appliance-repair': {
+        title: 'Appliance Repair Guides, Troubleshooting & Cost Tips | Doorstep Hub Help Center',
+        keywords: ['appliance repair guides', 'ac troubleshooting', 'fridge not cooling', 'washing machine repair tips', 'doorstep hub help center'],
+    },
+    'salon-beauty-services': {
+        title: 'Salon & Beauty at Home Guides, Hygiene & Care Tips | Doorstep Hub Help Center',
+        keywords: ['salon at home guides', 'beauty care tips', 'facial and waxing guide', 'doorstep salon safety', 'doorstep hub help center'],
+    },
+    'pet-care-services': {
+        title: 'Pet Care & Home Grooming Guides for Dogs & Cats | Doorstep Hub Help Center',
+        keywords: ['pet grooming guides', 'dog bathing at home', 'cat care tips', 'pet care safety', 'doorstep hub help center'],
+    },
+    'pg-hostel': {
+        title: 'PG & Hostel Booking Guides, Rent & Safety Checklists | Doorstep Hub Help Center',
+        keywords: ['pg booking guide', 'hostel safety checklist', 'pg deposit rules', 'coliving guide', 'doorstep hub help center'],
+    },
+    'pooja-religious-services': {
+        title: 'Pooja, Vedic Rituals & Pandit Booking Guides | Doorstep Hub Help Center',
+        keywords: ['pooja samagri checklist', 'vedic rituals guide', 'book pandit guide', 'griha pravesh pooja tips', 'doorstep hub help center'],
+    },
+    'buy-sell-old-things': {
+        title: 'Buy & Sell Used Goods Guides, Valuation & Safe Pickup Tips | Doorstep Hub Help Center',
+        keywords: ['buy sell old things guide', 'used appliance valuation', 'safe doorstep pickup', 'second hand marketplace safety', 'doorstep hub help center'],
+    },
+};
+
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
     const categorySlug = resolvedParams?.categorySlug || 'appliance-repair';
     const category = getCategoryBySlug(categorySlug);
+    const seoOverride = CATEGORY_SEO_OVERRIDES[categorySlug];
 
-    const title = `${category.name} Help & Repair Guides | Doorstep Hub Help Center`;
-    const description = category.description || `Browse Doorstep Hub troubleshooting tips, how-to guides and care manuals for ${category.name}.`;
+    const title = seoOverride?.title || `${category.name} Guides & FAQs | Doorstep Hub Help Center`;
+    const description = category.description || `Browse Doorstep Hub guides, checklists, and expert answers for ${category.name}.`;
     const canonical = `https://doorstephub.com/help-center/${categorySlug}`;
 
     return {
         title,
         description,
+        keywords: seoOverride?.keywords || [
+            category.name.toLowerCase(),
+            `${category.name.toLowerCase()} guides`,
+            `${category.name.toLowerCase()} help`,
+            'doorstep hub help center',
+        ],
         alternates: {
             canonical,
         },
@@ -120,21 +154,46 @@ export default async function HelpCategoryPage({ params }) {
         }
     }
 
-    // Schema.org CollectionPage / BreadcrumbList
+    // Schema.org BreadcrumbList + CollectionPage + ItemList
+    const categoryArticles = allArticles.filter(a => a.categorySlug === categorySlug);
     const collectionSchema = {
         '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: `${category.name} Help Center`,
-        description: category.description,
-        url: `https://doorstephub.com/help-center/${categorySlug}`,
-        publisher: {
-            '@type': 'Organization',
-            name: 'Doorstep Hub',
-            logo: {
-                '@type': 'ImageObject',
-                url: 'https://doorstephub.com/d-hub-logo.png'
-            }
-        }
+        '@graph': [
+            {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://doorstephub.com' },
+                    { '@type': 'ListItem', position: 2, name: 'Help Center', item: 'https://doorstephub.com/help-center' },
+                    { '@type': 'ListItem', position: 3, name: category.name, item: `https://doorstephub.com/help-center/${categorySlug}` },
+                ],
+            },
+            {
+                '@type': 'CollectionPage',
+                name: category.heroTitle || `${category.name} Help Center`,
+                description: category.description,
+                url: `https://doorstephub.com/help-center/${categorySlug}`,
+                publisher: {
+                    '@type': 'Organization',
+                    name: 'Doorstep Hub',
+                    logo: {
+                        '@type': 'ImageObject',
+                        url: 'https://doorstephub.com/d-hub-logo.png'
+                    }
+                },
+                ...(categoryArticles.length > 0 ? {
+                    mainEntity: {
+                        '@type': 'ItemList',
+                        numberOfItems: categoryArticles.length,
+                        itemListElement: categoryArticles.slice(0, 20).map((art, idx) => ({
+                            '@type': 'ListItem',
+                            position: idx + 1,
+                            name: art.title,
+                            url: `https://doorstephub.com/help-center/${categorySlug}/${art.slug}`,
+                        })),
+                    },
+                } : {}),
+            },
+        ],
     };
 
     return (

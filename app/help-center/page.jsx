@@ -153,7 +153,7 @@ const FAQS = [
   {
     question: 'Can I reschedule or cancel my booking?',
     answer:
-      'Yes, you can easily reschedule or cancel your appointment free of charge before the technician arrives at your home. Simply go to your Account Dashboard or call our support line at +91 809 695 9696.',
+      'Yes, you can easily reschedule or cancel your appointment free of charge before the technician arrives at your home. Simply go to your Account Dashboard or call our support line at +91 88866 88666.',
   },
   {
     question: 'Do you provide warranty on repairs?',
@@ -204,7 +204,9 @@ export default function HelpCenterPage() {
     const fetchArticles = async () => {
       try {
         setLoadingArticles(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/applience-repairs-website/knowledge-base?limit=100`);
+        const res = await fetch('/api/help-center/articles', {
+          signal: AbortSignal.timeout(8000),
+        });
         const data = await res.json();
 
         if (data.success && Array.isArray(data.data) && data.data.length > 0) {
@@ -286,57 +288,56 @@ export default function HelpCenterPage() {
       <Header />
 
       {/* ─────────────────────────────────────────────────────────────
-          1. HERO SECTION
+          1. HERO SECTION (Corporate & Mobile-Responsive)
           ───────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#ebf7f5] via-[#f7fcfb] to-white pt-28 pb-14 sm:pt-32 sm:pb-20 border-b border-teal-100/50">
-        <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-teal-100/30 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute -bottom-10 left-10 w-[350px] h-[350px] bg-emerald-100/20 rounded-full blur-[100px] pointer-events-none" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#EEF8F6] via-[#F8FCFB] to-white pt-26 pb-6 sm:pt-30 lg:pt-32 sm:pb-8 border-b border-slate-200/70">
+        <div className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-[#037166]/8 blur-[120px]" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+
             {/* Left Content */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="lg:col-span-7 text-left"
+              transition={{ duration: 0.45 }}
+              className="lg:col-span-7 text-left space-y-3.5 sm:space-y-4"
             >
               {/* Eyebrow Tag */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#008C80]/10 border border-[#008C80]/20 text-[#008C80] text-xs font-bold uppercase tracking-wider mb-5">
-                <Wrench className="w-3.5 h-3.5 text-[#008C80]" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#037166]/10 border border-[#037166]/20 text-[#037166] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
+                <Wrench className="w-3.5 h-3.5 text-[#037166]" />
                 <span>DOORSTEP HUB HELP CENTER</span>
               </div>
 
               {/* H1 Heading */}
-              <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-black text-gray-900 leading-[1.12] mb-4 tracking-tight">
-                How can we <span className="text-[#008C80]">help you</span> today?
+              <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 leading-[1.15] tracking-tight">
+                How can we <span className="text-[#037166]">help you</span> today?
               </h1>
 
               {/* Subtitle */}
-              <p className="text-gray-600 text-sm sm:text-base lg:text-lg mb-8 max-w-xl leading-relaxed font-normal">
-                Find answers, guides and step-by-step solutions for appliance repairs, home maintenance, AMC plans, bookings and more.
+              <p className="text-slate-600 text-xs sm:text-sm lg:text-base max-w-xl leading-relaxed font-normal">
+                Find expert troubleshooting guides, transparent pricing policies, AMC coverage details, and step-by-step booking support across all Doorstep Hub services.
               </p>
 
               {/* Search Bar */}
               <form
                 onSubmit={handleSearchSubmit}
-                className="relative flex items-center bg-white rounded-full shadow-[0_10px_35px_rgba(0,140,128,0.08)] border border-gray-200/90 p-1.5 sm:p-2 max-w-xl mb-4 focus-within:border-[#008C80] focus-within:ring-2 focus-within:ring-[#008C80]/20 transition-all"
+                className="relative flex items-center bg-white rounded-full shadow-[0_8px_28px_rgba(3,113,102,0.08)] border border-slate-200 p-1 sm:p-1.5 max-w-xl focus-within:border-[#037166] focus-within:ring-2 focus-within:ring-[#037166]/15 transition-all"
               >
-                <Search className="w-5 h-5 text-gray-400 ml-3.5 mr-2.5 shrink-0" />
+                <Search className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 ml-3 sm:ml-4 mr-2 shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search for articles, guides and FAQs..."
-                  className="w-full bg-transparent text-gray-800 placeholder-gray-400 text-sm sm:text-base outline-none pr-3"
+                  placeholder="Search articles, guides, and FAQs..."
+                  className="w-full min-w-0 bg-transparent text-slate-800 placeholder-slate-400 text-xs sm:text-sm outline-none pr-2"
                   aria-label="Search articles, guides and FAQs"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={handleClearSearch}
-                    className="p-1 text-gray-400 hover:text-gray-600 mr-2 rounded-full"
+                    className="p-1 text-slate-400 hover:text-slate-600 mr-1 rounded-full shrink-0"
                     aria-label="Clear search query"
                   >
                     <X className="w-4 h-4" />
@@ -344,21 +345,21 @@ export default function HelpCenterPage() {
                 )}
                 <button
                   type="submit"
-                  className="bg-[#008C80] hover:bg-[#006D65] text-white px-7 sm:px-8 py-2.5 sm:py-3 rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all shrink-0"
+                  className="bg-[#037166] hover:bg-[#025a51] text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-xs transition-colors shrink-0"
                 >
                   Search
                 </button>
               </form>
 
               {/* Popular Searches */}
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-xs font-bold text-gray-800 mr-1">Popular searches:</span>
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5">
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-700 mr-0.5">Popular:</span>
                 {POPULAR_SEARCHES.map((term) => (
                   <button
                     key={term}
                     type="button"
                     onClick={() => handlePillClick(term)}
-                    className="px-3 py-1 rounded-md bg-white border border-gray-200 text-gray-700 text-xs font-medium hover:border-[#008C80] hover:text-[#008C80] shadow-2xs hover:shadow-xs transition-all"
+                    className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] sm:text-xs font-medium hover:border-[#037166] hover:text-[#037166] shadow-2xs transition-colors"
                   >
                     {term}
                   </button>
@@ -368,49 +369,53 @@ export default function HelpCenterPage() {
 
             {/* Right Hero Visual */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="lg:col-span-5 relative flex justify-center"
+              transition={{ duration: 0.45, delay: 0.1 }}
+              className="lg:col-span-5"
             >
-              <div className="relative w-full max-w-[480px] aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white/80 bg-white">
-                <Image
-                  src="/help-center/hero-technician.jpg"
-                  alt="Doorstep Hub Verified Professional Technician"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 480px"
-                  className="object-cover object-center"
-                />
+              <div className="mx-auto w-full max-w-[460px] space-y-2.5">
+                <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden shadow-lg border border-slate-200/80 bg-slate-100">
+                  <Image
+                    src="/help-center/hero-technician.jpg"
+                    alt="Doorstep Hub Verified Professional Technician"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 460px"
+                    className="object-cover object-top"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/65 via-transparent to-transparent" />
 
-                {/* Floating Benefit Card (Top Right) */}
-                <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl shadow-xl border border-gray-100 z-20 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-gray-800">
-                    <ShieldCheck className="w-4 h-4 text-[#008C80]" />
-                    <span>Verified Technicians</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-bold text-gray-800">
-                    <FileText className="w-4 h-4 text-[#008C80]" />
-                    <span>Transparent Pricing</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-bold text-gray-800">
-                    <Truck className="w-4 h-4 text-[#008C80]" />
-                    <span>Doorstep Service</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-bold text-gray-800">
-                    <Award className="w-4 h-4 text-[#008C80]" />
-                    <span>Service Warranty</span>
+                  <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-2 rounded-lg bg-white/95 backdrop-blur-md px-3 py-1.5 shadow-sm border border-white/60">
+                      <div className="w-6 h-6 rounded-md bg-[#037166] flex items-center justify-center text-white shrink-0">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="leading-tight">
+                        <div className="text-[11px] font-bold text-slate-900">Trusted Home Services</div>
+                        <div className="text-[10px] text-slate-500 font-medium">Professional • Safe • Reliable</div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Floating Trust Badge (Bottom Left) */}
-                <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl shadow-xl border border-teal-100 z-20 flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#008C80] flex items-center justify-center text-white shrink-0">
-                    <ShieldCheck className="w-5 h-5" />
+                {/* Clean 2x2 Corporate Trust Strip (never overlaps image) */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3 py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#037166] shrink-0" />
+                    <span className="truncate">Verified Technicians</span>
                   </div>
-                  <div>
-                    <div className="text-xs font-bold text-gray-900 leading-tight">Trusted Home Services</div>
-                    <div className="text-[10px] text-gray-500 font-medium">Professional. Safe. Reliable.</div>
+                  <div className="flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3 py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs">
+                    <FileText className="w-3.5 h-3.5 text-[#037166] shrink-0" />
+                    <span className="truncate">Transparent Pricing</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3 py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs">
+                    <Truck className="w-3.5 h-3.5 text-[#037166] shrink-0" />
+                    <span className="truncate">Doorstep Service</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3 py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs">
+                    <Award className="w-3.5 h-3.5 text-[#037166] shrink-0" />
+                    <span className="truncate">Service Warranty</span>
                   </div>
                 </div>
               </div>
@@ -423,22 +428,22 @@ export default function HelpCenterPage() {
       {/* ─────────────────────────────────────────────────────────────
           2. BROWSE HELP TOPICS
           ───────────────────────────────────────────────────────────── */}
-      <section className="py-14 sm:py-18 bg-white">
+      <section className="py-7 sm:py-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#008C80] mb-2">
+          <div className="text-center mb-5 sm:mb-7">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#008C80] mb-1">
               BROWSE HELP TOPICS
             </p>
-            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-2.5 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-1.5 tracking-tight">
               Find the help you need
             </h2>
-            <p className="text-gray-500 text-sm sm:text-base">
+            <p className="text-gray-500 text-xs sm:text-sm">
               Explore help topics by choosing a category below
             </p>
           </div>
 
           {/* 6 Category Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
             {categories.map((cat, index) => {
               const IconComp = cat.icon;
               const count = cat.articleCount || cat.baselineCount;
@@ -454,27 +459,27 @@ export default function HelpCenterPage() {
                 >
                   <Link
                     href={cat.route}
-                    className="h-full bg-white rounded-2xl border border-gray-200/90 p-5 flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 hover:border-[#008C80]/50 transition-all duration-300 group block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008C80]"
+                    className="h-full bg-white rounded-xl sm:rounded-2xl border border-gray-200/90 p-3.5 sm:p-4 flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 hover:border-[#008C80]/50 transition-all duration-300 group block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008C80]"
                   >
                     <div>
                       {/* Round Icon */}
-                      <div className={`w-14 h-14 rounded-full ${cat.iconBg} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}>
-                        <IconComp className="w-6 h-6 stroke-[2.2]" />
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full ${cat.iconBg} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
+                        <IconComp className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
                       </div>
 
                       {/* Title */}
-                      <h3 className="font-extrabold text-gray-900 text-sm sm:text-base mb-2 group-hover:text-[#008C80] transition-colors leading-snug">
+                      <h3 className="font-extrabold text-gray-900 text-xs sm:text-sm mb-1.5 group-hover:text-[#008C80] transition-colors leading-snug">
                         {cat.title}
                       </h3>
 
                       {/* Description */}
-                      <p className="text-xs text-gray-500 leading-relaxed line-clamp-3 mb-4">
+                      <p className="text-[11px] sm:text-xs text-gray-500 leading-relaxed line-clamp-2 sm:line-clamp-3 mb-3">
                         {cat.description}
                       </p>
                     </div>
 
                     {/* Bottom Count & Arrow */}
-                    <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs font-semibold text-gray-600 group-hover:text-[#008C80] transition-colors">
+                    <div className="flex items-center justify-between pt-2.5 border-t border-gray-100 text-[11px] sm:text-xs font-semibold text-gray-600 group-hover:text-[#008C80] transition-colors">
                       <span>{count} articles</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -489,10 +494,10 @@ export default function HelpCenterPage() {
       {/* ─────────────────────────────────────────────────────────────
           3. POPULAR GUIDES & FEATURED ARTICLES (VISUAL REFERENCE)
           ───────────────────────────────────────────────────────────── */}
-      <section id="articles-section" className="py-14 sm:py-18 bg-[#f9fbfb] border-t border-b border-gray-100">
+      <section id="articles-section" className="py-7 sm:py-10 bg-[#f9fbfb] border-t border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 sm:mb-6 gap-2.5">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-[#008C80] mb-1">
                 POPULAR GUIDES & ARTICLES
@@ -608,75 +613,110 @@ export default function HelpCenterPage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          4. FREQUENTLY ASKED QUESTIONS
+          4. FREQUENTLY ASKED QUESTIONS (Corporate Redesign)
           ───────────────────────────────────────────────────────────── */}
-      <section id="faqs-section" className="py-14 sm:py-20 bg-white">
+      <section id="faqs-section" className="py-7 sm:py-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#EAF8F6] border border-[#CDEAE5] rounded-[32px] p-6 sm:p-10 lg:p-12 relative overflow-hidden shadow-sm">
-            
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              
-              {/* Left Column: Heading, Button, 3D Assistant Illustration */}
-              <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left">
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#008C80] mb-2">
-                  <Wrench className="w-4 h-4 text-[#008C80]" />
+          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D7EAE6] bg-gradient-to-br from-[#F3FAF8] via-white to-[#ECF7F4] p-4 sm:p-6 lg:p-8 shadow-xs">
+            <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#037166]/8 blur-3xl" />
+
+            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
+
+              {/* Left Column: Corporate Heading & Support Concierge Card */}
+              <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#037166]/10 border border-[#037166]/20 px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#037166]">
+                  <HelpCircle className="w-3.5 h-3.5 text-[#037166]" />
                   <span>FREQUENTLY ASKED QUESTIONS</span>
                 </div>
 
-                <h2 className="text-2xl sm:text-4xl font-black text-gray-900 mb-3 leading-tight tracking-tight">
+                <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-slate-900 leading-tight tracking-tight">
                   Quick Answers to Common Questions
                 </h2>
 
-                <p className="text-gray-600 text-sm sm:text-base mb-6 max-w-sm leading-relaxed">
-                  Get instant answers to the most common questions about Doorstep Hub services.
+                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-md">
+                  Everything you need to know about Doorstep Hub bookings, verified technicians, upfront pricing, and service warranty coverage.
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => setOpenFaqIndex(openFaqIndex === null ? 0 : null)}
-                  className="inline-flex items-center gap-2 bg-[#008C80] hover:bg-[#006D65] text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all mb-6 lg:mb-8"
-                >
-                  <span>View All FAQs</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                {/* Corporate SLA & Help Desk Card */}
+                <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#037166]/10 text-[#037166]">
+                      <Headphones className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-slate-900">Doorstep Hub Support Desk</div>
+                      <div className="text-xs text-slate-500">Still have questions? Our team responds in minutes.</div>
+                    </div>
+                  </div>
 
-                {/* 3D Character Avatar */}
-                <div className="relative w-48 sm:w-56 lg:w-60 h-48 sm:h-56 lg:h-60 mt-auto">
-                  <Image
-                    src="/help-center/faq-avatar.png"
-                    alt="Doorstep Hub Customer Support FAQ Assistant"
-                    fill
-                    sizes="(max-width: 640px) 192px, (max-width: 1024px) 224px, 240px"
-                    className="object-contain drop-shadow-lg"
-                  />
+                  <div className="grid grid-cols-2 gap-2 border-y border-slate-100 py-3 text-xs">
+                    <div className="flex items-center gap-1.5 font-semibold text-slate-700">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#037166] shrink-0" />
+                      <span>30–90 Days Warranty</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 font-semibold text-slate-700">
+                      <Award className="h-3.5 w-3.5 text-[#037166] shrink-0" />
+                      <span>Verified Experts</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Link
+                      href="/faqs"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#037166] hover:bg-[#025a51] px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors shadow-2xs"
+                    >
+                      <span>View All FAQs</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <Link
+                      href="/contact-us"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 transition-colors"
+                    >
+                      <span>Contact Support</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
 
-              {/* Right Column: Accessible FAQ Accordion */}
-              <div className="lg:col-span-7 space-y-3">
+              {/* Right Column: Numbered Corporate FAQ Accordion */}
+              <div className="lg:col-span-7 space-y-2.5 sm:space-y-3">
                 {filteredFaqs.map((faq, index) => {
                   const isOpen = openFaqIndex === index;
+                  const numLabel = String(index + 1).padStart(2, '0');
                   return (
                     <motion.div
                       key={index}
                       initial={false}
-                      className="bg-white rounded-xl border border-gray-200/80 shadow-2xs overflow-hidden transition-all duration-200 hover:border-[#008C80]/40"
+                      className={`rounded-xl border bg-white overflow-hidden transition-all duration-200 ${
+                        isOpen
+                          ? 'border-[#037166]/45 shadow-sm ring-1 ring-[#037166]/10'
+                          : 'border-slate-200/90 shadow-2xs hover:border-[#037166]/35'
+                      }`}
                     >
                       <button
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                        className="w-full p-4 sm:p-5 flex items-center justify-between text-left gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008C80]"
+                        className="w-full p-4 sm:p-5 flex items-center justify-between text-left gap-3 sm:gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#037166]"
                       >
-                        <span className="font-extrabold text-sm sm:text-base text-gray-900 leading-snug">
-                          {faq.question}
-                        </span>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`inline-flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md text-[11px] font-bold transition-colors ${
+                              isOpen ? 'bg-[#037166]/10 text-[#037166]' : 'bg-slate-100 text-slate-500'
+                            }`}
+                          >
+                            {numLabel}
+                          </span>
+                          <span className="font-bold text-xs sm:text-[15px] text-slate-900 leading-snug">
+                            {faq.question}
+                          </span>
+                        </div>
                         <div
                           className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                            isOpen ? 'bg-[#008C80] text-white' : 'bg-gray-100 text-gray-500'
+                            isOpen ? 'bg-[#037166] text-white' : 'bg-slate-100 text-slate-500'
                           }`}
                         >
-                          {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                          {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                         </div>
                       </button>
 
@@ -686,10 +726,10 @@ export default function HelpCenterPage() {
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
+                            transition={{ duration: 0.22 }}
                             className="overflow-hidden"
                           >
-                            <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100">
+                            <div className="px-4 pb-4 sm:px-5 sm:pb-5 pl-13 sm:pl-15 pt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
                               {faq.answer}
                             </div>
                           </motion.div>
@@ -708,18 +748,18 @@ export default function HelpCenterPage() {
       {/* ─────────────────────────────────────────────────────────────
           5. BOTTOM SUPPORT & CONTACT CARDS
           ───────────────────────────────────────────────────────────── */}
-      <section className="py-12 sm:py-16 bg-white border-t border-gray-100">
+      <section className="py-7 sm:py-10 bg-white border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             
             {/* Card 1: Chat with Support */}
-            <div className="bg-white rounded-2xl border border-gray-200/80 p-6 flex flex-col justify-between hover:shadow-xl hover:border-[#008C80]/40 transition-all group">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/80 p-4 sm:p-5 flex flex-col justify-between hover:shadow-xl hover:border-[#008C80]/40 transition-all group">
               <div>
-                <div className="w-12 h-12 rounded-full bg-[#008C80] flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-105 transition-transform">
-                  <MessageCircle className="w-6 h-6" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#008C80] flex items-center justify-center text-white mb-3 shadow-sm group-hover:scale-105 transition-transform">
+                  <MessageCircle className="w-5 h-5" />
                 </div>
-                <h3 className="font-extrabold text-gray-900 text-base mb-1">Chat with Support</h3>
-                <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+                <h3 className="font-extrabold text-gray-900 text-sm sm:text-base mb-1">Chat with Support</h3>
+                <p className="text-[11px] sm:text-xs text-gray-500 mb-3 leading-relaxed">
                   Get quick help from our support team.
                 </p>
               </div>
@@ -735,47 +775,47 @@ export default function HelpCenterPage() {
             </div>
 
             {/* Card 2: Call Us */}
-            <div className="bg-white rounded-2xl border border-gray-200/80 p-6 flex flex-col justify-between hover:shadow-xl hover:border-[#008C80]/40 transition-all group">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/80 p-4 sm:p-5 flex flex-col justify-between hover:shadow-xl hover:border-[#008C80]/40 transition-all group">
               <div>
-                <div className="w-12 h-12 rounded-full bg-[#008C80] flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-105 transition-transform">
-                  <Phone className="w-6 h-6" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#008C80] flex items-center justify-center text-white mb-3 shadow-sm group-hover:scale-105 transition-transform">
+                  <Phone className="w-5 h-5" />
                 </div>
-                <h3 className="font-extrabold text-gray-900 text-base mb-1">Call Us</h3>
+                <h3 className="font-extrabold text-gray-900 text-sm sm:text-base mb-1">Call Us</h3>
                 <a
                   href={`tel:${supportPhone.replace(/\s+/g, '')}`}
-                  className="text-sm font-black text-[#008C80] block mb-1 hover:underline"
+                  className="text-xs sm:text-sm font-black text-[#008C80] block mb-1 hover:underline break-all"
                 >
                   {supportPhone}
                 </a>
-                <p className="text-xs text-gray-500">Mon - Sat, 9 AM - 7 PM</p>
+                <p className="text-[11px] sm:text-xs text-gray-500">Mon - Sat, 9 AM - 7 PM</p>
               </div>
             </div>
 
             {/* Card 3: Email Support */}
-            <div className="bg-white rounded-2xl border border-gray-200/80 p-6 flex flex-col justify-between hover:shadow-xl hover:border-[#008C80]/40 transition-all group">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/80 p-4 sm:p-5 flex flex-col justify-between hover:shadow-xl hover:border-[#008C80]/40 transition-all group">
               <div>
-                <div className="w-12 h-12 rounded-full bg-[#008C80] flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-105 transition-transform">
-                  <Mail className="w-6 h-6" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#008C80] flex items-center justify-center text-white mb-3 shadow-sm group-hover:scale-105 transition-transform">
+                  <Mail className="w-5 h-5" />
                 </div>
-                <h3 className="font-extrabold text-gray-900 text-base mb-1">Email Support</h3>
+                <h3 className="font-extrabold text-gray-900 text-sm sm:text-base mb-1">Email Support</h3>
                 <a
                   href={`mailto:${supportEmail}`}
-                  className="text-sm font-black text-[#008C80] block mb-1 hover:underline truncate"
+                  className="text-xs sm:text-sm font-black text-[#008C80] block mb-1 hover:underline truncate"
                 >
                   {supportEmail}
                 </a>
-                <p className="text-xs text-gray-500">We&apos;ll respond within 24 hours.</p>
+                <p className="text-[11px] sm:text-xs text-gray-500">We&apos;ll respond within 24 hours.</p>
               </div>
             </div>
 
             {/* Card 4: Request a Callback */}
-            <div className="bg-white rounded-2xl border border-gray-200/80 p-6 flex flex-col justify-between hover:shadow-xl hover:border-[#008C80]/40 transition-all group">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/80 p-4 sm:p-5 flex flex-col justify-between hover:shadow-xl hover:border-[#008C80]/40 transition-all group">
               <div>
-                <div className="w-12 h-12 rounded-full bg-[#008C80] flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-105 transition-transform">
-                  <Headphones className="w-6 h-6" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#008C80] flex items-center justify-center text-white mb-3 shadow-sm group-hover:scale-105 transition-transform">
+                  <Headphones className="w-5 h-5" />
                 </div>
-                <h3 className="font-extrabold text-gray-900 text-base mb-1">Request a Callback</h3>
-                <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+                <h3 className="font-extrabold text-gray-900 text-sm sm:text-base mb-1">Request a Callback</h3>
+                <p className="text-[11px] sm:text-xs text-gray-500 mb-3 leading-relaxed">
                   Prefer a call? We&apos;ll call you back at your convenience.
                 </p>
               </div>
@@ -795,7 +835,7 @@ export default function HelpCenterPage() {
       {/* ─────────────────────────────────────────────────────────────
           6. NEWSLETTER / STAY UPDATED SECTION
           ───────────────────────────────────────────────────────────── */}
-      <section className="py-12 sm:py-16 bg-white">
+      <section className="py-6 sm:py-9 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <NewsletterWidget />
         </div>

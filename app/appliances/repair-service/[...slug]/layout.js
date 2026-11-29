@@ -1,4 +1,13 @@
 import { getSEOMetadata, slugToTitle, getCityAsset, getApplianceCategoryAsset, getBrandAsset } from '@/lib/seo';
+import {
+    getCityServiceCenterSeo,
+    getCategoryCitySeo,
+    getBrandCitySeo,
+    getNearbyCitySeo,
+    formatCityDisplayName,
+    getSeoFaqs,
+    buildFaqPageSchema,
+} from '@/lib/seo/categorySeoRegistry';
 
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
@@ -9,30 +18,24 @@ export async function generateMetadata({ params }) {
     const serviceSlug = slugParts[3] || '';
 
     const cityAsset = getCityAsset(citySlug);
-    const cityName = cityAsset?.name || slugToTitle(citySlug);
     const catAsset = getApplianceCategoryAsset(categorySlug || serviceSlug);
     const catName = catAsset?.categoryName || slugToTitle(categorySlug);
     const brandAsset = getBrandAsset(brandSlug);
     const brandName = brandAsset?.name || slugToTitle(brandSlug);
 
-    let title = '';
-    let description = '';
+    let seo = null;
     let image = catAsset?.image || brandAsset?.image || cityAsset?.image;
 
     if (serviceSlug) {
         const sName = slugToTitle(serviceSlug);
-        title = `Book ${sName} in ${cityName} | Doorstep Hub`;
-        description = `Book professional ${sName} in ${cityName} at Doorstep Hub. Verified technicians, genuine spare parts, and doorstep warranty.`;
+        seo = getNearbyCitySeo(sName, serviceSlug, citySlug, cityAsset?.name);
     } else if (brandSlug) {
-        title = `${brandName} ${catName} Service Center in ${cityName} | Doorstep Hub`;
-        description = `Authorized ${brandName} ${catName} repair and service in ${cityName}. Certified technicians, genuine parts, and doorstep service.`;
+        seo = getBrandCitySeo(brandName, brandSlug, catName, categorySlug, citySlug, cityAsset?.name);
     } else if (categorySlug) {
-        title = `Professional ${catName} & Service Center in ${cityName} | Doorstep Hub`;
-        description = `Get professional doorstep ${catName} in ${cityName} by expert technicians. Genuine spare parts, warranty on repairs, and same-day service.`;
+        seo = getCategoryCitySeo(catName, categorySlug, citySlug, cityAsset?.name);
         image = catAsset?.image || cityAsset?.image;
     } else {
-        title = `Appliance Repair Service Center in ${cityName} | Doorstep Hub`;
-        description = `Book trusted home appliance repair and service in ${cityName} at Doorstep Hub.`;
+        seo = getCityServiceCenterSeo(citySlug, cityAsset?.name);
         image = cityAsset?.image;
     }
 
@@ -41,12 +44,57 @@ export async function generateMetadata({ params }) {
         : `/appliances-repair-service-center-${citySlug}`;
 
     return await getSEOMetadata(publicPath, {
-        title,
-        description,
-        image
+        ...seo,
+        image,
     });
 }
 
-export default function ApplianceRepairCatchAllLayout({ children }) {
-    return children;
+export default async function ApplianceRepairCatchAllLayout({ children, params }) {
+    const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
+    const slugParts = resolvedParams?.slug || [];
+    const citySlug = slugParts[0] || '';
+    const categorySlug = slugParts[1] || '';
+    const cityName = formatCityDisplayName(citySlug);
+    const catAsset = getApplianceCategoryAsset(categorySlug);
+    const catName = catAsset?.categoryName || slugToTitle(categorySlug);
+    const publicPath = categorySlug
+        ? `/${categorySlug.replace(/-services$/, '')}-service-center-${citySlug}`
+        : `/appliances-repair-service-center-${citySlug}`;
+    const canonicalUrl = `https://doorstephub.com${publicPath}`;
+
+    const faqSchema = buildFaqPageSchema(getSeoFaqs({ name: catName || 'Appliance Repair', cityName }));
+    const jsonLd = citySlug ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://doorstephub.com' },
+                    { '@type': 'ListItem', position: 2, name: 'Appliances', item: 'https://doorstephub.com/appliances' },
+                    { '@type': 'ListItem', position: 3, name: categorySlug ? `${catName} in ${cityName}` : `Appliance Repair in ${cityName}`, item: canonicalUrl },
+                ],
+            },
+            {
+                '@type': 'Service',
+                name: categorySlug ? `${catName} Service Center in ${cityName}` : `Appliance Repair Service Center in ${cityName}`,
+                serviceType: catName || 'Appliance Repair',
+                areaServed: { '@type': 'City', name: cityName },
+                provider: { '@type': 'Organization', name: 'Doorstep Hub', url: 'https://doorstephub.com' },
+                url: canonicalUrl,
+            },
+            ...(faqSchema ? [faqSchema] : []),
+        ],
+    } : null;
+
+    return (
+        <>
+            {jsonLd && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+            )}
+            {children}
+        </>
+    );
 }

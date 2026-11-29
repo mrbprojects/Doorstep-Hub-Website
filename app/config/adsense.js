@@ -45,27 +45,32 @@ export const ADSENSE_CONFIG = {
 export function isAdSenseEligiblePath(pathname) {
   if (!pathname || typeof pathname !== 'string') return false;
 
-  // Explicitly Excluded Routes (Dashboard, Auth, Checkout, Booking Checkout, Chat, Admin, etc.)
+  // Explicitly Excluded Routes (Dashboard, Auth, Cart, Checkout, Booking, Utility, Dev/Test, Legal)
   const excludedPatterns = [
     /^\/sell-buy\/dashboard(\/.*)?$/,
     /^\/sell-buy\/post-ad(\/.*)?$/,
     /^\/sell-buy\/chat(\/.*)?$/,
+    /^\/sell-buy\/search(\/.*)?$/,
     /^\/account(\/.*)?$/,
+    /^\/partner(\/.*)?$/,
     /^\/login(\/.*)?$/,
     /^\/auth(\/.*)?$/,
+    /^\/notifications(\/.*)?$/,
+    /^\/results(\/.*)?$/,
+    /^\/logo-test(\/.*)?$/,
     /^\/book-appointment(\/.*)?$/,
-    /^\/booking(\/.*)?$/,
-    /^\/checkout(\/.*)?$/,
-    /^\/cart(\/.*)?$/,
-    /^\/thank-you(\/.*)?$/,
-    /^\/thank-you-cod(\/.*)?$/,
-    /^\/payment-failed(\/.*)?$/,
-    /^\/book-now(\/.*)?$/,
+    /^\/(.*\/)?booking(\/.*)?$/,
+    /^\/(.*\/)?checkout(\/.*)?$/,
+    /^\/(.*\/)?cart(\/.*)?$/,
+    /^\/(.*\/)?thank-you(-cod)?(\/.*)?$/,
+    /^\/(.*\/)?payment-(failed|result)(\/.*)?$/,
+    /^\/(.*\/)?book-now(\/.*)?$/,
     /^\/contact-us(\/.*)?$/,
     /^\/faqs(\/.*)?$/,
     /^\/privacy-policy(\/.*)?$/,
     /^\/terms-conditions(\/.*)?$/,
     /^\/refund-policy(\/.*)?$/,
+    /^\/deletion-requests(\/.*)?$/,
     /^\/api(\/.*)?$/,
     /^\/admin(\/.*)?$/,
   ];

@@ -1,38 +1,15 @@
 {
-  "version": "1.0",
-  "name": "Doorstep Hub",
-  "description": "One-stop platform for doorstep appliance repair, home services, PG & hostels, unisex & pet salons, religious services, and local buy & sell across India.",
-  "url": "https://doorstephub.com",
-  "llms": "https://doorstephub.com/llms.txt",
-  "sitemap": "https://doorstephub.com/sitemap.xml",
-  "contact": {
-    "telephone": "+91 8886688666",
-    "support": "https://doorstephub.com/help-center"
-  },
-  "resources": [
+  "entries": [
     {
-      "name": "Appliance & Home Services",
-      "url": "https://doorstephub.com/appliances"
-    },
-    {
-      "name": "Book Appointment",
-      "url": "https://doorstephub.com/book-appointment"
-    },
-    {
-      "name": "PG & Hostels",
-      "url": "https://doorstephub.com/pghostels"
-    },
-    {
-      "name": "Unisex & Pet Saloons",
-      "url": "https://doorstephub.com/spa-salon"
-    },
-    {
-      "name": "Religious Services",
-      "url": "https://doorstephub.com/religious-services"
-    },
-    {
-      "name": "Sell & Buy Marketplace",
-      "url": "https://doorstephub.com/sell-buy"
+      "identifier": "urn:air:doorstephub.com:website:llms",
+      "displayName": "Doorstep Hub Service Directory",
+      "type": "text/markdown",
+      "url": "https://doorstephub.com/llms.txt",
+      "representativeQueries": [
+        "Book doorstep appliance repair in India",
+        "Find PG and hostels on Doorstep Hub",
+        "Book unisex or pet salon services at home"
+      ]
     }
   ]
 }

@@ -105,9 +105,9 @@ export function AppDownload() {
                   <Zap className="w-4 h-4 text-[#008C80] fill-[#008C80]" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm font-extrabold text-[#101828] leading-snug">
+                  <h3 className="text-sm font-extrabold text-[#101828] leading-snug">
                     Lightning-Fast Booking
-                  </h4>
+                  </h3>
                   <p className="text-xs text-[#667085] mt-0.5 leading-relaxed">
                     Book your favourite services in just a few taps.
                   </p>
@@ -120,9 +120,9 @@ export function AppDownload() {
                   <Shield className="w-4 h-4 text-[#008C80]" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm font-extrabold text-[#101828] leading-snug">
+                  <h3 className="text-sm font-extrabold text-[#101828] leading-snug">
                     Secure &amp; Private
-                  </h4>
+                  </h3>
                   <p className="text-xs text-[#667085] mt-0.5 leading-relaxed">
                     Your data and payments are always protected.
                   </p>
@@ -135,9 +135,9 @@ export function AppDownload() {
                   <Star className="w-4 h-4 text-[#008C80]" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm font-extrabold text-[#101828] leading-snug">
+                  <h3 className="text-sm font-extrabold text-[#101828] leading-snug">
                     Exclusive App-Only Deals
-                  </h4>
+                  </h3>
                   <p className="text-xs text-[#667085] mt-0.5 leading-relaxed">
                     Get special offers, discounts and early access.
                   </p>

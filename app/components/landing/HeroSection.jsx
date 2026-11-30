@@ -198,9 +198,9 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
 
               {/* Left Text Block - Constrained to prevent any overlap with right illustrations */}
               <div className="relative z-10 max-w-[54%] sm:max-w-[50%] lg:max-w-[54%] xl:max-w-[48%] text-left">
-                <h3 className={`text-[13.5px] sm:text-[14px] lg:text-[13.5px] xl:text-[15.5px] font-black leading-tight tracking-tight ${theme.titleColor}`}>
+                <h2 className={`text-[13.5px] sm:text-[14px] lg:text-[13.5px] xl:text-[15.5px] font-black leading-tight tracking-tight ${theme.titleColor}`}>
                   {displayTitle}
-                </h3>
+                </h2>
                 <p className={`text-[10px] sm:text-[10.5px] lg:text-[10px] xl:text-[11px] font-medium mt-1 leading-snug line-clamp-2 ${theme.subColor}`}>
                   {displaySubtitle}
                 </p>

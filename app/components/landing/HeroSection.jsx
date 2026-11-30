@@ -182,7 +182,8 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
                     src={getImageUrl(service.image)}
                     alt={displayTitle}
                     fill
-                    priority={index < 5}
+                    priority={index === 0}
+                    fetchPriority={index === 0 ? 'high' : 'auto'}
                     sizes="(max-width: 640px) 80vw, (max-width: 1024px) 33vw, 20vw"
                     className="object-cover object-right transition-transform duration-500 group-hover:scale-105"
                   />

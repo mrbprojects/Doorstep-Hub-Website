@@ -6,6 +6,7 @@ export async function generateMetadata() {
     description:
       'Schedule a same-day doorstep technician visit for AC, Refrigerator, Washing Machine, TV, Laptop, Microwave & Geyser repair with upfront pricing.',
     keywords: ['book appliance repair', 'book technician online', 'doorstep service appointment', 'doorstep hub'],
+    image: 'https://doorstephub.com/d-hub-logo.png',
   });
 }
 

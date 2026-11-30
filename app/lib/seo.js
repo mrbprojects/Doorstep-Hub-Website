@@ -63,7 +63,7 @@ export function getCityAsset(citySlug) {
     if (norm.includes('tirupati') || norm.includes('thirupathi') || norm.includes('thiruapathi')) return { name: 'Tirupati', image: `${BASE_URL}/Thirupathi.png` };
     return {
         name: formatCityDisplayName(norm),
-        image: `${BASE_URL}/electric-appliance.png`,
+        image: `${BASE_URL}/d-hub-logo.png`,
     };
 }
 
@@ -385,7 +385,7 @@ export function getFallbackMetadata(path) {
         const citySeo = getCityServiceCenterSeo(citySlug, cityAsset?.name);
         return {
             ...citySeo,
-            image: cityAsset?.image || `${BASE_URL}/electric-appliance.png`,
+            image: cityAsset?.image || `${BASE_URL}/d-hub-logo.png`,
         };
     }
 
@@ -465,7 +465,7 @@ export function getFallbackMetadata(path) {
             title: `${subName} | ${catName} | Doorstep Hub`,
             description: `Book professional ${subName} with expert doorstep service at Doorstep Hub. Certified technicians, transparent pricing, genuine spare parts, and complete warranty.`,
             keywords: [subSlug, `${subName} service`, `${catName} repair`, 'doorstep service'],
-            image: catAsset?.image || `${BASE_URL}/electric-appliance.png`
+            image: catAsset?.image || `${BASE_URL}/d-hub-logo.png`
         };
     }
 

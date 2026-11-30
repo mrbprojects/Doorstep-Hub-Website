@@ -1,13 +1,11 @@
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+export const metadata = {
+  title: 'Appliance Repair Services | Doorstep Hub',
+  description: 'Book verified home appliance repair services at your doorstep.',
+  alternates: {
+    canonical: 'https://doorstephub.com/appliances',
+  },
+};
 
-export default function ApplianceRepairServicesLayout({ children }) {
-    return (
-        <div className="min-h-screen bg-white">
-            <Header />
-            {children}
-            <Footer />
-        </div>
-    );
+export default function ApplianceRepairServicesAliasLayout({ children }) {
+  return children;
 }
-

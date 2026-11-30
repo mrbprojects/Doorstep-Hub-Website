@@ -1,0 +1,16 @@
+# Doorstep Hub
+
+> India's all-in-one platform for verified doorstep appliance repair, home services, PG & hostels, unisex & pet salons, religious services, and local buy & sell.
+
+## Key Service Verticals
+- [Appliance & Home Services](https://doorstephub.com/appliances): Same-day doorstep repair and maintenance for AC, refrigerator, washing machine, microwave, TV, water purifier, computer, and home appliances.
+- [PG & Hostels](https://doorstephub.com/pghostels): Verified men's, women's, and co-living PG accommodations and hostels across major Indian cities.
+- [Unisex & Pet Saloons](https://doorstephub.com/spa-salon): At-home and salon grooming, spa, and pet care bookings.
+- [Religious Services](https://doorstephub.com/religious-services): Experienced pandits, puja samagri, and spiritual ceremonies at your doorstep.
+- [Sell & Buy Marketplace](https://doorstephub.com/sell-buy): Local classifieds for buying and selling pre-owned electronics, appliances, furniture, and vehicles.
+
+## Booking & Support
+- [Book Appointment](https://doorstephub.com/book-appointment): Quick appointment booking for home and appliance repairs.
+- [Offers & Coupons](https://doorstephub.com/offers): Active promotional discounts across Doorstep Hub services.
+- [Help Center](https://doorstephub.com/help-center): Customer support articles, FAQs, and service guides.
+- [Knowledge Hub](https://doorstephub.com/knowledge): Appliance care guides, troubleshooting tips, and service insights.

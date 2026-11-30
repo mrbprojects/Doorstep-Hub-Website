@@ -97,9 +97,9 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://api.doorstephub.com" />
         <link rel="dns-prefetch" href="https://api.doorstephub.com" />
 
-        {/* Google Maps JS — preconnect cuts TLS handshake out of the main thread */}
-        <link rel="preconnect" href="https://maps.googleapis.com" />
-        <link rel="preconnect" href="https://maps.gstatic.com" crossOrigin="anonymous" />
+        {/* Google Maps JS — dns-prefetch avoids unused preconnect warning while keeping lookup fast */}
+        <link rel="dns-prefetch" href="https://maps.googleapis.com" />
+        <link rel="dns-prefetch" href="https://maps.gstatic.com" />
 
         {/* Google Tag Manager — establish connection early so it loads faster */}
         <link rel="preconnect" href="https://www.googletagmanager.com" />
@@ -114,12 +114,12 @@ export default function RootLayout({ children }) {
         {/* End Google Tag Manager (noscript) */}
 
         {/*
-          GTM — afterInteractive means it loads AFTER the page is interactive.
-          Previously it was a blocking inline script in <head> which stalled TBT.
+          GTM — lazyOnload defers tag manager until after window.load idle so it
+          does not compete with LCP, hydration, or main-thread work.
         */}
         <Script
           id="google-tag-manager"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -143,14 +143,13 @@ export default function RootLayout({ children }) {
         />
 
         {/*
-          Google Maps — afterInteractive (was beforeInteractive, which blocked ALL rendering).
-          callback=__onGoogleMapsLoaded fires a window event so LocationContext
-          can react without polling every 100ms on the main thread.
+          Google Maps — lazyOnload defers the 316 KiB Maps/Places bundle until after
+          window.load idle; callback=__onGoogleMapsLoaded still notifies LocationContext.
         */}
         <Script
           id="google-maps-script"
           src={`https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&callback=__onGoogleMapsLoaded&v=quarterly&loading=async`}
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           async
         />
 

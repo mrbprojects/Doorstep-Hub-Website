@@ -418,7 +418,7 @@ export function HomeExclusiveOffersSection() {
                   <Image
                     src={imgSrc}
                     alt={offer.title || 'Promotional Offer'}
-                    unoptimized
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     onError={(e) => {
                       e.currentTarget.src = `${IMAGE_BASE_URL}/uploads/thumbn_ph_image/default_image.jpg`;
@@ -606,7 +606,7 @@ export function HomeExclusiveOffersSection() {
                 <Image
                   src={getImageUrl(selectedOfferModal.image)}
                   alt={selectedOfferModal.title}
-                  unoptimized
+                  sizes="(max-width: 640px) 100vw, 512px"
                   className="w-full h-full object-cover object-center"
                   onError={(e) => {
                     e.currentTarget.src = `${IMAGE_BASE_URL}/uploads/thumbn_ph_image/default_image.jpg`;

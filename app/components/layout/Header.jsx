@@ -315,7 +315,6 @@ export function Header({ theme = {}, navItems = [] }) {
                       sizes="(max-width: 640px) 50px, (max-width: 1024px) 60px, 72px"
                       className="object-contain object-left transition-all duration-300"
                       priority
-                      unoptimized
                     />
                   </div>
                 </motion.div>
@@ -485,15 +484,16 @@ export function Header({ theme = {}, navItems = [] }) {
                     setAuthModalOpen(true);
                   }
                 }}
+                aria-label={isAuthenticated ? 'User account' : 'Sign in'}
                 className={`relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full ${currentTheme.buttonBg} ${currentTheme.textHover ? `hover:bg-[${currentTheme.textHover.replace('text-', '').replace('[', '').replace(']', '')}]/10` : 'hover:bg-[#037166]/10'} border ${currentTheme.border} transition-all overflow-hidden shadow-md hover:shadow-lg`}
               >
                 {isAuthenticated && user?.image ? (
                   <Image
                     src={user.image?.startsWith('http') ? user.image : `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${user.image}`}
                     alt={user.name || 'User'}
-                    unoptimized
+                    sizes="44px"
                     className="w-full h-full object-cover rounded-full"
-                   width={400} height={400} />
+                   width={88} height={88} />
                 ) : (
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#037166] to-[#04a99d] flex items-center justify-center">
                     <User className="w-4 h-4 text-white" />
@@ -517,7 +517,10 @@ export function Header({ theme = {}, navItems = [] }) {
 
               {/* Mobile Menu Button */}
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
                 className={`lg:hidden p-1.5 sm:p-2 rounded-xl ${currentTheme.buttonBg} border ${currentTheme.border} ${currentTheme.textHover ? `hover:bg-[${currentTheme.textHover.replace('text-', '').replace('[', '').replace(']', '')}]/10` : 'hover:bg-[#037166]/10'} transition-all shadow-md hover:shadow-lg`}
               >
                 {mobileMenuOpen ? (

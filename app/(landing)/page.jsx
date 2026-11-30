@@ -90,7 +90,7 @@ export default async function Home() {
     };
 
     return (
-        <div className="landing-global bg-white min-h-screen text-gray-900 overflow-x-hidden">
+        <main className="landing-global bg-white min-h-screen text-gray-900 overflow-x-hidden">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -107,6 +107,6 @@ export default async function Home() {
             <HomeWhyChooseUsSection />
             <KnowledgeSection />
             <AppDownload />
-        </div>
+        </main>
     );
 }

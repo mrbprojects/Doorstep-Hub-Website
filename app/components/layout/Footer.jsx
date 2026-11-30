@@ -640,10 +640,9 @@ export function Footer({ theme = {} }) {
                     src={globalSettings?.applicaionLogo ? (globalSettings.applicaionLogo.startsWith('http') ? globalSettings.applicaionLogo : `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL || 'https://api.doorstephub.com'}/${globalSettings.applicaionLogo.replace(/^\/+/, '')}`) : "/d-hub-logo.png"}
                     alt={globalSettings?.applicationName || "Doorstep Hub"}
                     fill
-                    sizes="224px"
+                    sizes="144px"
                     className="object-contain object-left cursor-pointer"
                     onClick={() => router.push('/')}
-                    unoptimized
                   />
                 </div>
                 {/* About text below logo */}

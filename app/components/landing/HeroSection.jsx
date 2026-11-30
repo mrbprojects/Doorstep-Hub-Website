@@ -179,8 +179,7 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
               {service.image && (
                 <div className="absolute inset-0 z-0 overflow-hidden">
                   <Image
-                    loader={imageLoader}
-                    src={service.image}
+                    src={getImageUrl(service.image)}
                     alt={displayTitle}
                     fill
                     priority={index < 5}
@@ -612,9 +611,9 @@ export function HeroSection() {
                 <CalendarCheck className="w-3.5 h-3.5 text-[#008C80]" stroke="#008C80" color="#008C80" style={{ stroke: '#008C80', color: '#008C80' }} />
               </div>
               <div className="text-left">
-                <h4 className="text-xs font-bold text-[#0F1B3D] leading-tight">
+                <p className="text-xs font-bold text-[#0F1B3D] leading-tight">
                   Easy Booking
-                </h4>
+                </p>
               </div>
             </div>
 

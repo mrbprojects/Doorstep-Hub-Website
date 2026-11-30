@@ -1,5 +1,6 @@
 import PGHostelSlugPageClient from './page-client';
-import { getSEOMetadata } from '@/lib/seo';
+import { SsrServiceOverview } from '@/components/seo/SsrServiceOverview';
+import { getSEOMetadata, slugToTitle } from '@/lib/seo';
 
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
@@ -10,5 +11,17 @@ export async function generateMetadata({ params }) {
 
 export default async function PGHostelSlugPage({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
-    return <PGHostelSlugPageClient params={resolvedParams} />;
+    const slug = resolvedParams?.slug || '';
+    const readable = slugToTitle(slug) || 'PG & Hostel';
+    return (
+        <>
+            <PGHostelSlugPageClient params={resolvedParams} />
+            <SsrServiceOverview
+                title={`${readable} — PG & Hostel`}
+                serviceType="PG & Hostel Accommodation"
+                cityName="Your City"
+                headingTag="h1"
+            />
+        </>
+    );
 }

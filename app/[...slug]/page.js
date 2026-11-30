@@ -1,4 +1,5 @@
 import RootCatchAllPageClient from './page-client';
+import { SsrServiceOverview } from '@/components/seo/SsrServiceOverview';
 import { getSEOMetadata, slugToTitle } from '@/lib/seo';
 import { getCategorySeoOverride, getSubcategorySeo, getSeoFaqs, buildFaqPageSchema } from '@/lib/seo/categorySeoRegistry';
 import { API_BASE_URL } from '@/config/env';
@@ -276,6 +277,8 @@ export default async function RootCatchAllPage({ params }) {
         };
     }
 
+    const fallbackTitle = slugToTitle(lastSlug || 'Appliance Services');
+
     return (
         <>
             {jsonLd && (
@@ -289,6 +292,14 @@ export default async function RootCatchAllPage({ params }) {
                 initialListingData={payload.initialListingData || null}
                 initialServiceData={payload.initialServiceData || null}
             />
+            {!payload.kind && (
+                <SsrServiceOverview
+                    title={fallbackTitle}
+                    serviceType={fallbackTitle}
+                    cityName="Your City"
+                    headingTag="h1"
+                />
+            )}
         </>
     );
 }

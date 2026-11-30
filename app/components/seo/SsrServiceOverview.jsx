@@ -10,8 +10,10 @@ export function SsrServiceOverview({
   cityName = 'Your City',
   serviceType = 'Appliance Repair',
   brandName = '',
+  headingTag = 'h1',
 }) {
   const displaySubject = brandName ? `${brandName} ${serviceType}` : serviceType;
+  const HeadingTag = headingTag === 'h2' ? 'h2' : 'h1';
 
   return (
     <section
@@ -20,9 +22,9 @@ export function SsrServiceOverview({
     >
       <div className="max-w-[1280px] mx-auto space-y-6">
         <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
+          <HeadingTag className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
             {title || `${displaySubject} in ${cityName}`}
-          </h2>
+          </HeadingTag>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-4xl">
             Book verified doorstep {displaySubject.toLowerCase()} technicians in {cityName} through Doorstep Hub.
             Every visit begins with a structured on-site inspection, a clear upfront repair estimate before any

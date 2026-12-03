@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createSlugRegistry } from './app/lib/slugRegistry';
 import { resolveServiceListCategory, resolveServiceListSlug } from './app/lib/serviceListResolution';
+import { resolveLegacyOrRetiredPath } from './app/lib/legacyRouting';
 import {
     resolveApplianceRepairFlatPath,
     resolveApplianceCategoryCityFlatPath,
@@ -226,9 +227,9 @@ async function getDynamicSlugs() {
 export async function proxy(request) {
     const { pathname } = request.nextUrl;
 
-    // 1. Skip static assets and root
+    // 1. Skip static assets and root (but allow /index.php/* and /content/stream/* legacy paths through)
     if (
-        pathname.includes('.') ||
+        (pathname.includes('.') && !pathname.startsWith('/index.php') && !pathname.startsWith('/content/stream/')) ||
         pathname.startsWith('/_next') ||
         pathname.startsWith('/api') ||
         pathname === '/'
@@ -238,6 +239,32 @@ export async function proxy(request) {
 
     try {
         const normalizedPath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
+
+        // P2/P3: Selective legacy PHP, retired endpoints, and streamed-404 pre-router
+        const legacyResult = resolveLegacyOrRetiredPath(normalizedPath);
+        if (legacyResult) {
+            if (legacyResult.action === 'redirect' && legacyResult.destination) {
+                return NextResponse.redirect(new URL(legacyResult.destination, request.url), legacyResult.status || 308);
+            }
+            if (legacyResult.action === 'gone') {
+                return new NextResponse('Gone', {
+                    status: 410,
+                    headers: { 'X-Robots-Tag': 'noindex, nofollow' },
+                });
+            }
+            if (legacyResult.action === 'not_found') {
+                const url = request.nextUrl.clone();
+                url.pathname = '/_not-found';
+                return NextResponse.rewrite(url, { status: 404 });
+            }
+        }
+
+        // P2: Transactional /login route should not be indexed
+        if (normalizedPath === 'login') {
+            const res = NextResponse.next();
+            res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+            return res;
+        }
 
         // Canonical flat slug: /appliances-repair-service-center-hyderabad
         const centerPrefix = 'appliances-repair-service-center-';
@@ -341,6 +368,12 @@ export async function proxy(request) {
                     url.search = '';
                     return NextResponse.redirect(url, 308);
                 }
+            }
+            if (legacySlug && !legacySlug.includes(' ')) {
+                // Keep functional booking page accessible while excluding transactional screen from index
+                const res = NextResponse.next();
+                res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+                return res;
             }
         }
 

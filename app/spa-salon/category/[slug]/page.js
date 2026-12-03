@@ -72,14 +72,21 @@ function SpaCategoryContent() {
         router.push(`/spa-salon/${target}`);
     };
 
+    const displayTitle = categoryName !== 'Category'
+        ? categoryName
+        : String(slugOrId || 'Spa & Salon').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
     if (loading) {
         return (
             <div className="min-h-screen bg-gray-50 pt-24">
                 <div className="relative pt-32 pb-20 bg-gradient-to-br from-[#C06C84] to-[#6C5CE7]">
-                    <div className="container mx-auto px-4 flex flex-col items-center gap-4">
-                        <div className="h-10 bg-white/20 rounded-full w-40 animate-pulse" />
-                        <div className="h-14 bg-white/20 rounded-xl w-72 animate-pulse" />
-                        <div className="h-6 bg-white/10 rounded-xl w-96 animate-pulse" />
+                    <div className="container mx-auto px-4 flex flex-col items-center gap-4 text-center">
+                        <h1 className="text-4xl md:text-6xl font-bold text-white drop-shadow-lg">
+                            {displayTitle}
+                        </h1>
+                        <p className="text-xl text-white/90 max-w-2xl mx-auto font-light">
+                            Explore verified {displayTitle} services, transparent pricing, and doorstep salon care on Doorstep Hub.
+                        </p>
                     </div>
                 </div>
                 <div className="container mx-auto px-4 -mt-16 pb-24">

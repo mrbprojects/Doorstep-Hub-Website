@@ -2,6 +2,27 @@ import { isBookNowFlatServiceSlug } from '@/lib/applianceRepairSlugs';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.doorstephub.com/v1/dhubApi';
 
+function getAuthToken() {
+  if (typeof window === 'undefined') return '';
+  return (
+    localStorage.getItem('auth_token') ||
+    sessionStorage.getItem('auth_token_backup') ||
+    ''
+  );
+}
+
+export function clearLeadTrackingSession() {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem('smart_lead_id');
+    sessionStorage.removeItem('smart_lead_continue_url');
+    sessionStorage.removeItem('smart_lead_resume');
+    sessionStorage.removeItem('smart_lead_pending_context');
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function getSessionId() {
   if (typeof window === 'undefined') return '';
   let sessionId = sessionStorage.getItem('smart_lead_session_id');
@@ -139,16 +160,55 @@ export async function trackLeadEvent(payload = {}) {
 
   const { _user, ...rest } = payload;
   const userFields = getLeadUserFields(_user);
+  const vertical = rest.vertical || inferVertical();
+  const authToken = getAuthToken();
+  const existingLeadId = sessionStorage.getItem('smart_lead_id') || '';
+  const effectiveMobile = rest.mobile || userFields.mobile || '';
+
+  // Buffer pre-OTP funnel context in sessionStorage until user has a verified auth token & mobile/leadId.
+  if (!authToken || (!effectiveMobile && !existingLeadId)) {
+    try {
+      const prevRaw = sessionStorage.getItem('smart_lead_pending_context');
+      const prev = prevRaw ? JSON.parse(prevRaw) : {};
+      const next = { ...prev, vertical };
+      const contextKeys = [
+        'serviceId', 'serviceName', 'categoryId', 'categoryName',
+        'subCategoryId', 'subCategoryName', 'brandId', 'brandName',
+        'problemId', 'problemName', 'otherIssue', 'city', 'area', 'pincode', 'serviceType',
+      ];
+      for (const k of contextKeys) {
+        if (rest[k]) next[k] = rest[k];
+      }
+      sessionStorage.setItem('smart_lead_pending_context', JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+    return { success: true, skipped: true };
+  }
+
+  let bufferedContext = {};
+  try {
+    const raw = sessionStorage.getItem('smart_lead_pending_context');
+    if (raw) {
+      bufferedContext = JSON.parse(raw) || {};
+      sessionStorage.removeItem('smart_lead_pending_context');
+    }
+  } catch {
+    bufferedContext = {};
+  }
 
   try {
-    const vertical = rest.vertical || inferVertical();
     const response = await fetch(`${API_BASE}/web/leads/track`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${authToken}`,
+      },
       body: JSON.stringify({
         source: 'website',
         sessionId: getSessionId(),
-        leadId: sessionStorage.getItem('smart_lead_id') || undefined,
+        leadId: existingLeadId || undefined,
+        ...bufferedContext,
         vertical,
         ...userFields,
         ...rest,

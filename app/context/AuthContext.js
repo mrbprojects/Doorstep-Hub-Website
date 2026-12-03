@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import { RateLimiter, getDeviceFingerprint } from '@/utils/security';
-import { trackLeadEvent, trackVerifiedUserIdentity } from '@/lib/leadTracking';
+import { clearLeadTrackingSession, trackLeadEvent, trackVerifiedUserIdentity } from '@/lib/leadTracking';
 
 const AuthContext = createContext();
 
@@ -62,6 +62,7 @@ export const AuthProvider = ({ children }) => {
     const logout = useCallback(() => {
         setUser(null);
         clearToken();
+        clearLeadTrackingSession();
         if (sessionCheckInterval.current) {
             clearInterval(sessionCheckInterval.current);
         }

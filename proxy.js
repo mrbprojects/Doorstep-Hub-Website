@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createSlugRegistry } from './app/lib/slugRegistry';
-import { resolveServiceListCategory, checkServiceCenterAvailability } from './app/lib/serviceListResolution';
+import { resolveServiceListCategory, resolveServiceListSlug } from './app/lib/serviceListResolution';
 import {
     resolveApplianceRepairFlatPath,
     resolveApplianceCategoryCityFlatPath,
@@ -297,7 +297,7 @@ export async function proxy(request) {
             return NextResponse.next();
         }
 
-        // Dedicated /service-list/[slug] pages: return real HTTP 404 only when backend authoritatively confirms missing
+        // Dedicated /service-list/[slug] pages: resource-aware resolution (center, brand, category, legacy alias, or 404)
         if (
             normalizedPath.startsWith('service-list/') &&
             !normalizedPath.startsWith('service-list/book-now/') &&
@@ -305,8 +305,12 @@ export async function proxy(request) {
             !normalizedPath.startsWith('service-list/featured-services')
         ) {
             const providerSlug = normalizedPath.slice('service-list/'.length).split('/')[0];
-            const availability = await checkServiceCenterAvailability(providerSlug);
-            if (!availability.exists && availability.authoritative) {
+            const resolution = await resolveServiceListSlug(providerSlug);
+            if (resolution.action === 'redirect' && resolution.destination) {
+                const targetUrl = new URL(resolution.destination, request.url);
+                return NextResponse.redirect(targetUrl, 308);
+            }
+            if (resolution.action === 'not_found' && resolution.authoritative) {
                 const url = request.nextUrl.clone();
                 url.pathname = '/_not-found';
                 return NextResponse.rewrite(url, { status: 404 });

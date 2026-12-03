@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { useRouter } from 'next/navigation';
+import { buildCleanQueryUrl } from '@/lib/urlHelpers';
 import {
   ArrowLeft,
   ChevronRight,
@@ -98,7 +99,10 @@ export function CategoryPage({ category, categoryId }) {
   const theme = defaultTheme;
 
   const handleSubCategoryClick = (subCategory) => {
-    router.push(`/appliances/listing/${subCategory._id}?category=${encodeURIComponent(category)}&name=${encodeURIComponent(subCategory.name)}`);
+    router.push(buildCleanQueryUrl(`/appliances/listing/${subCategory._id}`, {
+      category,
+      name: subCategory.name,
+    }));
   };
 
   const handleBack = () => {

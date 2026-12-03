@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ArrowLeft, Star, MapPin, Filter, X, RotateCcw, ChevronDown, ChevronRight } from 'lucide-react';
 import { useLocationContext } from '@/context/LocationContext';
+import { buildCleanQueryUrl } from '@/lib/urlHelpers';
 import DOMPurify from 'dompurify';
 
 export function ServicesListingPage({ category, subCategory, subCategoryId, childCategoryId }) {
@@ -240,7 +241,10 @@ export function ServicesListingPage({ category, subCategory, subCategoryId, chil
 
   const handleSubCategorySelect = (subCat, catName) => {
     // Navigate to the selected subcategory
-    router.push(`/appliances/listing/${subCat._id}?category=${encodeURIComponent(catName)}&name=${encodeURIComponent(subCat.name)}`);
+    router.push(buildCleanQueryUrl(`/appliances/listing/${subCat._id}`, {
+      category: catName,
+      name: subCat.name,
+    }));
     // Close mobile filter if open
     setFilterOpen(false);
   };

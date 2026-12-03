@@ -1,15 +1,19 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import ServiceCenterDetailPageClient from './page-client';
 import { getSEOMetadata, slugToTitle } from '@/lib/seo';
-import { checkServiceCenterAvailability } from '@/lib/serviceListResolution';
+import { resolveServiceListSlug } from '@/lib/serviceListResolution';
 import { API_BASE_URL } from '@/config/env';
 
 export async function generateMetadata({ params }) {
     const resolvedParams = await params;
     const slug = resolvedParams?.slug || '';
-    const availability = await checkServiceCenterAvailability(slug);
+    const resolution = await resolveServiceListSlug(slug);
 
-    if (!availability.exists && availability.authoritative) {
+    if (resolution.action === 'redirect' && resolution.destination) {
+        return await getSEOMetadata(resolution.destination);
+    }
+
+    if (resolution.action === 'not_found' && resolution.authoritative) {
         return {
             title: 'Service Center Not Found',
             robots: { index: false, follow: false },
@@ -36,13 +40,17 @@ async function getStoreInitialData(slug) {
 export default async function ServiceCenterDetailPage({ params }) {
     const resolvedParams = await params;
     const slug = resolvedParams?.slug || '';
-    const availability = await checkServiceCenterAvailability(slug);
+    const resolution = await resolveServiceListSlug(slug);
 
-    if (!availability.exists && availability.authoritative) {
+    if (resolution.action === 'redirect' && resolution.destination) {
+        permanentRedirect(resolution.destination);
+    }
+
+    if (resolution.action === 'not_found' && resolution.authoritative) {
         notFound();
     }
 
-    const storePayload = await getStoreInitialData(slug);
+    const storePayload = resolution.data || await getStoreInitialData(slug);
     const sc = storePayload?.serviceCenter || storePayload?.nearByServiceCenters?.[0] || storePayload?.data || null;
     const storeName = sc?.business_name || sc?.name || slugToTitle(slug);
     const canonicalUrl = `https://doorstephub.com/service-list/${slug}`;

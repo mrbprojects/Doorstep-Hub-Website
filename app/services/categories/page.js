@@ -2,12 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 import { ViewAllPage } from '@/components/services/ViewAllPage';
+import { buildCleanQueryUrl } from '@/lib/urlHelpers';
 
 export default function AllCategoriesPage() {
     const router = useRouter();
 
     const handleCategoryClick = (category) => {
-        router.push(`/services/category/${category._id}?name=${encodeURIComponent(category.title)}`);
+        router.push(buildCleanQueryUrl(`/services/category/${category._id}`, { name: category.title }));
     };
 
     return (

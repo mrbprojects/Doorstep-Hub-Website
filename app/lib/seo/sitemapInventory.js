@@ -1,6 +1,7 @@
 import { buildCanonicalUrl } from './canonicalManager.js';
-import { registerUrlEntry, markLegacyRedirect, rebuildRegistryFromInventory } from './urlRegistry.js';
+import { registerUrlEntry, markLegacyRedirect, rebuildRegistryFromInventory, getUrlEntry } from './urlRegistry.js';
 import { getStaticSitemapEntries, SITEMAP_CHUNK_SIZE } from './sitemapManager.js';
+import { normalizeDisplayLabel } from '../urlHelpers.js';
 
 const BASE_URL = 'https://doorstephub.com';
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.doorstephub.com/v1/dhubApi').replace(/\/$/, '');
@@ -438,13 +439,13 @@ export async function getFullSitemapInventory() {
 
         (node.categories || []).forEach(categoryNode => {
             const category = categoryNode?.category || {};
-            const categorySlug = category.slug || (category.name ? category.name.toLowerCase().replace(/\s+/g, '-') : '');
+            const categorySlug = normalizeDisplayLabel(category.slug || (category.name ? category.name.toLowerCase().replace(/\s+/g, '-') : '')).replace(/\s+/g, '-');
             if (!categorySlug) return;
             const categoryUrl = `${BASE_URL}${route.category}/${encodeURIComponent(categorySlug)}`;
             inventory['professional-categories'].push({ url: categoryUrl, priority: 0.8, changeFrequency: 'weekly', lastModified: category.updatedAt || new Date(), images: getEntityImages(category) });
 
             (categoryNode.subcategories || []).forEach(subcategory => {
-                const subcategorySlug = subcategory?.slug || (subcategory?.name ? subcategory.name.toLowerCase().replace(/\s+/g, '-') : '');
+                const subcategorySlug = normalizeDisplayLabel(subcategory?.slug || (subcategory?.name ? subcategory.name.toLowerCase().replace(/\s+/g, '-') : '')).replace(/\s+/g, '-');
                 if (!subcategorySlug) return;
                 const subcategoryUrl = `${BASE_URL}${route.subcategory}/${encodeURIComponent(subcategorySlug)}`;
                 inventory['professional-subcategories'].push({ url: subcategoryUrl, priority: 0.7, changeFrequency: 'weekly', lastModified: subcategory.updatedAt || new Date(), images: getEntityImages(subcategory) });
@@ -506,12 +507,22 @@ export async function getFullSitemapInventory() {
         registerUrlEntry({ url, entityType: 'SELL_BUY_LISTING', entityId: listing._id || listing.slug, indexable: true, sitemapGroup: 'sell-buy', priority: 0.7, changeFrequency: 'daily' });
     });
 
-    // Deduplicate entries globally across all urlset groups (excluding images group)
+    // Deduplicate and enforce sitemap indexability hygiene across all urlset groups
     const globalSeenUrls = new Set();
+    const NON_CANONICAL_SITEMAP_PATTERNS = [
+        /^https:\/\/doorstephub\.com\/appliances\/centers$/i,
+        /^https:\/\/doorstephub\.com\/nearby\/(?:appliance-service|religious-services)\//i,
+        /^https:\/\/doorstephub\.com\/(?:service-list\/)?book-now\//i,
+        /^https:\/\/doorstephub\.com\/(?:_next|index\.php|api|admin|account|partner)\//i,
+    ];
     Object.keys(inventory).forEach(group => {
         if (group === 'images') return; // Image sitemaps attach image metadata to page URLs
         inventory[group] = inventory[group].filter(entry => {
-            if (!entry.url || globalSeenUrls.has(entry.url)) return false;
+            if (!entry.url) return false;
+            if (/[\r\n\t\s]/.test(entry.url)) return false;
+            if (NON_CANONICAL_SITEMAP_PATTERNS.some(rx => rx.test(entry.url))) return false;
+            if (getUrlEntry(entry.url)?.isRedirect) return false;
+            if (globalSeenUrls.has(entry.url)) return false;
             globalSeenUrls.add(entry.url);
             return true;
         });

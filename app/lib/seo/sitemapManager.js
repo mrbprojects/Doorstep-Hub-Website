@@ -28,7 +28,6 @@ const STATIC_ROUTES = [
     { url: `${BASE_URL}/refund-policy`, priority: 0.5, changeFrequency: 'yearly' },
     { url: `${BASE_URL}/appliances`, priority: 0.9, changeFrequency: 'daily' },
     { url: `${BASE_URL}/appliances/categories`, priority: 0.8, changeFrequency: 'weekly' },
-    { url: `${BASE_URL}/appliances/centers`, priority: 0.8, changeFrequency: 'weekly' },
     { url: `${BASE_URL}/appliances/explore`, priority: 0.7, changeFrequency: 'weekly' },
     { url: `${BASE_URL}/appliances/featured`, priority: 0.7, changeFrequency: 'daily' },
     { url: `${BASE_URL}/appliances/recent`, priority: 0.7, changeFrequency: 'daily' },

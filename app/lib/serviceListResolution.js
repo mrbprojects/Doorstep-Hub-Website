@@ -6,6 +6,16 @@ const MAX_CACHE_ENTRIES = 1000;
 
 const categoryCache = new Map();
 const providerCache = new Map();
+const brandListCache = new Map();
+
+const LEGACY_SERVICE_LIST_ALIASES = {
+    'lg-washing-machine-repair-service-center': '/lg-appliance-repair-service-center',
+    'haier-home-appliance-repair-service-center': '/haier-appliance-repair-service-center',
+    'godrej-tv-repair-service-center': '/godrej-appliance-repair-service-center',
+    'lenovo-computer-repair-service-center': '/lenovo-service-repair-center',
+    'samsung-led-tv-repair-services-in-vijayawada': '/samsung-appliance-repair-service-center/vijayawada',
+    'tv-installation-wall-mount-services-bangalore': '/nearby/tv-installation-and-wall-mounting-service/bangalore',
+};
 
 function getCached(map, key) {
     const entry = map.get(key);
@@ -28,6 +38,7 @@ function setCached(map, key, value) {
 export function clearServiceListResolutionCache() {
     categoryCache.clear();
     providerCache.clear();
+    brandListCache.clear();
 }
 
 function normalizeSlug(value = '') {
@@ -172,4 +183,113 @@ export async function checkServiceCenterAvailability(rawSlug, fetchImpl = fetch,
     } finally {
         clearTimeout(timer);
     }
+}
+
+async function fetchActiveBrandsList(fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS) {
+    if (fetchImpl === fetch) {
+        const cached = getCached(brandListCache, '__all__');
+        if (cached) return cached;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const res = await fetchImpl(`${API_BASE_URL}/app/brands/all_brands`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            signal: controller.signal,
+            next: { revalidate: 3600 },
+        });
+        if (!res || !res.ok) return null;
+        const payload = await res.json();
+        const list = Array.isArray(payload?.brands) ? payload.brands : [];
+        if (fetchImpl === fetch && list.length > 0) {
+            setCached(brandListCache, '__all__', list);
+        }
+        return list;
+    } catch {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+/**
+ * Resource-aware resolver for /service-list/:slug.
+ * Precedence:
+ * 1. Exact active service center (service_center_services/:slug) -> render
+ * 2. Confirmed legacy /service-list/:slug alias -> permanent redirect
+ * 3. Active brand slug (brands/all_brands) -> permanent redirect to /{brandSlug}
+ * 4. Active category slug (getallcategorys) -> permanent redirect to /{categorySlug}
+ * 5. Authoritative missing resource -> not_found (HTTP 404)
+ * 6. Transient backend failure -> render fallback (authoritative: false)
+ */
+export async function resolveServiceListSlug(rawSlug, fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS) {
+    const slug = String(rawSlug || '').trim();
+    if (!slug) {
+        return { action: 'not_found', exists: false, authoritative: true, reason: 'empty_slug' };
+    }
+
+    const scResult = await checkServiceCenterAvailability(slug, fetchImpl, timeoutMs);
+    if (scResult.transientError) {
+        return { action: 'render', exists: true, authoritative: false, transientError: true };
+    }
+    if (scResult.exists) {
+        return {
+            action: 'render',
+            resourceType: 'service_center',
+            exists: true,
+            authoritative: true,
+            data: scResult.data,
+        };
+    }
+
+    const normalized = normalizeSlug(slug);
+    const aliasDest = LEGACY_SERVICE_LIST_ALIASES[normalized];
+    if (aliasDest) {
+        return {
+            action: 'redirect',
+            resourceType: 'legacy_alias',
+            destination: aliasDest,
+            exists: true,
+            authoritative: true,
+        };
+    }
+
+    const brands = await fetchActiveBrandsList(fetchImpl, timeoutMs);
+    if (Array.isArray(brands)) {
+        const matchedBrand = brands.find((b) => {
+            if (!b) return false;
+            if (b.status && String(b.status).toLowerCase() !== 'active') return false;
+            return normalizeSlug(b.slug || b.name) === normalized;
+        });
+        if (matchedBrand) {
+            const brandSlug = normalizeSlug(matchedBrand.slug || matchedBrand.name);
+            return {
+                action: 'redirect',
+                resourceType: 'brand',
+                destination: `/${brandSlug}`,
+                exists: true,
+                authoritative: true,
+            };
+        }
+    }
+
+    const catResolution = await resolveServiceListCategory(slug, fetchImpl, timeoutMs);
+    if (catResolution.action === 'redirect' && catResolution.destination) {
+        return {
+            action: 'redirect',
+            resourceType: 'category',
+            destination: catResolution.destination,
+            exists: true,
+            authoritative: true,
+        };
+    }
+
+    return {
+        action: 'not_found',
+        exists: false,
+        authoritative: true,
+        reason: scResult.reason || 'not_found',
+    };
 }

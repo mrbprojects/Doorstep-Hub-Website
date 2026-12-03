@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronRight, ArrowLeft, Search, Loader2, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocationContext } from '@/context/LocationContext';
+import { buildCleanQueryUrl } from '@/lib/urlHelpers';
 
 export function ServiceBookingModal({ isOpen, onClose }) {
     const router = useRouter();
@@ -102,7 +103,10 @@ export function ServiceBookingModal({ isOpen, onClose }) {
         }));
 
         // Redirect to listing page
-        router.push(`/appliances/listing/${subCategory.slug}?category=${encodeURIComponent(selectedCategory.name)}&name=${encodeURIComponent(subCategory.name)}`);
+        router.push(buildCleanQueryUrl(`/appliances/listing/${subCategory.slug}`, {
+            category: selectedCategory.name,
+            name: subCategory.name,
+        }));
         onClose();
     };
 

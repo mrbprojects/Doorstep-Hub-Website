@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { ArticleViewPage } from '@/components/knowledge/ArticleViewPage';
 import { normalizeArticle } from '@/components/help-center/helpCenterData';
 
@@ -13,7 +14,7 @@ async function getArticleData(slug) {
 
         if (data.success && Array.isArray(data.data)) {
             const foundArticle = data.data.find(item => item.slug === slug);
-            if (!foundArticle) return null;
+            if (!foundArticle) return { status: 'not_found' };
 
             const rawDate = foundArticle.createdAt || foundArticle.created_at || foundArticle.date || foundArticle.updatedAt;
             let formattedDate = 'Recently Updated';
@@ -51,22 +52,30 @@ async function getArticleData(slug) {
                 readTime: `${item.readTime || 3} min read`
             }));
 
-            return { article, related };
+            return { status: 'found', article, related };
         }
     } catch (err) {
         console.error('Error fetching article in SSR:', err);
     }
-    return null;
+    return { status: 'transient_error' };
 }
 
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
     const slug = resolvedParams?.slug || '';
     const data = await getArticleData(slug);
+    if (data?.status === 'not_found') {
+        return {
+            title: 'Article Not Found | Doorstep Hub',
+            robots: { index: false, follow: false },
+        };
+    }
     if (!data || !data.article) {
+        const fallbackCanonical = `https://doorstephub.com/knowledge/${slug}`;
         return {
             title: 'Knowledge Base Article | Doorstep Hub',
-            description: 'Expert appliance care and repair guides from Doorstep Hub.'
+            description: 'Expert appliance care and repair guides from Doorstep Hub.',
+            alternates: { canonical: fallbackCanonical },
         };
     }
 
@@ -110,6 +119,10 @@ export default async function KnowledgeArticle({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
     const slug = resolvedParams?.slug || '';
     const data = await getArticleData(slug);
+
+    if (data?.status === 'not_found') {
+        notFound();
+    }
 
     if (!data || !data.article) {
         return <ArticleViewPage slug={slug} />;

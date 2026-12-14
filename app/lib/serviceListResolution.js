@@ -13,8 +13,10 @@ const LEGACY_SERVICE_LIST_ALIASES = {
     'haier-home-appliance-repair-service-center': '/haier-appliance-repair-service-center',
     'godrej-tv-repair-service-center': '/godrej-appliance-repair-service-center',
     'lenovo-computer-repair-service-center': '/lenovo-service-repair-center',
+    'panasonic-refrigerator-repair-service-center': '/panasonic-appliance-repair-service-center',
     'samsung-led-tv-repair-services-in-vijayawada': '/samsung-appliance-repair-service-center/vijayawada',
     'tv-installation-wall-mount-services-bangalore': '/nearby/tv-installation-and-wall-mounting-service/bangalore',
+    'popular-service': '/appliances/featured',
 };
 
 function getCached(map, key) {

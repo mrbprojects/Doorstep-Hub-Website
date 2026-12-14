@@ -44,6 +44,13 @@ export function resolveLegacyOrRetiredPath(normalizedPath = '') {
             const blogSlug = sub.slice('blog/'.length).split('/')[0];
             return { action: 'redirect', status: 308, destination: blogSlug ? `/knowledge/${blogSlug}` : '/knowledge' };
         }
+        if (sub.startsWith('service-list/category/')) {
+            const catSlug = sub.slice('service-list/category/'.length).split('/')[0];
+            if (catSlug === 'appliance-repair-service' || catSlug === 'appliance-repair-services') {
+                return { action: 'redirect', status: 308, destination: '/appliances/categories' };
+            }
+            return { action: 'redirect', status: 308, destination: catSlug ? `/service-list/category/${catSlug}` : '/appliances/categories' };
+        }
         if (sub.startsWith('service-list/book-now/')) {
             const bookSlug = sub.slice('service-list/book-now/'.length).split('/')[0];
             return { action: 'redirect', status: 308, destination: bookSlug ? `/service-list/book-now/${bookSlug}` : '/appliances' };

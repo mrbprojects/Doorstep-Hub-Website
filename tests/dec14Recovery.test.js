@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { resolveLegacyOrRetiredPath } from '../app/lib/legacyRouting.js';
 import { resolveServiceListSlug } from '../app/lib/serviceListResolution.js';
 import { metadata as bookNowLayoutMetadata } from '../app/service-list/book-now/layout.js';
+import { checkKnowledgeArticleAvailability, clearKnowledgeResolutionCache } from '../app/lib/knowledgeResolution.js';
 
 function decodeHtmlEntities(str = '') {
     return String(str)
@@ -50,6 +51,20 @@ describe('Dec 14 Targeted SEO Recovery', () => {
         assert.ok(src.includes("data?.status === 'not_found'"));
         assert.ok(src.includes('notFound()'));
         assert.ok(src.includes('alternates: { canonical: fallbackCanonical }'));
+    });
+
+    it('P1: checks Knowledge article availability returning 404 for missing and 200-safe on 500', async () => {
+        clearKnowledgeResolutionCache();
+        const mockOk = async () => new Response(JSON.stringify({ success: true, data: [{ slug: 'existing-guide' }] }), { status: 200 });
+        assert.equal((await checkKnowledgeArticleAvailability('existing-guide', mockOk)).exists, true);
+        const missing = await checkKnowledgeArticleAvailability('types-of-ssd-for-laptops-and-their-differences', mockOk);
+        assert.equal(missing.exists, false);
+        assert.equal(missing.authoritative, true);
+
+        const mockErr = async () => new Response('ERR', { status: 500 });
+        const transient = await checkKnowledgeArticleAvailability('any-slug', mockErr);
+        assert.equal(transient.authoritative, false);
+        assert.equal(transient.transientError, true);
     });
 
     it('decodes HTML entity ampersands in canonical URLs accurately', () => {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createSlugRegistry } from './app/lib/slugRegistry';
 import { resolveServiceListCategory, resolveServiceListSlug } from './app/lib/serviceListResolution';
 import { resolveLegacyOrRetiredPath } from './app/lib/legacyRouting';
+import { checkKnowledgeArticleAvailability } from './app/lib/knowledgeResolution';
 import {
     resolveApplianceRepairFlatPath,
     resolveApplianceCategoryCityFlatPath,
@@ -257,6 +258,18 @@ export async function proxy(request) {
                 url.pathname = '/_not-found';
                 return NextResponse.rewrite(url, { status: 404 });
             }
+        }
+
+        // P1: Missing /knowledge/[slug] articles return true HTTP 404 before streaming
+        if (normalizedPath.startsWith('knowledge/')) {
+            const kbSlug = normalizedPath.slice('knowledge/'.length).split('/')[0];
+            const kbCheck = await checkKnowledgeArticleAvailability(kbSlug);
+            if (!kbCheck.exists && kbCheck.authoritative) {
+                const url = request.nextUrl.clone();
+                url.pathname = '/_not-found';
+                return NextResponse.rewrite(url, { status: 404 });
+            }
+            return NextResponse.next();
         }
 
         // P2: Transactional /login route should not be indexed

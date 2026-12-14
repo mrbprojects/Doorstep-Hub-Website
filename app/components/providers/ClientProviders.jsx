@@ -1,14 +1,16 @@
 'use client';
 
 import { Suspense, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { Toaster } from 'sonner';
-import { GlobalAuthModal } from '@/components/auth/GlobalAuthModal';
 import { LeadResumeHandler } from '@/components/smart-leads/LeadResumeHandler';
 import { GlobalProgressBar } from '@/components/ui/GlobalProgressBar';
 import { GlobalLoaderProvider } from '@/context/GlobalLoaderContext';
 import { SmartAppBannerMeta } from '@/components/app-promotion/SmartAppBannerMeta';
-import { AppInstallBanner } from '@/components/app-promotion/AppInstallBanner';
-import { ContinueBookingFloatingCard } from '@/components/booking-recovery/ContinueBookingFloatingCard';
+
+const GlobalAuthModal = dynamic(() => import('@/components/auth/GlobalAuthModal').then(m => m.GlobalAuthModal), { ssr: false });
+const AppInstallBanner = dynamic(() => import('@/components/app-promotion/AppInstallBanner').then(m => m.AppInstallBanner), { ssr: false });
+const ContinueBookingFloatingCard = dynamic(() => import('@/components/booking-recovery/ContinueBookingFloatingCard').then(m => m.ContinueBookingFloatingCard), { ssr: false });
 
 export function ClientProviders({ children }) {
     useEffect(() => {

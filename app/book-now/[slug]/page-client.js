@@ -54,7 +54,7 @@ const footerTheme = {
   isLight: true,
 };
 
-function BookNowPageContent() {
+function BookNowPageContent({ initialService = null, initialCitySlug = null }) {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -67,18 +67,24 @@ function BookNowPageContent() {
     const flatParsed = parseBookNowCityFlatPath(normalizedPath);
     return flatParsed?.citySlug || null;
   }, [pathname]);
-  const citySlug = searchParams.get('city') || params.citySlug || cityFromPath;
+  const citySlug = searchParams.get('city') || params.citySlug || initialCitySlug || cityFromPath;
 
-  const [service, setService] = useState(null);
-  const [selectedCity, setSelectedCity] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [service, setService] = useState(initialService);
+  const [selectedCity, setSelectedCity] = useState(() =>
+    citySlug
+      ? { name: citySlug.charAt(0).toUpperCase() + citySlug.slice(1).replace(/-/g, ' '), slug: citySlug }
+      : null
+  );
+  const [loading, setLoading] = useState(!initialService);
   const [modalOpen, setModalOpen] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        setLoading(true);
+        if (!initialService) {
+          setLoading(true);
+        }
         // Fetch lookup data
         const [cities, categoriesResult, brandsResult] = await Promise.all([
           fetchCities(),
@@ -220,12 +226,16 @@ function BookNowPageContent() {
               className="relative w-full group overflow-hidden rounded-2xl bg-gray-50 border border-gray-100 shadow-sm"
             >
               {service.image ? (
-                <div className="relative w-full z-10">
+                <div className="relative w-full aspect-[5/3] z-10 bg-gray-50">
                   <Image 
                     src={imageUrl} 
                     alt={service.serviceName} 
-                    className="block w-full h-auto object-contain object-center"
-                   width={500} height={300} />
+                    fill
+                    priority
+                    fetchPriority="high"
+                    sizes="(max-width: 1024px) 100vw, 460px"
+                    className="object-contain object-center"
+                  />
                 </div>
               ) : (
                 <div className="aspect-[4/3] w-full flex items-center justify-center"><Wrench size={48} className="text-gray-200" /></div>
@@ -306,10 +316,10 @@ function BookNowPageContent() {
   );
 }
 
-export default function BookNowPage() {
+export default function BookNowPage({ initialService = null, initialCitySlug = null }) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center"><Loader2 size={40} className="animate-spin text-[#037166]" /></div>}>
-      <BookNowPageContent />
+      <BookNowPageContent initialService={initialService} initialCitySlug={initialCitySlug} />
     </Suspense>
   );
 }

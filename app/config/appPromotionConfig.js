@@ -69,14 +69,26 @@ export function getAppPromotionForRoute(pathname = '') {
 
     const cleanPath = pathname.toLowerCase().trim();
 
-    // 1. Explicitly Excluded routes (admin, API, active checkout, payment callbacks)
+    // 1. Explicitly Excluded routes (admin, API, active checkout, booking steps, payment callbacks)
     const excludedPrefixes = [
         '/api',
         '/admin',
+        '/cart',
         '/checkout',
+        '/book-appointment',
+        '/appliances/cart',
+        '/appliances/address',
+        '/appliances/confirm',
+        '/appliances/booking',
         '/appliances/checkout',
+        '/services/cart',
+        '/services/address',
+        '/services/confirm',
+        '/services/booking',
         '/services/checkout',
-        '/spa-salon/booking/confirm',
+        '/religious-services/booking',
+        '/spa-salon/booking',
+        '/pghostels/booking',
         '/payment-failed',
         '/appliances/payment-failed',
         '/services/payment-failed',

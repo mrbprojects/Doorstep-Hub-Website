@@ -817,14 +817,14 @@ export function BookingConfirmationPage({
                           key={time.value}
                           type="button"
                           onClick={() => setSelectedTime(time.value)}
-                          className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-between border ${isSelected
+                          className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center justify-between gap-1 border whitespace-nowrap ${isSelected
                               ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white border-[#037166] shadow-sm ring-2 ring-[#037166]/20'
                               : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-200 hover:border-[#037166]/50'
                             }`}
                         >
-                          <span className="flex items-center gap-1.5">
-                            <Clock className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#037166]'}`} />
-                            {time.label}
+                          <span className="flex items-center gap-1 sm:gap-1.5 min-w-0 truncate">
+                            <Clock className={`w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0 ${isSelected ? 'text-white' : 'text-[#037166]'}`} />
+                            <span className="truncate">{time.label}</span>
                           </span>
                           {isSelected && <Check className="w-3.5 h-3.5 text-white flex-shrink-0" />}
                         </button>

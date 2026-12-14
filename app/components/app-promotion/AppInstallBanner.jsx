@@ -48,13 +48,13 @@ export function AppInstallBanner() {
     const ua = navigator.userAgent || '';
     const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || window.innerWidth <= 1024;
 
-    // Clear any previously persisted dismissal so banner shows on every refresh and page navigation
+    // Respect in-session dismissal so closing the banner stays closed across route changes
     try {
-      if (promotion.dismissKey) {
-        localStorage.removeItem(promotion.dismissKey);
+      if (promotion.dismissKey && sessionStorage.getItem(promotion.dismissKey) === '1') {
+        return;
       }
     } catch {
-      // LocalStorage access restricted in private mode
+      // Storage access restricted in private mode
     }
 
     // Delayed presentation (1 second) to prioritize core page content
@@ -95,6 +95,13 @@ export function AppInstallBanner() {
   const handleDismiss = (e) => {
     e.stopPropagation();
     setIsVisible(false);
+    try {
+      if (promotion?.dismissKey) {
+        sessionStorage.setItem(promotion.dismissKey, '1');
+      }
+    } catch {
+      // Storage access restricted
+    }
 
     trackAppPromotionEvent(PROMOTION_EVENTS.DISMISS, {
       appType: promotion.id,
@@ -160,17 +167,17 @@ export function AppInstallBanner() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E3EEEB] shadow-[0_-8px_24px_rgba(0,115,103,0.12)] p-2.5 sm:p-3"
+          className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E3EEEB] shadow-[0_-8px_24px_rgba(0,115,103,0.12)] px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] sm:p-3"
           aria-label="App promotion banner"
         >
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2.5 sm:gap-4">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
             {/* App Icon + Title */}
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-gradient-to-br from-[#007367]/10 to-[#037166]/20 border border-[#007367]/20 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+              <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-gradient-to-br from-[#007367]/10 to-[#037166]/20 border border-[#007367]/20 flex items-center justify-center shrink-0 shadow-xs">
                 <Image
                   src={promotion.icon}
                   alt={promotion.name}
-                  className="w-8 h-8 object-contain"
+                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
                   }}
@@ -183,20 +190,25 @@ export function AppInstallBanner() {
                   <span className="font-bold text-gray-900 text-xs sm:text-sm truncate">
                     {promotion.name}
                   </span>
-                  <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.2 rounded-md bg-[#EAFBF7] text-[#007367] border border-[#007367]/20">
-                    {promotion.id === 'partner' ? 'Partner App' : 'Free App'}
+                  <span className="text-[9px] sm:text-[10px] uppercase font-extrabold px-1.5 py-0.5 rounded-md bg-[#EAFBF7] text-[#007367] border border-[#007367]/20 whitespace-nowrap shrink-0">
+                    {promotion.id === 'partner' ? 'Partner' : 'Free App'}
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-500 line-clamp-1 leading-tight mt-0.5">
-                  {promotion.id === 'partner'
-                    ? 'Manage leads, orders & grow your business'
-                    : 'Faster booking & exclusive in-app offers'}
+                <p className="text-[11px] text-gray-500 truncate leading-tight mt-0.5">
+                  {promotion.id === 'partner' ? (
+                    'Manage leads & grow your business'
+                  ) : (
+                    <>
+                      <span className="sm:hidden">Faster booking & app offers</span>
+                      <span className="hidden sm:inline">Faster booking & exclusive in-app offers</span>
+                    </>
+                  )}
                 </p>
               </div>
             </div>
 
             {/* Action CTAs */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Desktop Direct Store Shortcuts - Prominently Highlighted */}
               {isDesktop && (
                 <div className="hidden lg:flex items-center gap-2 mr-1">
@@ -243,7 +255,7 @@ export function AppInstallBanner() {
               <button
                 type="button"
                 onClick={handleGetApp}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-[#007367] hover:bg-[#005f55] text-white text-xs font-bold shadow-sm transition-all cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#007367] hover:bg-[#005f55] text-white text-xs font-bold shadow-sm transition-all cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 {isDesktop ? (
                   <>

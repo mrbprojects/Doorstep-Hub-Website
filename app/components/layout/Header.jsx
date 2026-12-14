@@ -293,21 +293,21 @@ export function Header({ theme = {}, navItems = [] }) {
       <motion.header
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isHeaderSolid
-          ? `${currentTheme.bgScrolled} glass-premium border-b ${currentTheme.border} shadow-lg`
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isHeaderSolid
+          ? `${currentTheme.bgScrolled} backdrop-blur-md border-b ${currentTheme.border} shadow-sm`
           : 'bg-transparent'
           }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
             {/* Left Side: Logo & Location Bar */}
-            <div className="flex items-center gap-2 sm:gap-3 lg:gap-3.5 flex-shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-3.5 min-w-0">
               <Link href="/" className="flex-shrink-0">
                 <motion.div
                   whileHover={{ scale: 1.02 }}
                   className="flex items-center relative group flex-shrink-0"
                 >
-                  <div className="relative h-10 sm:h-12 lg:h-14 aspect-[1.24/1] overflow-hidden flex-shrink-0">
+                  <div className="relative h-9 sm:h-12 lg:h-14 aspect-[1.24/1] overflow-hidden flex-shrink-0">
                     <Image
                       src={globalSettings?.applicaionLogo ? (globalSettings.applicaionLogo.startsWith('http') ? globalSettings.applicaionLogo : `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL || 'https://api.doorstephub.com'}/${globalSettings.applicaionLogo.replace(/^\/+/, '')}`) : "/d-hub-logo.png"}
                       alt={globalSettings?.applicationName || "Doorstep Hub Logo"}
@@ -327,7 +327,7 @@ export function Header({ theme = {}, navItems = [] }) {
             </div>
 
             {/* Right Side: Navigation / Buttons + Profile Icon + Mobile Menu */}
-            <div className="flex items-center space-x-2 sm:space-x-3">
+            <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
               {/* Desktop Navigation / Action Buttons */}
               <nav id="navbar-services" className="hidden lg:flex items-center space-x-3 sm:space-x-4">
                 {menuItems.map((item, index) => (
@@ -451,10 +451,10 @@ export function Header({ theme = {}, navItems = [] }) {
                 href="/notifications"
                 title="Notifications"
                 aria-label="View notifications"
-                className={`relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full ${currentTheme.buttonBg} hover:bg-[#037166]/10 border ${currentTheme.border} transition-all shadow-sm hover:shadow-md text-gray-700`}
+                className={`relative flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full ${currentTheme.buttonBg} hover:bg-[#037166]/10 border ${currentTheme.border} transition-all shadow-sm hover:shadow-md text-gray-700`}
               >
                 <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700 hover:text-[#037166] transition-colors" />
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white" />
+                <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white" />
               </Link>
 
               {/* Auth Button with Profile Indicator */}
@@ -485,7 +485,7 @@ export function Header({ theme = {}, navItems = [] }) {
                   }
                 }}
                 aria-label={isAuthenticated ? 'User account' : 'Sign in'}
-                className={`relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full ${currentTheme.buttonBg} ${currentTheme.textHover ? `hover:bg-[${currentTheme.textHover.replace('text-', '').replace('[', '').replace(']', '')}]/10` : 'hover:bg-[#037166]/10'} border ${currentTheme.border} transition-all overflow-hidden shadow-md hover:shadow-lg`}
+                className={`relative flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full ${currentTheme.buttonBg} ${currentTheme.textHover ? `hover:bg-[${currentTheme.textHover.replace('text-', '').replace('[', '').replace(']', '')}]/10` : 'hover:bg-[#037166]/10'} border ${currentTheme.border} transition-all overflow-hidden shadow-sm hover:shadow-md`}
               >
                 {isAuthenticated && user?.image ? (
                   <Image
@@ -495,7 +495,7 @@ export function Header({ theme = {}, navItems = [] }) {
                     className="w-full h-full object-cover rounded-full"
                    width={88} height={88} />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#037166] to-[#04a99d] flex items-center justify-center">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-[#037166] to-[#04a99d] flex items-center justify-center">
                     <User className="w-4 h-4 text-white" />
                   </div>
                 )}
@@ -521,12 +521,12 @@ export function Header({ theme = {}, navItems = [] }) {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 aria-expanded={mobileMenuOpen}
-                className={`lg:hidden p-1.5 sm:p-2 rounded-xl ${currentTheme.buttonBg} border ${currentTheme.border} ${currentTheme.textHover ? `hover:bg-[${currentTheme.textHover.replace('text-', '').replace('[', '').replace(']', '')}]/10` : 'hover:bg-[#037166]/10'} transition-all shadow-md hover:shadow-lg`}
+                className={`lg:hidden flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${currentTheme.buttonBg} border ${currentTheme.border} ${currentTheme.textHover ? `hover:bg-[${currentTheme.textHover.replace('text-', '').replace('[', '').replace(']', '')}]/10` : 'hover:bg-[#037166]/10'} transition-all shadow-sm hover:shadow-md`}
               >
                 {mobileMenuOpen ? (
-                  <X className={`w-6 h-6 ${currentTheme.textHover ? currentTheme.textHover : 'text-[#037166]'}`} />
+                  <X className={`w-5 h-5 sm:w-6 sm:h-6 ${currentTheme.textHover ? currentTheme.textHover : 'text-[#037166]'}`} />
                 ) : (
-                  <Menu className={`w-6 h-6 ${currentTheme.textHover ? currentTheme.textHover : 'text-[#037166]'}`} />
+                  <Menu className={`w-5 h-5 sm:w-6 sm:h-6 ${currentTheme.textHover ? currentTheme.textHover : 'text-[#037166]'}`} />
                 )}
               </button>
             </div>

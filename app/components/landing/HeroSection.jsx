@@ -396,7 +396,7 @@ export function HeroSection() {
                 src="/hero-technician.png"
                 alt="Doorstep Hub appliance service professional"
                 fill
-                priority
+                quality={75}
                 className="object-contain object-bottom pointer-events-none drop-shadow-md"
                 sizes="(max-width: 1280px) 250px, 280px"
               />
@@ -552,7 +552,7 @@ export function HeroSection() {
                     src="/hero-technician.png"
                     alt="Doorstep Hub technician"
                     fill
-                    priority
+                    quality={75}
                     className="object-contain object-bottom"
                     sizes="150px"
                   />
@@ -564,7 +564,7 @@ export function HeroSection() {
                     src="/hero-customer.png"
                     alt="Customer booking home and lifestyle services on mobile"
                     fill
-                    priority
+                    quality={75}
                     className="object-contain object-bottom"
                     sizes="150px"
                   />
@@ -600,7 +600,7 @@ export function HeroSection() {
                 src="/hero-customer.png"
                 alt="Customer booking Doorstep Hub services on her phone"
                 fill
-                priority
+                quality={75}
                 className="object-contain object-bottom pointer-events-none drop-shadow-md"
                 sizes="(max-width: 1280px) 250px, 280px"
               />

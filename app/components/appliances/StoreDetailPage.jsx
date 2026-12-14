@@ -1375,9 +1375,7 @@ export function StoreDetailPage({ storeId, serviceId, onBack, initialData = null
   } : null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+    <div
       className="appliance-detail-page min-h-screen pt-24 pb-28 lg:pb-20 bg-gray-50/30"
     >
       {schemaData && (
@@ -1392,20 +1390,17 @@ export function StoreDetailPage({ storeId, serviceId, onBack, initialData = null
       `}</style>
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back Button */}
-        <motion.button
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
+        <button
+          type="button"
           onClick={() => onBack ? onBack() : router.back()}
           className="inline-flex items-center gap-2 px-4 py-2 mb-4 sm:mb-8 rounded-full bg-white border border-black text-gray-700 hover:bg-gray-50 hover:text-[#037166] transition-all text-sm font-bold"
         >
           <ArrowLeft className="w-4 h-4" />
           Back
-        </motion.button>
+        </button>
 
         {/* Corporate Hero Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="relative mb-6 sm:mb-8"
         >
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_10px_35px_-10px_rgba(3,113,102,0.12)] overflow-hidden">
@@ -1420,7 +1415,8 @@ export function StoreDetailPage({ storeId, serviceId, onBack, initialData = null
                       src={bannerImage}
                       alt=""
                       fill
-                      unoptimized
+                      quality={20}
+                      sizes="120px"
                       aria-hidden="true"
                       className="object-cover scale-110 blur-xl opacity-40"
                     />
@@ -1430,8 +1426,9 @@ export function StoreDetailPage({ storeId, serviceId, onBack, initialData = null
                         src={bannerImage}
                         alt={center.business_name || 'Service Center Banner'}
                         fill
-                        unoptimized
                         priority
+                        fetchPriority="high"
+                        quality={80}
                         sizes="(max-width: 1024px) 100vw, 42vw"
                         className="object-contain p-2 sm:p-3 drop-shadow-lg"
                       />
@@ -1629,7 +1626,7 @@ export function StoreDetailPage({ storeId, serviceId, onBack, initialData = null
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Sticky Tab Navigation */}
         <div className="sticky top-16 sm:top-20 z-40 mb-6 sm:mb-8 bg-[#DEF2EF]/90 backdrop-blur-xl border-y border-[#9ecbc3]/40 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
@@ -2361,6 +2358,6 @@ export function StoreDetailPage({ storeId, serviceId, onBack, initialData = null
           animation: shimmer 2s infinite;
         }
       `}</style>
-    </motion.div>
+    </div>
   );
 }

@@ -41,6 +41,8 @@ describe('Dec 14 Targeted SEO Recovery', () => {
 
     it('P1: aligns /service-list/book-now HTML meta robots with HTTP X-Robots-Tag noindex, nofollow', () => {
         assert.deepEqual(bookNowLayoutMetadata.robots, { index: false, follow: false });
+        const slugLayoutSrc = fs.readFileSync('app/service-list/book-now/[slug]/layout.js', 'utf8');
+        assert.ok(slugLayoutSrc.includes('robots: { index: false, follow: false }'));
     });
 
     it('P1: verifies Knowledge article page calls notFound() for missing articles and preserves fallback canonical', () => {

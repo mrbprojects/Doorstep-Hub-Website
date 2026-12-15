@@ -137,9 +137,9 @@ export default function ProfessionalPartnerWebDashboard() {
   }, [fetchVerticalData]);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
       {/* Left Desktop Sidebar */}
-      <aside className="w-full md:w-68 bg-white border-r border-slate-200 flex flex-col">
+      <aside className="w-full lg:w-64 lg:shrink-0 bg-white border-r border-slate-200 flex flex-col">
         <div className="p-4 border-b border-slate-200">
           <div className="flex items-center gap-2 text-[#037166] font-bold text-lg">
             <VerticalIcon className="w-5 h-5" />
@@ -223,7 +223,7 @@ export default function ProfessionalPartnerWebDashboard() {
       </aside>
 
       {/* Main Desktop Content */}
-      <main className="flex-1 p-6">
+      <main className="flex-1 min-w-0 p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
@@ -255,7 +255,7 @@ export default function ProfessionalPartnerWebDashboard() {
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
           <div className="bg-white p-4 rounded-xl border border-slate-200">
             <div className="text-xs font-semibold text-slate-500 uppercase">Business Model</div>
             <div className="text-xl font-bold text-[#037166] mt-1">0% Commission</div>

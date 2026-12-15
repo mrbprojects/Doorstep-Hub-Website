@@ -108,7 +108,11 @@ export default function ProfessionalPartnerWebDashboard() {
           ? `${API_BASE}/pg-hostels/dashboard`
           : verticalKey === 'elder_care'
           ? `${API_BASE}/elder-care/dashboard`
-          : `${API_BASE}/professional-analytics/overview`;
+          : verticalKey === 'unisex_salons'
+          ? `${API_BASE}/unisex-salons/dashboard`
+          : verticalKey === 'pet_care'
+          ? `${API_BASE}/pet-care/dashboard`
+          : `${API_BASE}/religious-services/dashboard`;
 
       const [dashRes, tasksRes, subRes, growthRes] = await Promise.all([
         fetch(dashEndpoint, { headers }).then((r) => r.json()).catch(() => null),

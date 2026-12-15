@@ -4,9 +4,15 @@ import ElderCareLandingClient from './ElderCareLandingClient';
 export const dynamic = 'force-dynamic';
 
 const API_URL = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/landing';
+const PREVIEW_KEY = process.env.ELDER_CARE_PREVIEW_KEY || 'dhub-internal-qa-preview-2026';
+
+function isAuthorizedPreview(sp) {
+  return sp?.preview === 'demo' && String(sp?.previewKey || '') === PREVIEW_KEY;
+}
 
 export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
+  const preview = isAuthorizedPreview(sp);
   const city = sp?.city ? String(sp.city).trim() : '';
   const title = city
     ? `Old Age Homes in ${city} | Elder Care`
@@ -18,6 +24,7 @@ export async function generateMetadata({ searchParams }) {
   return {
     title,
     description,
+    ...(preview ? { robots: { index: false, follow: false } } : {}),
     alternates: {
       canonical: 'https://doorstephub.com/old-age-homes-elder-care',
     },
@@ -76,7 +83,7 @@ export default async function OldAgeHomesElderCarePage({ searchParams }) {
       )}
       <ElderCareLandingClient
         initialData={payload?.data || null}
-        isPreviewMode={sp?.preview === 'demo'}
+        isPreviewMode={isAuthorizedPreview(sp)}
         initialQuery={{
           city: sp?.city ? String(sp.city) : '',
           area: sp?.area ? String(sp.area) : '',

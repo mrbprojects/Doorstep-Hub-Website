@@ -1,12 +1,26 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import ElderCareFacilityClient from "./ElderCareFacilityClient";
 
 const API_BASE = "https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/b";
 
-export default function PublicBusinessClient({ slug, initialPayload, querySrc, queryStyle, queryAction }) {
+export default function PublicBusinessClient({ slug, initialPayload, isPreviewMode = false, querySrc, queryStyle, queryAction }) {
   const [data] = useState(initialPayload?.data || null);
   const eligible = Boolean(initialPayload?.eligible);
+
+  if (eligible && data?.segmentKey === "elder_care") {
+    return (
+      <ElderCareFacilityClient
+        slug={slug}
+        data={data}
+        isPreviewMode={isPreviewMode}
+        querySrc={querySrc}
+        queryStyle={queryStyle}
+        queryAction={queryAction}
+      />
+    );
+  }
   const [form, setForm] = useState({
     name: "",
     phone: "",

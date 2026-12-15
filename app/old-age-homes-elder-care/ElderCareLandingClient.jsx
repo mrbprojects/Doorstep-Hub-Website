@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocationContext } from '@/context/LocationContext';
+import { useAuth } from '@/context/AuthContext';
 import {
   MapPin,
   Search,
@@ -160,17 +161,45 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
   const [openFaq, setOpenFaq] = useState(0);
 
   const abortRef = useRef(null);
+  const { token, isAuthenticated } = useAuth() || {};
+  const API_SHORTLIST_SYNC = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/shortlist/sync';
 
   useEffect(() => {
+    let localSlugs = [];
     try {
       const raw = localStorage.getItem(SHORTLIST_KEY);
-      if (raw) setSavedSlugs(JSON.parse(raw));
+      if (raw) {
+        localSlugs = JSON.parse(raw);
+        setSavedSlugs(localSlugs);
+      }
     } catch {}
     fetch(API_FILTERS)
       .then((r) => r.json())
       .then((j) => { if (j?.success && j.data) setFilterOptions(j.data); })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || !token || isPreviewMode) return;
+    let localSlugs = [];
+    try {
+      const raw = localStorage.getItem(SHORTLIST_KEY);
+      if (raw) localSlugs = JSON.parse(raw);
+    } catch {}
+    fetch(API_SHORTLIST_SYNC, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ slugs: localSlugs, mode: 'merge' }),
+    })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.success && Array.isArray(j.data)) {
+          setSavedSlugs(j.data);
+          try { localStorage.setItem(SHORTLIST_KEY, JSON.stringify(j.data)); } catch {}
+        }
+      })
+      .catch(() => {});
+  }, [isAuthenticated, token, isPreviewMode]);
 
   const categories = data?.categories || [];
   const rawFacilities = isPreviewMode && (data?.facilities || []).length === 0 ? SYNTHETIC_PREVIEW_FACILITIES : data?.facilities || [];
@@ -271,6 +300,13 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
     setSavedSlugs((prev) => {
       const next = prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug];
       try { localStorage.setItem(SHORTLIST_KEY, JSON.stringify(next)); } catch {}
+      if (isAuthenticated && token && !isPreviewMode) {
+        fetch(API_SHORTLIST_SYNC, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ slugs: next, mode: 'replace' }),
+        }).catch(() => {});
+      }
       return next;
     });
   };
@@ -387,7 +423,14 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
 
       {(filterOptions?.amenities || []).length > 0 && (
         <div>
-          <div className="font-bold text-[#142D2A] mb-2">Amenities</div>
+          <div className="flex items-center justify-between mb-2">
+            <span className="font-bold text-[#142D2A]">Amenities</span>
+            <span className="text-[10px] font-semibold text-[#526663]">
+              {(filterOptions?.availableAmenities || []).length > 0
+                ? `${filterOptions.availableAmenities.length} at live homes • ${filterOptions.amenities.length} catalogue`
+                : `0 at live homes • ${filterOptions.amenities.length} catalogue`}
+            </span>
+          </div>
           <input
             type="text"
             value={amenitySearch}
@@ -398,12 +441,18 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
           <div className="max-h-36 overflow-y-auto space-y-1">
             {filterOptions.amenities
               .filter((a) => !amenitySearch || a.toLowerCase().includes(amenitySearch.toLowerCase()))
-              .map((a) => (
-                <label key={a} className="flex items-center gap-2 text-xs text-[#526663] cursor-pointer">
-                  <input type="checkbox" checked={selectedAmenities.includes(a.toLowerCase())} onChange={() => toggleArr(setSelectedAmenities, a.toLowerCase())} />
-                  <span>{a}</span>
-                </label>
-              ))}
+              .map((a) => {
+                const isLive = (filterOptions?.availableAmenities || []).includes(a);
+                return (
+                  <label key={a} className="flex items-center justify-between gap-2 text-xs text-[#526663] cursor-pointer">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <input type="checkbox" checked={selectedAmenities.includes(a.toLowerCase())} onChange={() => toggleArr(setSelectedAmenities, a.toLowerCase())} />
+                      <span className="truncate">{a}</span>
+                    </span>
+                    {isLive && <span className="text-[10px] text-[#00695C] font-semibold shrink-0">Live</span>}
+                  </label>
+                );
+              })}
           </div>
         </div>
       )}

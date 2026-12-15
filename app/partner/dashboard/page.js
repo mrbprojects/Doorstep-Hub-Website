@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
@@ -152,8 +153,10 @@ function kycBadge(status) {
 }
 
 export default function PartnerDashboardPage() {
+    const router = useRouter();
     const { token, profile } = useProviderAuth();
     const [loading, setLoading] = useState(true);
+    const [checkingBusinessType, setCheckingBusinessType] = useState(true);
     const [stats, setStats] = useState({
         kycStatus: 'not_applied',
         activePlan: 'None',
@@ -166,8 +169,43 @@ export default function PartnerDashboardPage() {
     });
 
     useEffect(() => {
-        if (!token) return;
+        if (!token) {
+            setCheckingBusinessType(false);
+            return;
+        }
         let activeMount = true;
+        const PRO_SERVICE_IDS = new Set([
+            '6b11aaf4f1dcdd8bce4b40c7',
+            '69524fb157bb211ca094e5ee',
+            '69524f4a57bb211ca094e5e6',
+            '695250aa57bb211ca094e5fd',
+        ]);
+        const isProProfile =
+            String(profile?.providerType || '').toLowerCase() === 'professional' ||
+            Boolean(profile?.isProfessional) ||
+            PRO_SERVICE_IDS.has(String(profile?.serviceId || ''));
+
+        if (isProProfile) {
+            router.replace('/partner/dashboard/professional');
+            return;
+        }
+
+        fetch('https://api.doorstephub.com/v1/dhubApi/service-provider/unified/my-businesses', {
+            headers: { Authorization: `Bearer ${token}` },
+        })
+            .then((r) => r.json())
+            .then((res) => {
+                if (!activeMount) return;
+                if (res?.success && Array.isArray(res?.data?.businesses) && res.data.businesses.length > 0) {
+                    router.replace('/partner/dashboard/professional');
+                    return;
+                }
+                setCheckingBusinessType(false);
+            })
+            .catch(() => {
+                if (activeMount) setCheckingBusinessType(false);
+            });
+
         Promise.all([
             checkKycStatus(token).catch(() => null),
             getSubscriptionHistory(token).catch(() => null),
@@ -232,7 +270,16 @@ export default function PartnerDashboardPage() {
         }).finally(() => {
             if (activeMount) setLoading(false);
         });
-        return () => { activeMount = false; };
+        if (checkingBusinessType) {
+        return (
+            <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-600">
+                <Loader2 className="w-8 h-8 animate-spin text-[#037166]" />
+                <p className="text-sm font-medium">Resolving your business workspace...</p>
+            </div>
+        );
+    }
+
+    return () => { activeMount = false; };
     }, [token, profile]);
 
     const kyc = kycBadge(stats.kycStatus);
@@ -246,6 +293,15 @@ export default function PartnerDashboardPage() {
     const email = profile?.email || '--';
     const city = profile?.cityName || profile?.city || '--';
     const serviceName = profile?.serviceName || profile?.categoryName || '--';
+
+    if (checkingBusinessType) {
+        return (
+            <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-600">
+                <Loader2 className="w-8 h-8 animate-spin text-[#037166]" />
+                <p className="text-sm font-medium">Resolving your business workspace...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-6 max-w-7xl mx-auto pb-12">
@@ -508,7 +564,16 @@ export default function PartnerDashboardPage() {
                             const status = b.bookingStatus || b.status || 'Received';
                             const date = b.bookingDate || b.createdAt;
 
-                            return (
+                            if (checkingBusinessType) {
+        return (
+            <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-600">
+                <Loader2 className="w-8 h-8 animate-spin text-[#037166]" />
+                <p className="text-sm font-medium">Resolving your business workspace...</p>
+            </div>
+        );
+    }
+
+    return (
                                 <Link
                                     key={orderId}
                                     href={`/partner/dashboard/bookings/${orderId}`}
@@ -556,7 +621,16 @@ export default function PartnerDashboardPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                     {BUSINESS_HUB_ITEMS.map((item) => {
                         const Icon = item.icon;
-                        return (
+                        if (checkingBusinessType) {
+        return (
+            <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-600">
+                <Loader2 className="w-8 h-8 animate-spin text-[#037166]" />
+                <p className="text-sm font-medium">Resolving your business workspace...</p>
+            </div>
+        );
+    }
+
+    return (
                             <Link
                                 key={item.href}
                                 href={item.href}

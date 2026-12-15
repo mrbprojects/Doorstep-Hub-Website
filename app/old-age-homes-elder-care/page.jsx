@@ -4,10 +4,11 @@ import ElderCareLandingClient from './ElderCareLandingClient';
 export const dynamic = 'force-dynamic';
 
 const API_URL = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/landing';
-const PREVIEW_KEY = process.env.ELDER_CARE_PREVIEW_KEY || 'dhub-internal-qa-preview-2026';
 
 function isAuthorizedPreview(sp) {
-  return sp?.preview === 'demo' && String(sp?.previewKey || '') === PREVIEW_KEY;
+  const configuredKey = process.env.ELDER_CARE_PREVIEW_KEY;
+  if (!configuredKey) return false;
+  return sp?.preview === 'demo' && String(sp?.previewKey || '') === configuredKey;
 }
 
 export async function generateMetadata({ searchParams }) {

@@ -22,6 +22,7 @@ import {
 } from '@/lib/accountApi';
 
 const QUICK_LINKS = [
+    { href: '/account/elder-care', label: 'My Elder Care', icon: Shield, desc: 'Enquiries, visits & admissions' },
     { href: '/account/bookings', label: 'My Bookings', icon: CalendarCheck, desc: 'Track service orders' },
     { href: '/account/amc', label: 'Book AMC Services', icon: Shield, desc: 'Annual maintenance packages' },
     { href: '/account/profile', label: 'Profile', icon: User, desc: 'Update your details' },

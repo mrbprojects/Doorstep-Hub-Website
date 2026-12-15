@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useAuth } from '@/context/AuthContext';
+import ElderCareConversionModals from './ElderCareConversionModals';
 import {
   MapPin,
   ShieldCheck,
@@ -102,21 +103,12 @@ export default function ElderCareFacilityClient({
   const [openFaq, setOpenFaq] = useState(0);
   const [showMapEmbed, setShowMapEmbed] = useState(false);
 
-  // Enquiry / Visit modal state
-  const [enquiryOpen, setEnquiryOpen] = useState(queryAction === 'enquire' || queryAction === 'visit');
-  const [enquiryIntent, setEnquiryIntent] = useState(queryAction === 'visit' ? 'visit' : 'enquiry');
+  // Enquiry / Visit / Admission modal state
+  const [enquiryOpen, setEnquiryOpen] = useState(queryAction === 'enquire' || queryAction === 'visit' || queryAction === 'admission');
+  const [enquiryIntent, setEnquiryIntent] = useState(
+    queryAction === 'visit' ? 'visit' : queryAction === 'admission' ? 'admission' : 'enquiry'
+  );
   const [selectedContext, setSelectedContext] = useState({ roomName: '', packageName: '' });
-  const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    preferredContactTime: 'Morning (9 AM - 12 PM)',
-    preferredVisitDate: '',
-    requirements: '',
-    consent: true,
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitResult, setSubmitResult] = useState(null);
-  const [submitError, setSubmitError] = useState('');
 
   const track = (eventType) => {
     if (isPreviewMode || !slug) return;
@@ -235,54 +227,8 @@ export default function ElderCareFacilityClient({
   const openEnquiryModal = (intent = 'enquiry', ctx = {}) => {
     setEnquiryIntent(intent);
     setSelectedContext({ roomName: ctx.roomName || '', packageName: ctx.packageName || '' });
-    setSubmitResult(null);
-    setSubmitError('');
     setEnquiryOpen(true);
     track(intent === 'visit' ? 'visit_request' : 'enquiry_start');
-  };
-
-  const handleEnquirySubmit = async (e) => {
-    e.preventDefault();
-    if (isPreviewMode) {
-      setSubmitError('Private UI Preview Mode: Enquiry submission is disabled for synthetic preview data.');
-      return;
-    }
-    setSubmitError('');
-    setSubmitting(true);
-    try {
-      const prefLabel = [
-        enquiryIntent === 'visit' ? 'Facility Visit Request' : 'Direct Enquiry',
-        selectedContext.roomName ? `Room: ${selectedContext.roomName}` : '',
-        selectedContext.packageName ? `Package: ${selectedContext.packageName}` : '',
-      ]
-        .filter(Boolean)
-        .join(' • ');
-
-      const res = await fetch(`${API_BASE}/${encodeURIComponent(slug)}/enquiry`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          phone: form.phone,
-          preferredService: prefLabel,
-          preferredContactTime: form.preferredContactTime,
-          requirements: `${form.preferredVisitDate ? `Preferred Visit Date: ${form.preferredVisitDate}. ` : ''}${form.requirements}`,
-          consent: form.consent,
-          enquirySource: querySrc === 'qr' ? 'Business QR' : querySrc === 'visiting_card' ? 'Digital Visiting Card' : 'Direct Business Link',
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        setSubmitError(json.message || 'Unable to submit request. Please try again.');
-      } else {
-        setSubmitResult(json);
-        track('enquiry_submit');
-      }
-    } catch {
-      setSubmitError('Network error while submitting request.');
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   const mapsUrl = data?.latitude && data?.longitude
@@ -968,6 +914,13 @@ export default function ElderCareFacilityClient({
                 >
                   Schedule a Facility Visit
                 </button>
+                <button
+                  type="button"
+                  onClick={() => openEnquiryModal('admission')}
+                  className="w-full py-2.5 rounded-xl bg-[#E9F7F3] border border-[#DCE9E6] text-[#142D2A] hover:border-[#00695C] font-bold text-xs"
+                >
+                  Request Admission
+                </button>
               </div>
 
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#DCE9E6] text-xs">
@@ -1201,82 +1154,19 @@ export default function ElderCareFacilityClient({
           </div>
         )}
 
-        {/* Direct Enquiry / Visit Request Modal */}
-        {enquiryOpen && (
-          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-[#142D2A]">
-                  {enquiryIntent === 'visit' ? 'Schedule a Facility Visit' : 'Send Direct Enquiry'}
-                </h3>
-                <button type="button" onClick={() => setEnquiryOpen(false)}><X className="w-5 h-5" /></button>
-              </div>
-              {(selectedContext.roomName || selectedContext.packageName) && (
-                <div className="px-3 py-2 rounded-xl bg-[#E9F7F3] text-xs font-semibold text-[#00695C]">
-                  Selected: {[selectedContext.roomName, selectedContext.packageName].filter(Boolean).join(' • ')}
-                </div>
-              )}
-              {submitResult ? (
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2 text-xs text-emerald-900">
-                  <div className="font-bold text-sm">Request Submitted Successfully</div>
-                  <p>Your enquiry was sent exclusively to {data?.businessName}. Reference: <strong>{submitResult.enquiryId || 'Confirmed'}</strong></p>
-                  <button type="button" onClick={() => setEnquiryOpen(false)} className="px-4 py-2 rounded-xl bg-[#00695C] text-white font-bold">Done</button>
-                </div>
-              ) : (
-                <form onSubmit={handleEnquirySubmit} className="space-y-3 text-xs">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Your Full Name *"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]"
-                  />
-                  <input
-                    type="tel"
-                    required
-                    placeholder="Mobile Number *"
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]"
-                  />
-                  {enquiryIntent === 'visit' && (
-                    <input
-                      type="date"
-                      value={form.preferredVisitDate}
-                      onChange={(e) => setForm({ ...form, preferredVisitDate: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]"
-                    />
-                  )}
-                  <select
-                    value={form.preferredContactTime}
-                    onChange={(e) => setForm({ ...form, preferredContactTime: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]"
-                  >
-                    <option>Morning (9 AM - 12 PM)</option>
-                    <option>Afternoon (12 PM - 4 PM)</option>
-                    <option>Evening (4 PM - 7 PM)</option>
-                  </select>
-                  <textarea
-                    rows={3}
-                    placeholder="Care requirements or questions (optional)..."
-                    value={form.requirements}
-                    onChange={(e) => setForm({ ...form, requirements: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]"
-                  />
-                  {submitError && <div className="p-2.5 rounded-xl bg-red-50 text-red-700 font-semibold">{submitError}</div>}
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full py-3 rounded-xl bg-[#00695C] hover:bg-[#004D40] text-white font-bold text-sm"
-                  >
-                    {submitting ? 'Submitting...' : enquiryIntent === 'visit' ? 'Request Facility Visit' : 'Send Direct Enquiry'}
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        )}
+        {/* Phase 11D: Direct Enquiry, Facility Visit Scheduling & 3-Step Admission Request */}
+        <ElderCareConversionModals
+          open={enquiryOpen}
+          mode={enquiryIntent}
+          onClose={() => setEnquiryOpen(false)}
+          onSwitchMode={(nextMode) => setEnquiryIntent(nextMode)}
+          slug={slug}
+          data={data}
+          selectedContext={selectedContext}
+          isPreviewMode={isPreviewMode}
+          querySrc={querySrc}
+          onTrack={track}
+        />
       </main>
       <Footer theme={ELDER_CARE_FOOTER_THEME} />
     </>

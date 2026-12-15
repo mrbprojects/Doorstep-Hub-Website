@@ -5,10 +5,11 @@ import PublicBusinessClient from "./PublicBusinessClient";
 export const dynamic = "force-dynamic";
 
 const API_BASE = "https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/b";
-const PREVIEW_KEY = process.env.ELDER_CARE_PREVIEW_KEY || "dhub-internal-qa-preview-2026";
 
 function isAuthorizedPreview(sp) {
-  return sp?.preview === "demo" && String(sp?.previewKey || "") === PREVIEW_KEY;
+  const configuredKey = process.env.ELDER_CARE_PREVIEW_KEY;
+  if (!configuredKey) return false;
+  return sp?.preview === "demo" && String(sp?.previewKey || "") === configuredKey;
 }
 
 const SYNTHETIC_ANAND_VIHAR = {

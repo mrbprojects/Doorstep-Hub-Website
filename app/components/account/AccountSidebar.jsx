@@ -21,6 +21,7 @@ import { fetchSupportTickets } from '@/lib/accountApi';
 
 const NAV_ITEMS = [
     { href: '/account', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+    { href: '/account/elder-care', label: 'My Elder Care', icon: Shield },
     { href: '/account/bookings', label: 'My Bookings', icon: CalendarCheck },
     { href: '/account/amc', label: 'Book AMC Services', icon: Shield },
     { href: '/account/profile', label: 'Profile', icon: User },

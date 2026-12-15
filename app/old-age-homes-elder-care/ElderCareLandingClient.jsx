@@ -159,6 +159,10 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
   const [highlightDiff, setHighlightDiff] = useState(false);
   const [selectedMapSlug, setSelectedMapSlug] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
+  const [assistForm, setAssistForm] = useState({ name: '', phone: '', careRequirement: 'Old Age Home', budget: '', requirements: '', sharingConsent: true });
+  const [assistSubmitting, setAssistSubmitting] = useState(false);
+  const [assistResult, setAssistResult] = useState(null);
+  const [assistError, setAssistError] = useState('');
 
   const abortRef = useRef(null);
   const { token, isAuthenticated } = useAuth() || {};
@@ -743,6 +747,61 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
                   <a href="tel:8886688666" className="px-4 py-2.5 rounded-xl border border-[#DCE9E6] text-sm font-semibold">
                     Helpline: 8886688666
                   </a>
+                </div>
+
+                {/* General Enquiry / Request Assistance */}
+                <div className="mt-6 pt-6 border-t border-[#DCE9E6] max-w-xl mx-auto text-left">
+                  <div className="font-bold text-sm text-[#142D2A]">
+                    {city ? `Looking for an elderly care home in ${city}?` : 'Looking for an elderly care home?'}
+                  </div>
+                  <p className="text-xs text-[#526663] mt-1 mb-3">
+                    Tell us your requirements. Our team can help you explore suitable care options as verified facilities become available.
+                  </p>
+                  {assistResult ? (
+                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                      <strong>Assistance Request Submitted</strong> ({assistResult.enquiryNumber}). Our team will reach out as verified facilities in {city || 'your area'} become available.
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setAssistError('');
+                        setAssistSubmitting(true);
+                        try {
+                          const r = await fetch('https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/general-enquiry', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+                            body: JSON.stringify({ ...assistForm, preferredCity: city, isInternalPreview: isPreviewMode }),
+                          });
+                          const j = await r.json();
+                          if (!r.ok || !j.success) setAssistError(j.message || 'Failed to submit assistance request');
+                          else setAssistResult(j);
+                        } catch {
+                          setAssistError('Network error while submitting request.');
+                        } finally {
+                          setAssistSubmitting(false);
+                        }
+                      }}
+                      className="space-y-2.5 text-xs"
+                    >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" required placeholder="Your Name *" value={assistForm.name} onChange={(e) => setAssistForm({ ...assistForm, name: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#DCE9E6]" />
+                        <input type="tel" required placeholder="Mobile Number *" value={assistForm.phone} onChange={(e) => setAssistForm({ ...assistForm, phone: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#DCE9E6]" />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" placeholder="Care Requirement (e.g. Assisted Living)" value={assistForm.careRequirement} onChange={(e) => setAssistForm({ ...assistForm, careRequirement: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#DCE9E6]" />
+                        <input type="text" placeholder="Monthly Budget (optional)" value={assistForm.budget} onChange={(e) => setAssistForm({ ...assistForm, budget: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#DCE9E6]" />
+                      </div>
+                      <label className="flex items-start gap-2 text-[11px] text-[#526663] cursor-pointer">
+                        <input type="checkbox" required checked={assistForm.sharingConsent} onChange={(e) => setAssistForm({ ...assistForm, sharingConsent: e.target.checked })} className="mt-0.5" />
+                        <span>I consent to Doorstep Hub contacting me and sharing my requirements with eligible verified facilities as they onboard.</span>
+                      </label>
+                      {assistError && <div className="text-red-700 font-semibold">{assistError}</div>}
+                      <button type="submit" disabled={assistSubmitting} className="w-full py-2.5 rounded-xl bg-[#00695C] text-white font-bold">
+                        {assistSubmitting ? 'Submitting...' : 'Request Assistance'}
+                      </button>
+                    </form>
+                  )}
                 </div>
               </div>
             ) : (

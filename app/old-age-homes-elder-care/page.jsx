@@ -76,6 +76,7 @@ export default async function OldAgeHomesElderCarePage({ searchParams }) {
       )}
       <ElderCareLandingClient
         initialData={payload?.data || null}
+        isPreviewMode={sp?.preview === 'demo'}
         initialQuery={{
           city: sp?.city ? String(sp.city) : '',
           area: sp?.area ? String(sp.area) : '',

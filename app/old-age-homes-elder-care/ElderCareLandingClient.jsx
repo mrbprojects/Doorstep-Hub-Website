@@ -132,7 +132,7 @@ export default function ElderCareLandingClient({ initialData, initialQuery }) {
   }, [eligibleCities, locationSearch]);
 
   return (
-    <main className="min-h-screen bg-[#FFFCF7] text-[#142D2A] pt-20">
+    <main className="min-h-screen bg-[#FFFCF7] text-[#142D2A] pt-20 overflow-x-hidden">
       {/* 1. Breadcrumb */}
       <nav aria-label="Breadcrumb" className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-2 text-xs sm:text-sm text-[#526663] flex items-center gap-1.5 flex-wrap">
         <Link href="/" className="hover:text-[#00695C] font-medium">Home</Link>

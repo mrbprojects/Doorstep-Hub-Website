@@ -9,8 +9,8 @@ export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
   const city = sp?.city ? String(sp.city).trim() : '';
   const title = city
-    ? `Old Age Homes in ${city} | Elder Care | Doorstep Hub`
-    : 'Old Age Homes & Elder Care Services | Doorstep Hub';
+    ? `Old Age Homes in ${city} | Elder Care`
+    : 'Old Age Homes & Elder Care Services';
   const description = city
     ? `Explore old age homes and elder care facilities in ${city}. Compare accommodation, care services and published prices. Enquire directly or request a facility visit.`
     : 'Explore old age homes and elder care facilities. Compare accommodation, care services and published prices. Enquire directly or request a facility visit.';

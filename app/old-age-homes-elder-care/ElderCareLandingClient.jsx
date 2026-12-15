@@ -425,9 +425,9 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
   );
 
   return (
-    <main className="min-h-screen bg-[#FFFCF7] text-[#142D2A] pt-20 overflow-x-hidden pb-24">
+    <main className="min-h-screen w-full max-w-full bg-[#FFFCF7] text-[#142D2A] pt-20 overflow-x-hidden pb-24">
       {isPreviewMode && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-bold text-amber-900">
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-bold text-amber-900 break-words">
           PRIVATE UI PREVIEW MODE — Displaying synthetic sample facilities for layout verification only.
         </div>
       )}
@@ -468,17 +468,17 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
 
       {/* Hero Banner & Smart Search */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
-        <div className="rounded-3xl bg-gradient-to-br from-[#E9F7F3] via-[#F4FBF9] to-[#FFFCF7] border border-[#DCE9E6] p-5 sm:p-9 shadow-sm">
+        <div className="w-full max-w-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#E9F7F3] via-[#F4FBF9] to-[#FFFCF7] border border-[#DCE9E6] p-4 sm:p-9 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 min-w-0 space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#DCE9E6] text-xs font-semibold text-[#00695C] max-w-full">
                 <HeartHandshake className="w-4 h-4 shrink-0" />
                 <span className="truncate">Trusted Senior Care Discovery • 0% Commission</span>
               </div>
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#142D2A] leading-tight">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#142D2A] leading-tight break-words">
                 {city ? `Old Age Homes and Elder Care Facilities in ${city}` : 'Find Old Age Homes and Elder Care Services'}
               </h1>
-              <p className="text-sm sm:text-base text-[#526663] max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-base text-[#526663] max-w-2xl leading-relaxed break-words">
                 Compare accommodation, nursing support, amenities and published prices from verified facilities. Connect directly with ₹0 platform fee.
               </p>
             </div>
@@ -522,9 +522,9 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
                 {BUDGET_OPTIONS.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
               </select>
             </div>
-            <div className="md:col-span-3 min-w-0 flex gap-2">
+            <div className="md:col-span-3 min-w-0 flex flex-col sm:flex-row gap-2">
               <input type="text" value={queryText} onChange={(e) => setQueryText(e.target.value)} placeholder="Area or name..." className="w-full min-w-0 px-3 py-3 rounded-xl border border-[#DCE9E6] bg-[#FFFCF7] text-sm" />
-              <button type="submit" disabled={loading} className="px-4 py-3 rounded-xl bg-[#00695C] hover:bg-[#004D40] text-white font-semibold text-sm shrink-0">
+              <button type="submit" disabled={loading} className="w-full sm:w-auto px-4 py-3 rounded-xl bg-[#00695C] hover:bg-[#004D40] text-white font-semibold text-sm shrink-0">
                 {loading ? '...' : 'Search'}
               </button>
             </div>

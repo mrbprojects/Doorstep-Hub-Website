@@ -50,6 +50,7 @@ const VERTICAL_META = {
 
 export default function ProfessionalPartnerWebDashboard() {
   const { provider, token, logout } = useProviderAuth();
+  const [activeToken, setActiveToken] = useState('');
   const [businesses, setBusinesses] = useState([]);
   const [selectedProviderId, setSelectedProviderId] = useState('');
   const [activeTab, setActiveTab] = useState('Overview');
@@ -87,14 +88,16 @@ export default function ProfessionalPartnerWebDashboard() {
   const meta = VERTICAL_META[verticalKey] || VERTICAL_META.elder_care;
   const VerticalIcon = meta.icon;
 
+  const effectiveToken = activeToken || token;
+
   const fetchAuthorizedBusinesses = useCallback(async () => {
-    if (!token) {
+    if (!effectiveToken) {
       setBusinesses([]);
       return;
     }
     setBizLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/my-businesses`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`${API_BASE}/my-businesses`, { headers: { Authorization: `Bearer ${effectiveToken}` } });
       const json = await res.json().catch(() => null);
       const list = json?.success && Array.isArray(json?.data?.businesses) ? json.data.businesses : [];
       setBusinesses(list);
@@ -106,15 +109,36 @@ export default function ProfessionalPartnerWebDashboard() {
     } finally {
       setBizLoading(false);
     }
-  }, [token, selectedProviderId]);
+  }, [effectiveToken, selectedProviderId]);
 
   useEffect(() => { fetchAuthorizedBusinesses(); }, [fetchAuthorizedBusinesses]);
 
+  const handleSwitchBusiness = async (providerId) => {
+    if (!effectiveToken || !providerId) return;
+    setDashboardData(null);
+    setTasksData([]);
+    setSubscriptionData(null);
+    setGrowthData(null);
+    try {
+      const res = await fetch(`${API_BASE}/my-businesses/switch`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${effectiveToken}` },
+        body: JSON.stringify({ providerId }),
+      });
+      const json = await res.json().catch(() => null);
+      if (json?.success && json?.data?.token) {
+        setActiveToken(json.data.token);
+        setSelectedProviderId(providerId);
+        setActiveTab('Overview');
+      }
+    } catch {}
+  };
+
   const fetchVerticalData = useCallback(async () => {
-    if (!token || !activeBusiness) return;
+    if (!effectiveToken || !activeBusiness) return;
     setLoading(true);
     try {
-      const headers = { Authorization: `Bearer ${token}` };
+      const headers = { Authorization: `Bearer ${effectiveToken}` };
       const dashEndpoint =
         verticalKey === 'pg_hostels' ? `${API_BASE}/pg-hostels/dashboard`
         : verticalKey === 'elder_care' ? `${API_BASE}/elder-care/dashboard`
@@ -138,16 +162,16 @@ export default function ProfessionalPartnerWebDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [token, activeBusiness, verticalKey]);
+  }, [effectiveToken, activeBusiness, verticalKey]);
 
   useEffect(() => { fetchVerticalData(); }, [fetchVerticalData]);
 
   const callAction = async (path, body, successLabel, method = 'POST') => {
-    if (!token) return;
+    if (!effectiveToken) return;
     setActionMsg('');
     const res = await fetch(`${API_BASE}${path}`, {
       method,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${effectiveToken}` },
       body: JSON.stringify(body),
     });
     const json = await res.json().catch(() => null);
@@ -200,7 +224,7 @@ export default function ProfessionalPartnerWebDashboard() {
             ) : (
               <select
                 value={activeBusiness?.providerId || ''}
-                onChange={(e) => { setSelectedProviderId(e.target.value); setActiveTab('Overview'); }}
+                onChange={(e) => handleSwitchBusiness(e.target.value)}
                 className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 text-slate-800"
               >
                 {businesses.map((b) => (

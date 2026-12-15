@@ -99,7 +99,10 @@ export function HomePage() {
 
                 const data = await response.json();
                 if (data.success && data.category && data.category.length > 0) {
-                    const mappedCategories = data.category.map(cat => ({
+                    const humanOnly = data.category.filter(
+                        (cat) => !/\b(pet|dog|cat)\b/i.test(String(cat.name || ''))
+                    );
+                    const mappedCategories = humanOnly.map(cat => ({
                         _id: cat._id,
                         slug: cat.slug,
                         name: cat.name,
@@ -111,7 +114,7 @@ export function HomePage() {
 
                     // Fetch subcategories for the first few categories as featured ones for Hero
                     try {
-                        const subcatPromises = data.category.slice(0, 3).map(cat =>
+                        const subcatPromises = humanOnly.slice(0, 3).map(cat =>
                             fetch(`${API_BASE_URL}/professional-services-flow/public/subcategories`, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
@@ -392,7 +395,7 @@ export function HomePage() {
                     <Sparkles className="w-4 h-4 text-[#c06c84] flex-shrink-0" />
 
                     <span className="text-[#111827] text-xs sm:text-sm font-medium">
-                        Premium Salon & Pet Salon Services
+                        Premium Unisex Salon &amp; Spa Services
                     </span>
                 </div>
 
@@ -405,16 +408,17 @@ export function HomePage() {
                         </span>
                     </span>
                     <span className="block mt-1 sm:mt-1.5 sm:whitespace-nowrap">
-                        Pet Grooming{" "}
+                        Hair &amp; Beauty{" "}
                         <span className="bg-gradient-to-r from-[#c06c84] to-[#c05cff] bg-clip-text text-transparent">
-                            at Home.
+                            Near You.
                         </span>
                     </span>
                 </h1>
 
                 {/* Description */}
                 <p className="mx-auto lg:mx-0 mt-3 max-w-md sm:max-w-xl text-sm sm:text-base leading-relaxed text-[#64748b]">
-                    Book certified hair stylists, beauty &amp; spa therapists, and pet grooming experts at your doorstep or nearby centers.
+                    Book experienced hair stylists, beauty &amp; spa therapists at nearby unisex salons with ₹0 platform fee. Looking for pet grooming?{' '}
+                    <a href="/pet-care" className="text-[#037166] font-semibold underline">Visit Pet Care</a>.
                 </p>
 
                 {/* CTA */}

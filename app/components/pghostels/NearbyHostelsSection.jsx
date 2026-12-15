@@ -78,16 +78,19 @@ export function NearbyHostelsSection({ router }) {
 
     useEffect(() => {
         let isMounted = true;
+        const city = location?.city || '';
         const fetchNearbyHostels = async () => {
             setLoading(true);
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/products/latest_pg_hostels`);
+                const qs = city ? `?city=${encodeURIComponent(city)}` : '';
+                const response = await fetch(`https://api.doorstephub.com/v1/dhubApi/service-provider/unified/pg-hostels/search${qs}`);
                 if (!response.ok) {
                     throw new Error('Failed to fetch hostels');
                 }
                 const data = await response.json();
-                if (isMounted && data.success && Array.isArray(data.hostels) && data.hostels.length > 0) {
-                    setHostels(data.hostels);
+                const props = data?.data?.properties || [];
+                if (isMounted && data.success && Array.isArray(props) && props.length > 0) {
+                    setHostels(props);
                 } else if (isMounted) {
                     setHostels([]);
                 }
@@ -101,7 +104,7 @@ export function NearbyHostelsSection({ router }) {
 
         fetchNearbyHostels();
         return () => { isMounted = false; };
-    }, [location?.lat, location?.lng]);
+    }, [location?.city, location?.lat, location?.lng]);
 
     const scroll = (direction) => {
         if (scrollContainerRef.current) {
@@ -111,8 +114,8 @@ export function NearbyHostelsSection({ router }) {
     };
 
     const hasData = hostels && hostels.length > 0;
-    const displayListings = hasData ? hostels.slice(0, 5) : fallbackHostels;
-    const currentCity = location?.city || 'Hyderabad';
+    const displayListings = hasData ? hostels.slice(0, 5) : [];
+    const currentCity = location?.city || 'your selected city';
 
     return (
         <section className="relative overflow-hidden bg-gradient-to-b from-[#EBF9F5] via-[#F4FCF9] to-[#ECF9F5] py-7 sm:py-8 border-b border-[#DDF4EC]">
@@ -211,6 +214,15 @@ export function NearbyHostelsSection({ router }) {
                                     className="w-[72vw] xs:w-[65vw] sm:w-[42vw] md:w-[28vw] lg:w-auto h-[310px] sm:h-[320px] rounded-2xl bg-[#E2F0EA] animate-pulse shrink-0"
                                 />
                             ))
+                        ) : displayListings.length === 0 ? (
+                            <div className="col-span-5 w-full rounded-2xl border border-[#CBE7DD] bg-white p-6 text-center">
+                                <p className="text-sm font-semibold text-[#102033]">
+                                    No verified PG &amp; Hostels listed in {currentCity} yet.
+                                </p>
+                                <p className="text-xs text-[#64748B] mt-1">
+                                    Only verified &amp; published properties are shown. Submit a requirement and our team will connect you directly with ₹0 platform fee.
+                                </p>
+                            </div>
                         ) : (
                             displayListings.map((hostel, index) => {
                                 const hostelId = hostel._id || `hostel-${index}`;

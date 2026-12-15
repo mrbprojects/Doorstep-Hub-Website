@@ -264,8 +264,8 @@ export function PremiumHomePage() {
                                         <Zap className="w-4 h-4 text-[#D97706] fill-[#D97706]" />
                                     </div>
                                     <div className="text-[11px] sm:text-xs font-bold text-[#102033] leading-tight">
-                                        <div>Instant</div>
-                                        <div>Booking</div>
+                                        <div>Direct</div>
+                                        <div>Request</div>
                                     </div>
                                 </div>
 

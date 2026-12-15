@@ -490,13 +490,13 @@ export default function SacredServiceCategoriesSection({
           </div>
 
           {/* Main Heading: Deep Purple + Saffron */}
-          <h1 className="font-serif font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[42px] text-[#4C124D] tracking-tight leading-tight mb-2 sm:mb-3">
+          <h2 className="font-serif font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[42px] text-[#4C124D] tracking-tight leading-tight mb-2 sm:mb-3">
             Vedic Pooja, Homam &amp; <span className="text-[#D9550A]">Spiritual Services</span>
-          </h1>
+          </h2>
 
           {/* Subtitle */}
           <p className="text-xs sm:text-sm md:text-base text-[#725C61] max-w-2xl font-normal leading-relaxed mb-3 sm:mb-4">
-            Book certified pandits and experienced priests for home poojas, homams, life-event ceremonies, and astrology consultations with complete Vedic rituals.
+            Book experienced pandits and priests for home poojas, homams, life-event ceremonies, and astrology consultations with complete Vedic rituals.
           </p>
 
           {/* Centered Golden Lotus Divider */}
@@ -641,7 +641,7 @@ export default function SacredServiceCategoriesSection({
                     Vedic &amp; Verified Rituals
                   </p>
                   <p className="text-[11px] text-[#725C61] mt-0.5 leading-snug">
-                    Certified pandits &amp; authentic samagri for every ceremony
+                    Experienced pandits &amp; authentic samagri for every ceremony
                   </p>
                 </div>
               </div>

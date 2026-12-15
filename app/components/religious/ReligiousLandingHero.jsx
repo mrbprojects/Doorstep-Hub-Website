@@ -681,7 +681,7 @@ export default function ReligiousLandingHero({
             <div className="flex items-center justify-center gap-1.5">
               <CalendarCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#D4A346] shrink-0" />
               <span className="text-[11px] sm:text-xs font-semibold text-[#42143F] whitespace-nowrap">
-                Instant Booking
+                Direct Request • ₹0 Fee
               </span>
             </div>
 

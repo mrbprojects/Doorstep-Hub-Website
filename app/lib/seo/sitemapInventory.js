@@ -509,6 +509,58 @@ export async function getFullSitemapInventory() {
 
     // Deduplicate and enforce sitemap indexability hygiene across all urlset groups
     const globalSeenUrls = new Set();
+    // ── Elder Care (Phase 11E) — Only verified/published & eligible routes ──
+    try {
+        const ecRes = await fetchAPI('/service-provider/unified/public/elder-care/landing', null, 'GET', 2);
+        const ecData = ecRes?.success ? ecRes.data : null;
+        const ecEntries = [
+            { url: `${BASE_URL}/old-age-homes-elder-care`, changefreq: 'daily', priority: '0.85', lastmod: '2026-12-15' },
+            { url: `${BASE_URL}/old-age-homes-elder-care/list-your-facility`, changefreq: 'weekly', priority: '0.80', lastmod: '2026-12-15' },
+        ];
+        if (Array.isArray(ecData?.categories)) {
+            for (const cat of ecData.categories) {
+                if (cat?.slug) {
+                    ecEntries.push({
+                        url: `${BASE_URL}/old-age-homes-elder-care/category/${cat.slug}`,
+                        changefreq: 'weekly',
+                        priority: '0.75',
+                        lastmod: '2026-12-15',
+                    });
+                }
+            }
+        }
+        if (Array.isArray(ecData?.eligibleCities)) {
+            for (const c of ecData.eligibleCities) {
+                if (c?.cityName && Number(c.eligibleFacilityCount || 0) > 0) {
+                    const cSlug = String(c.cityName).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                    if (cSlug) {
+                        ecEntries.push({
+                            url: `${BASE_URL}/old-age-homes-elder-care/${cSlug}`,
+                            changefreq: 'daily',
+                            priority: '0.80',
+                            lastmod: '2026-12-15',
+                        });
+                    }
+                }
+            }
+        }
+        if (Array.isArray(ecData?.facilities)) {
+            for (const fac of ecData.facilities) {
+                if (fac?.publicSlug && fac?.isVerified) {
+                    ecEntries.push({
+                        url: `${BASE_URL}/b/${fac.publicSlug}`,
+                        changefreq: 'daily',
+                        priority: '0.80',
+                        lastmod: '2026-12-15',
+                    });
+                }
+            }
+        }
+        inventory['elder-care'] = ecEntries;
+    } catch (e) {
+        console.error('Error building elder-care sitemap group:', e);
+    }
+
     const NON_CANONICAL_SITEMAP_PATTERNS = [
         /^https:\/\/doorstephub\.com\/appliances\/centers$/i,
         /^https:\/\/doorstephub\.com\/nearby\/(?:appliance-service|religious-services)\//i,

@@ -24,7 +24,7 @@ const VERTICAL_META = {
   elder_care: {
     label: 'Old Age Homes & Elder Care',
     icon: ShieldCheck,
-    nav: ['Overview', 'Rooms & Beds', 'Enquiries', 'Visits', 'Admissions', 'Residents', 'Billing & Receipts', 'Grow My Business', 'Subscription'],
+    nav: ['Overview', 'Rooms & Beds', 'Enquiries', 'Visits', 'Admissions', 'Residents', 'Visitors', 'Complaints & Maintenance', 'Billing & Receipts', 'Grow My Business', 'Subscription'],
   },
   pg_hostels: {
     label: 'PG & Hostels',
@@ -577,7 +577,7 @@ export default function ProfessionalPartnerWebDashboard() {
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="text-sm font-bold text-slate-800">Quick Operations</div>
                   <div className="flex flex-wrap gap-2">
-                    {['Rooms & Beds', 'Enquiries', 'Visits', 'Admissions', 'Residents', 'Billing & Receipts', 'Grow My Business'].map((t) => (
+                    {['Rooms & Beds', 'Enquiries', 'Visits', 'Admissions', 'Residents', 'Visitors', 'Complaints & Maintenance', 'Billing & Receipts', 'Grow My Business'].map((t) => (
                       <button
                         key={t}
                         onClick={() => setActiveTab(t)}
@@ -586,6 +586,29 @@ export default function ProfessionalPartnerWebDashboard() {
                         {t}
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div className="text-xs font-bold text-slate-800">Resident Visitor Check-In</div>
+                    <input value={secondaryName} onChange={(e) => setSecondaryName(e.target.value)} placeholder="Visitor Name" className="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                    <button
+                      onClick={() => callAction('/elder-care/visitors/check-in', { visitorName: secondaryName || 'Family Visitor', relationship: 'Son/Daughter', purpose: 'Routine Visit' }, 'Visitor checked in')}
+                      className="px-3 py-1.5 rounded-lg bg-[#037166] text-white text-xs font-semibold"
+                    >
+                      Check-In Visitor
+                    </button>
+                  </div>
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div className="text-xs font-bold text-slate-800">Complaint / Facility Maintenance</div>
+                    <input value={itemTitle} onChange={(e) => setItemTitle(e.target.value)} placeholder="Issue / Maintenance Title" className="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                    <button
+                      onClick={() => callAction('/elder-care/complaints', { type: 'room_maintenance', title: itemTitle || 'AC / Plumbing Check', priority: 'high' }, 'Maintenance ticket logged')}
+                      className="px-3 py-1.5 rounded-lg border border-[#037166] text-[#037166] bg-white text-xs font-semibold"
+                    >
+                      Log Ticket
+                    </button>
                   </div>
                 </div>
               </div>

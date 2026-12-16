@@ -24,12 +24,20 @@ const API_BASE = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unifie
 const NAV_LINKS = [
   { href: '/partner/dashboard/professional', label: 'Overview & Ops', icon: LayoutDashboard },
   { href: '/partner/dashboard/professional/businesses', label: 'My Businesses', icon: Building2 },
+  { href: '/partner/dashboard/professional/profile', label: 'Profile & KYC', icon: ShieldCheck },
+  { href: '/partner/dashboard/professional/services', label: 'Services & Pricing', icon: WalletCards },
   { href: '/partner/dashboard/professional/customers', label: 'Customers & CRM', icon: Users },
+  { href: '/partner/dashboard/professional/enquiries', label: 'Enquiries & Follow-ups', icon: Users },
+  { href: '/partner/dashboard/professional/calendar', label: 'Calendar & Bookings', icon: LayoutDashboard },
   { href: '/partner/dashboard/professional/quotations', label: 'Quotations', icon: FileSpreadsheet },
+  { href: '/partner/dashboard/professional/invoices', label: 'Invoices & Dues', icon: Receipt },
   { href: '/partner/dashboard/professional/expenses', label: 'Expenses', icon: Receipt },
   { href: '/partner/dashboard/professional/staff', label: 'Staff & Attendance', icon: ShieldCheck },
+  { href: '/partner/dashboard/professional/growth', label: 'Grow My Business', icon: BarChart3 },
+  { href: '/partner/dashboard/professional/notifications', label: 'Notifications', icon: CreditCard },
   { href: '/partner/dashboard/professional/subscription', label: 'Subscription & Plans', icon: CreditCard },
   { href: '/partner/dashboard/professional/reports', label: 'Reports & Export', icon: BarChart3 },
+  { href: '/partner/dashboard/professional/support', label: 'Support & Settings', icon: ShieldCheck },
 ];
 
 export function ProfessionalPortalShell({ title, subtitle, children }) {

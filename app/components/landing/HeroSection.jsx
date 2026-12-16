@@ -190,12 +190,18 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
         - Tablet (640px - 1023px): 2 or 3 columns responsive grid
         - Desktop (>= 1024px): All 5 active business verticals displayed together in ONE single line row (lg:grid-cols-5)
       */}
-      <div className="w-full max-w-full min-w-0 flex overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 xl:gap-3">
+      <div className="w-full max-w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 xl:gap-4">
         {services.map((service, index) => {
           const theme = getServiceTheme(service);
-          // Prioritize dynamic backend title & description
+          // Prioritize concise title & clean 2-line subtitle
           const displayTitle = service.name || theme.title;
-          const displaySubtitle = cleanDescription(service.shortDescription) || theme.subtitle;
+          const rawDesc = cleanDescription(service.shortDescription);
+          const displaySubtitle = rawDesc && rawDesc.length <= 55 ? rawDesc : theme.subtitle;
+          const resolvedImgSrc = service.image
+            ? service.image.startsWith('/')
+              ? service.image
+              : getImageUrl(service.image)
+            : null;
 
           return (
             <div
@@ -209,35 +215,35 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
                   handleCardClick(service);
                 }
               }}
-              className={`group relative overflow-hidden rounded-[20px] cursor-pointer ${theme.bg} ${theme.borderColor} border shadow-[0_3px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 h-[146px] sm:h-[154px] lg:h-[158px] xl:h-[164px] select-none flex flex-col justify-between p-3.5 sm:p-3.5 xl:p-4 w-[78vw] max-w-[280px] shrink-0 snap-start sm:w-auto`}
+              className={`group relative overflow-hidden rounded-[20px] cursor-pointer ${theme.bg} ${theme.borderColor} border shadow-[0_3px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 h-[138px] sm:h-[154px] lg:h-[160px] select-none flex flex-col justify-between p-4 w-full`}
             >
-              {/* Full Card Background Image from Backend (object-right coverage) */}
-              {service.image && (
-                <div className="absolute inset-0 z-0 overflow-hidden">
+              {/* Right-aligned Card Illustration (never collides with left text) */}
+              {resolvedImgSrc && (
+                <div className="absolute top-0 bottom-0 right-0 left-[42%] z-0 overflow-hidden">
                   <Image
-                    src={getImageUrl(service.image)}
+                    src={resolvedImgSrc}
                     alt={displayTitle}
                     fill
                     priority={index === 0}
                     fetchPriority={index === 0 ? 'high' : 'auto'}
-                    sizes="(max-width: 640px) 80vw, (max-width: 1024px) 33vw, 20vw"
-                    className="object-cover object-right transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 640px) 60vw, (max-width: 1024px) 30vw, 18vw"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
               )}
 
               {/* Left Gradient Scrim for Guaranteed High Contrast & Readability */}
               <div
-                className={`absolute inset-0 bg-gradient-to-r ${theme.gradient} w-[56%] sm:w-[52%] lg:w-[54%] xl:w-[50%] z-[1] pointer-events-none`}
+                className={`absolute inset-y-0 left-0 bg-gradient-to-r ${theme.gradient} w-[62%] z-[1] pointer-events-none`}
                 aria-hidden="true"
               />
 
               {/* Left Text Block - Constrained to prevent any overlap with right illustrations */}
-              <div className="relative z-10 max-w-[54%] sm:max-w-[50%] lg:max-w-[54%] xl:max-w-[48%] text-left">
-                <h2 className={`text-[13.5px] sm:text-[14px] lg:text-[13.5px] xl:text-[15.5px] font-black leading-tight tracking-tight ${theme.titleColor}`}>
+              <div className="relative z-10 max-w-[54%] text-left">
+                <h2 className={`text-[15px] sm:text-[15px] lg:text-[15.5px] font-black leading-snug tracking-tight line-clamp-2 ${theme.titleColor}`}>
                   {displayTitle}
                 </h2>
-                <p className={`text-[10px] sm:text-[10.5px] lg:text-[10px] xl:text-[11px] font-medium mt-1 leading-snug line-clamp-2 ${theme.subColor}`}>
+                <p className={`text-[11px] sm:text-[11.5px] font-medium mt-1 leading-snug line-clamp-2 ${theme.subColor}`}>
                   {displaySubtitle}
                 </p>
               </div>
@@ -294,7 +300,7 @@ const DEFAULT_INITIAL_SERVICES = [
     _id: '69524f4a57bb211ca094e5e6',
     segmentKey: 'unisex_salons',
     name: 'Unisex Salons',
-    image: 'uploads/service/Unisex_Salon_Petcare.webp',
+    image: '/images/unisex-salon-card.jpg',
     shortDescription: 'Haircuts, Styling, Bridal & Spa',
     priority: '5',
   },
@@ -303,7 +309,7 @@ const DEFAULT_INITIAL_SERVICES = [
     serviceId: '69524f4a57bb211ca094e5e6',
     segmentKey: 'pet_care',
     name: 'Pet Care & Salons',
-    image: 'uploads/service/Unisex_Salon_Petcare.webp',
+    image: '/images/pet-care-card.jpg',
     shortDescription: 'Pet Grooming, Boarding, Daycare & Walking',
     priority: '6',
   },
@@ -378,11 +384,12 @@ export function HeroSection() {
           for (const item of data.data) {
             const id = String(item._id || '');
             if (id === '69524f4a57bb211ca094e5e6') {
-              // Expose Unisex Salons and Pet Care & Salons as independent homepage marketplaces
+              // Expose Unisex Salons and Pet Care & Salons as independent homepage marketplaces with distinct illustrations
               expanded.push({
                 ...item,
                 segmentKey: 'unisex_salons',
                 name: 'Unisex Salons',
+                image: '/images/unisex-salon-card.jpg',
                 shortDescription: 'Haircuts, Styling, Bridal & Spa',
               });
               expanded.push({
@@ -391,6 +398,7 @@ export function HeroSection() {
                 serviceId: '69524f4a57bb211ca094e5e6',
                 segmentKey: 'pet_care',
                 name: 'Pet Care & Salons',
+                image: '/images/pet-care-card.jpg',
                 shortDescription: 'Pet Grooming, Boarding, Daycare & Walking',
               });
             } else {

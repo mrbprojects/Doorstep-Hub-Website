@@ -76,8 +76,17 @@ export function FloatingActionButtons() {
     // If we should hide for specific services, return null
     if (shouldHide) return null;
 
-    const showDesktopBookAppointment = !isBookingPage && !isServiceDetailPage;
-    const showMobileBookNow = !isBookingPage && !isServiceDetailPage && !hideMobileBookNow;
+    // Restrict Book Appointment floating button strictly to Appliance Services section (never on homepage /)
+    const isApplianceSection =
+        pathname === '/appliances' ||
+        pathname.startsWith('/appliances/') ||
+        pathname === '/appliance-repair-services' ||
+        pathname.startsWith('/appliance-repair-services/') ||
+        pathname.startsWith('/appliance-repairs/') ||
+        pathname.startsWith('/service-list/');
+
+    const showDesktopBookAppointment = isApplianceSection && !isBookingPage && !isServiceDetailPage;
+    const showMobileBookNow = isApplianceSection && !isBookingPage && !isServiceDetailPage && !hideMobileBookNow;
 
     return (
         <div

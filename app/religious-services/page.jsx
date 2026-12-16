@@ -1,307 +1,299 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { motion, useInView } from 'motion/react';
-import { Button } from '@/components/ui/button';
-import { Sparkles, ArrowRight } from 'lucide-react';
-import { useLocationContext } from '@/context/LocationContext';
-import dynamic from 'next/dynamic';
-import { KnowledgeSection } from '@/components/landing/KnowledgeSection';
-import { AppDownload } from '@/components/landing/AppDownload';
-import ReligiousLandingHero from '@/components/religious/ReligiousLandingHero';
-import SacredServiceCategoriesSection from '@/components/religious/SacredServiceCategoriesSection';
-import TrendingServicesSection from '@/components/religious/TrendingServicesSection';
-import HowItWorksSection from '@/components/religious/HowItWorksSection';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  Bookmark,
+  CheckCircle2,
+  Flame,
+  MapPin,
+  Search,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import { PRO_API_BASE } from '@/lib/proApiBase';
+import {
+  getCustomerToken,
+  ListYourBusinessModal,
+  ProMarketplaceNav,
+  RequestAssistanceModal,
+  useSavedBusinesses,
+} from '@/components/professional/ProfessionalSharedModals';
 
-const ReligiousQuestionnaireModal = dynamic(() => import('@/components/religious/ReligiousQuestionnaireModal').then(m => m.ReligiousQuestionnaireModal), { ssr: false });
+const CEREMONIES = [
+  'All Ceremonies',
+  'Griha Pravesh Homam',
+  'Satyanarayana Swamy Vratham',
+  'Ganapathi Homam',
+  'Weddings & Upanayanam',
+  'Festival Poojas',
+];
 
-// Section wrapper with scroll reveal
-function SectionReveal({ children, delay = 0 }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-30px" });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-
-
-
+const LANGUAGES = ['All Languages', 'Telugu / Sanskrit', 'Hindi / Sanskrit', 'Tamil / Sanskrit', 'Kannada / Sanskrit'];
 
 export default function ReligiousServicesPage() {
-  const router = useRouter();
-  const { location } = useLocationContext();
-  const [services, setServices] = useState([]);
+  const { saved, toggleSave, isSaved } = useSavedBusinesses();
+  const [city, setCity] = useState('Hyderabad');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [ceremony, setCeremony] = useState('All Ceremonies');
+  const [language, setLanguage] = useState('All Languages');
   const [loading, setLoading] = useState(true);
-  const [featuredServices, setFeaturedServices] = useState([]);
-  const [featuredLoading, setFeaturedLoading] = useState(true);
-  const [latestServices, setLatestServices] = useState([]);
-  const [latestLoading, setLatestLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pandits, setPandits] = useState([]);
 
-  const RELIGIOUS_SERVICE_ID = '695250aa57bb211ca094e5fd';
-  const RELIGIOUS_SERVICE_SLUG = 'religious-services';
+  const [selectedPandit, setSelectedPandit] = useState(null);
+  const [devoteeName, setDevoteeName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [poojaType, setPoojaType] = useState('Griha Pravesh Homam');
+  const [prefLang, setPrefLang] = useState('Telugu / Sanskrit');
+  const [muhuratDate, setMuhuratDate] = useState('2026-12-22');
+  const [venue, setVenue] = useState('Home');
+  const [samagri, setSamagri] = useState('Include Pooja Samagri');
+  const [submitting, setSubmitting] = useState(false);
+  const [bookingRef, setBookingRef] = useState('');
+  const [formErr, setFormErr] = useState('');
+  const [assistOpen, setAssistOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
 
-  useEffect(() => {
-    // No auto-detect, let user trigger or context handle
-  }, [location]);
-
-  // Set the correct serviceId in localStorage on mount to ensure consistency
-  useEffect(() => {
+  const loadPandits = useCallback(async () => {
+    setLoading(true);
     try {
-      localStorage.setItem('selectedService', JSON.stringify({
-        id: RELIGIOUS_SERVICE_ID,
-        slug: RELIGIOUS_SERVICE_SLUG,
-        name: 'Religious Services'
-      }));
-    } catch (e) {
-      console.error('Error setting selectedService in localStorage:', e);
+      const qs = new URLSearchParams();
+      if (city.trim()) qs.set('city', city.trim());
+      if (language !== 'All Languages') qs.set('language', language);
+      const res = await fetch(`${PRO_API_BASE}/public/religious-services/search?${qs.toString()}`);
+      const json = await res.json();
+      setPandits(json?.data?.providers || []);
+    } catch {
+      setPandits([]);
+    } finally {
+      setLoading(false);
     }
-  }, []);
+  }, [city, language]);
 
   useEffect(() => {
-    const fetchServices = async () => {
-      setLoading(true);
-      try {
-        if (!location) {
-          setLoading(false);
-          return;
-        }
-        const lat = location.lat;
-        const lng = location.lng;
+    loadPandits();
+  }, [loadPandits]);
 
-        const serviceId = RELIGIOUS_SERVICE_ID;
+  const filtered = useMemo(() => {
+    if (!searchQuery.trim()) return pandits;
+    const q = searchQuery.toLowerCase();
+    return pandits.filter((p) => `${p.business_name} ${p.area} ${p.cityName}`.toLowerCase().includes(q));
+  }, [pandits, searchQuery]);
 
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/professional-services-flow/public/professional-services`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lattitude: lat, longitude: lng, serviceId })
-        });
-        const data = await response.json();
-        if (data.success && data.professionalServices) {
-          setServices(data.professionalServices);
-        }
-      } catch (error) {
-        console.error('Error fetching religious services:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchServices();
-  }, [location]);
-
-  const [categories, setCategories] = useState([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-
-  // Fetch Categories
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/professional-services-flow/public/categories`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ serviceId: RELIGIOUS_SERVICE_ID })
-        });
-        const data = await response.json();
-        if (data.success && data.category) {
-          setCategories(data.category);
-        }
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      } finally {
-        setCategoriesLoading(false);
-      }
-    };
-    fetchCategories();
-  }, []);
-
-  // Fetch Featured Religious Services
-  useEffect(() => {
-    const fetchFeaturedServices = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/products/featured_religious_services`);
-        const data = await response.json();
-        if (data.success) {
-          setFeaturedServices(data.services || []);
-        }
-      } catch (error) {
-        console.error("Error fetching featured religious services:", error);
-      } finally {
-        setFeaturedLoading(false);
-      }
-    };
-    fetchFeaturedServices();
-  }, []);
-
-  // Fetch Latest Religious Services (Popular Rituals)
-  useEffect(() => {
-    const fetchLatestServices = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/products/latest_religious_services`);
-        const data = await response.json();
-        if (data.success) {
-          setLatestServices(data.services || []);
-        }
-      } catch (error) {
-        console.error("Error fetching latest religious services:", error);
-      } finally {
-        setLatestLoading(false);
-      }
-    };
-    fetchLatestServices();
-  }, []);
-
-
-  const schemaData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Service",
-        "name": "Trusted Religious & Spiritual Services",
-        "description": "Book verified priests for authentic rituals, poojas, and spiritual consultations. Trusted by thousands of devotees.",
-        "provider": {
-          "@type": "Organization",
-          "name": "Doorstep Hub",
-          "url": "https://doorstephub.com"
+  const submitRequest = async (e) => {
+    e.preventDefault();
+    setFormErr('');
+    if (!devoteeName.trim() || !phone.trim()) {
+      setFormErr('Devotee name and mobile number are required.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const token = getCustomerToken();
+      const res = await fetch(`${PRO_API_BASE}/public/professional/religious_services/request`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        "areaServed": {
-          "@type": "Country",
-          "name": "India"
-        }
-      },
-      {
-        "@type": "ItemList",
-        "name": "Sacred Pooja Services",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Pooja Services" },
-          { "@type": "ListItem", "position": 2, "name": "Rituals & Ceremonies" },
-          { "@type": "ListItem", "position": 3, "name": "Astrology Consultation" },
-          { "@type": "ListItem", "position": 4, "name": "Spiritual Guidance" }
-        ]
+        body: JSON.stringify({
+          providerId: selectedPandit?._id,
+          customerName: devoteeName.trim(),
+          phone: phone.trim(),
+          details: {
+            poojaType,
+            language: prefLang,
+            muhurat: muhuratDate,
+            venue,
+            samagri,
+            city,
+          },
+        }),
+      });
+      const json = await res.json();
+      if (json?.success) {
+        setBookingRef(json.data?.referenceNumber || 'REL-CONFIRMED');
+      } else {
+        setFormErr(json?.message || 'Request failed');
       }
-    ]
+    } catch {
+      setFormErr('Network error while requesting pandit');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[var(--off-white)]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
+    <div className="min-h-screen bg-[#FEFCE8] text-gray-900">
+      <ProMarketplaceNav
+        verticalLabel="Religious Services"
+        accentClass="text-[#7C2D12]"
+        bgTint="bg-white"
+        accountHref="/account/religious-services"
+        savedCount={saved.length}
+        onOpenAssist={() => setAssistOpen(true)}
+        onOpenList={() => setListOpen(true)}
       />
 
-      {/* 1. HERO SECTION - Sacred Services Devotional Redesign */}
-      <ReligiousLandingHero
-        categories={categories}
-        categoriesLoading={categoriesLoading}
-        onOpenCategory={(category) => {
-          const target = category.slug || category._id;
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('religious_category', JSON.stringify({ name: category.name }));
-          }
-          router.push(`/religious-services/${target}`);
-        }}
-        onViewAll={() => router.push('/religious-services/category')}
-      />
-
-      {/* 2. CORE SERVICE CATEGORIES - Sacred Service Categories Redesign */}
-      <SectionReveal>
-        <div id="sacred-categories">
-          <SacredServiceCategoriesSection
-            categories={categories}
-            categoriesLoading={categoriesLoading}
-            isLocationReady={true}
-            onViewAll={() => router.push('/religious-services/category')}
-            onOpenCategory={(category) => {
-              const target = category.slug || category._id;
-              if (typeof window !== 'undefined') {
-                sessionStorage.setItem('religious_category', JSON.stringify({ name: category.name }));
-              }
-              router.push(`/religious-services/${target}`);
-            }}
-            onSubcategoryClick={(subCategory) => router.push(`/religious-services/${subCategory.slug || subCategory._id}`)}
-            fetchSubcategoriesForCategory={async (category) => {
-              const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/professional-services-flow/public/subcategories`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  categorySlug: category.slug,
-                  serviceSlug: 'rituals-and-religious-services',
-                }),
-              });
-              const data = await response.json();
-              return data.success && Array.isArray(data.data) ? data.data : [];
-            }}
-          />
-        </div>
-      </SectionReveal>
-
-      {/* 3. TRENDING & POPULAR SERVICES */}
-      <SectionReveal delay={0.1}>
-        <TrendingServicesSection
-          services={featuredServices.length > 0 ? featuredServices : latestServices.length > 0 ? latestServices : services}
-          loading={featuredLoading && latestLoading && loading}
-          onOpenService={(service) => {
-            const target = service.slug || service._id;
-            router.push(`/religious-services/${target}`);
-          }}
-          onBookNow={(service) => {
-            const target = service.slug || service._id;
-            router.push(`/religious-services/${target}`);
-          }}
-        />
-      </SectionReveal>
-
-      {/* 4. HOW IT WORKS */}
-      <SectionReveal delay={0.2}>
-        <HowItWorksSection />
-      </SectionReveal>
-
-      {/* Help Center Section - Religious Services Articles */}
-      <KnowledgeSection vertical="religious" showNewsletter={false} className="py-6 sm:py-8 md:py-10" />
-
-      {/* 8. FINAL DEVOTIONAL CTA */}
-      <section className="relative py-10 sm:py-14 md:py-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[var(--saffron)] via-[var(--temple-red)] to-[var(--vermilion)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.1),transparent_60%)]" />
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="container mx-auto px-4 text-center relative"
-        >
-          <Sparkles className="h-10 w-10 sm:h-12 sm:w-12 text-white/80 mx-auto mb-3 sm:mb-4" />
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-2 sm:mb-3">
-            Begin Your Sacred Journey Today
-          </h2>
-          <p className="text-sm sm:text-base md:text-lg text-white/90 mb-6 sm:mb-8 max-w-2xl mx-auto">
-            Connect with verified spiritual guides and experience authentic rituals performed with devotion
+      {/* Traditional Maroon & Saffron Hero */}
+      <section className="bg-gradient-to-br from-[#450A0A] via-[#7C2D12] to-[#B45309] text-white py-10 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-3">
+            <Flame className="w-3.5 h-3.5 text-amber-300" /> Vedic Pandits, Homams &amp; Traditional Ceremonies • Direct Dakshina
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight !text-white">
+            Book Verified Pandits &amp; Vedic Poojas in {city || 'Your City'}
+          </h1>
+          <p className="text-amber-100 mt-2 max-w-2xl text-sm sm:text-base">
+            Filter by language, tradition, ceremony &amp; samagri support. Transparent dakshina &amp; ₹0 platform fee.
           </p>
-          <Button size="lg" onClick={() => setIsModalOpen(true)} className="bg-white text-[var(--temple-red)] hover:bg-white/90 shadow-xl px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-semibold rounded-xl">
-            Book a Religious Service
-            <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
-          </Button>
-        </motion.div>
+
+          <div className="mt-6 bg-white rounded-2xl p-3 shadow-lg text-gray-900 grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2">
+              <MapPin className="w-4 h-4 text-[#7C2D12] shrink-0" />
+              <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="w-full text-sm outline-none" />
+            </div>
+            <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 md:col-span-2">
+              <Search className="w-4 h-4 text-gray-400 shrink-0" />
+              <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search Gruhapravesam, Satyanarayana Pooja, Pandit..." className="w-full text-sm outline-none" />
+            </div>
+            <button type="button" onClick={loadPandits} className="bg-[#7C2D12] hover:bg-[#450A0A] text-white font-bold text-sm rounded-xl py-2.5 px-4 transition">
+              Find Pandits
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {CEREMONIES.map((c) => (
+              <button key={c} type="button" onClick={() => setCeremony(c)} className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${ceremony === c ? 'bg-white text-[#7C2D12]' : 'bg-white/15 text-white'}`}>
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
-      {/* Mobile App Download Section (Placed immediately above Footer) */}
-      <AppDownload />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <aside className="bg-white rounded-2xl border border-amber-200 p-5 h-fit space-y-4 shadow-xs">
+          <h2 className="font-bold text-gray-900 text-sm">Language &amp; Tradition</h2>
+          <div className="space-y-1.5">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => setLanguage(l)}
+                className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold border ${
+                  language === l ? 'bg-amber-50 border-[#B45309] text-[#7C2D12]' : 'border-gray-200 text-gray-700'
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </aside>
 
-      {/* Religious Book Modal */}
-      <ReligiousQuestionnaireModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
+        <section className="lg:col-span-3 space-y-4">
+          <p className="text-sm font-bold text-gray-700">
+            {loading ? 'Loading verified Pandits...' : `${filtered.length} Verified Religious Service ${filtered.length === 1 ? 'Provider' : 'Providers'} in ${city}`}
+          </p>
+
+          {loading ? (
+            <div className="h-48 rounded-2xl bg-white animate-pulse border border-amber-200" />
+          ) : filtered.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-amber-200 p-8 text-center space-y-3">
+              <Flame className="w-10 h-10 text-[#B45309] mx-auto" />
+              <h3 className="font-bold text-lg">No Pandits found for selected filters</h3>
+              <button type="button" onClick={() => setAssistOpen(true)} className="px-4 py-2 rounded-xl bg-[#7C2D12] text-white text-sm font-bold">Request Muhurtham Assistance</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filtered.map((p) => {
+                const langs = p.religiousProfile?.languages || [];
+                const savedFlag = isSaved(p._id);
+                const slug = p.publicBusinessProfile?.publicSlug;
+                return (
+                  <div key={p._id} className="bg-white rounded-2xl border border-amber-200 p-5 shadow-xs space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-lg font-extrabold text-gray-900">{p.business_name}</h3>
+                        <p className="text-xs text-gray-600 mt-0.5">{p.area ? `${p.area}, ` : ''}{p.cityName}</p>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-[#7C2D12]">
+                        <ShieldCheck className="w-3.5 h-3.5 inline mr-0.5" /> Vedic Certified
+                      </span>
+                    </div>
+                    {langs.length > 0 && (
+                      <p className="text-xs text-gray-700"><span className="font-bold">Languages:</span> {langs.join(' • ')}</p>
+                    )}
+                    <div className="pt-2 border-t border-amber-100 flex flex-wrap items-center justify-between gap-2">
+                      <button type="button" onClick={() => toggleSave({ _id: p._id, name: p.business_name, vertical: 'religious_services', city: p.cityName, slug })} className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${savedFlag ? 'bg-amber-50 border-[#B45309] text-[#7C2D12]' : 'border-gray-200 text-gray-700'}`}>
+                        <Bookmark className="w-3.5 h-3.5 inline mr-1" /> {savedFlag ? 'Saved' : 'Save'}
+                      </button>
+                      <button type="button" onClick={() => { setSelectedPandit(p); setBookingRef(''); setFormErr(''); }} className="px-4 py-2 rounded-xl bg-[#7C2D12] text-white text-xs font-bold hover:bg-[#450A0A]">
+                        Request Pandit &amp; Quotation (₹0 Fee)
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </main>
+
+      {selectedPandit && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">Request {selectedPandit.business_name}</h3>
+                <p className="text-xs text-[#7C2D12] font-semibold">₹0 Platform Fee • Direct Dakshina / Samagri Checklist</p>
+              </div>
+              <button type="button" onClick={() => setSelectedPandit(null)} className="p-1.5 rounded-lg hover:bg-gray-100"><X className="w-5 h-5" /></button>
+            </div>
+            {bookingRef ? (
+              <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-2">
+                <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
+                <p className="font-bold text-emerald-900">Ceremony Request Submitted</p>
+                <p className="text-sm text-emerald-800">Reference: <span className="font-mono font-bold">{bookingRef}</span></p>
+                <div className="flex justify-center gap-2 pt-2">
+                  <Link href="/account/religious-services" className="px-4 py-2 rounded-lg bg-[#7C2D12] text-white text-xs font-bold">My Religious Services</Link>
+                  <button type="button" onClick={() => setSelectedPandit(null)} className="px-4 py-2 rounded-lg border border-gray-300 text-xs font-bold">Close</button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={submitRequest} className="space-y-3">
+                {formErr && <div className="p-2.5 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">{formErr}</div>}
+                <input value={poojaType} onChange={(e) => setPoojaType(e.target.value)} placeholder="Ceremony / Pooja" className="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm" />
+                <div className="grid grid-cols-2 gap-3">
+                  <select value={prefLang} onChange={(e) => setPrefLang(e.target.value)} className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white">
+                    {LANGUAGES.filter((l) => l !== 'All Languages').map((l) => <option key={l}>{l}</option>)}
+                  </select>
+                  <input type="date" value={muhuratDate} onChange={(e) => setMuhuratDate(e.target.value)} className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <select value={venue} onChange={(e) => setVenue(e.target.value)} className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white">
+                    <option>Home</option>
+                    <option>Temple / Function Hall</option>
+                    <option>Office / Commercial</option>
+                  </select>
+                  <select value={samagri} onChange={(e) => setSamagri(e.target.value)} className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white">
+                    <option>Include Pooja Samagri</option>
+                    <option>Customer Arranges Samagri</option>
+                  </select>
+                </div>
+                <input value={devoteeName} onChange={(e) => setDevoteeName(e.target.value)} placeholder="Devotee Full Name *" className="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm" required />
+                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile Number *" className="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm" required />
+                <button type="submit" disabled={submitting} className="w-full py-3 rounded-xl bg-[#7C2D12] text-white font-bold text-sm hover:bg-[#450A0A]">
+                  {submitting ? 'Submitting...' : 'Confirm Pandit Request (₹0 Fee)'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      <RequestAssistanceModal open={assistOpen} onClose={() => setAssistOpen(false)} verticalKey="religious_services" verticalLabel="Religious Services" defaultCity={city} />
+      <ListYourBusinessModal open={listOpen} onClose={() => setListOpen(false)} verticalLabel="Religious Services" businessCategory="Religious Services" ctaTitle="Register as a Pandit / Religious Provider" />
     </div>
   );
 }
-

@@ -29,8 +29,10 @@ import {
   Share2,
 } from 'lucide-react';
 
-const API_LANDING = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/landing';
-const API_FILTERS = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/filters';
+import { PRO_API_BASE } from '@/lib/proApiBase';
+
+const API_LANDING = `${PRO_API_BASE}/public/elder-care/landing`;
+const API_FILTERS = `${PRO_API_BASE}/public/elder-care/filters`;
 const SHORTLIST_KEY = 'dhub_elder_care_shortlist_v1';
 
 const POPULAR_CITIES = [
@@ -166,7 +168,7 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
 
   const abortRef = useRef(null);
   const { token, isAuthenticated } = useAuth() || {};
-  const API_SHORTLIST_SYNC = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/shortlist/sync';
+  const API_SHORTLIST_SYNC = `${PRO_API_BASE}/public/elder-care/shortlist/sync`;
 
   useEffect(() => {
     let localSlugs = [];
@@ -768,7 +770,7 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
                         setAssistError('');
                         setAssistSubmitting(true);
                         try {
-                          const r = await fetch('https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/general-enquiry', {
+                          const r = await fetch(`${PRO_API_BASE}/public/elder-care/general-enquiry`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
                             body: JSON.stringify({ ...assistForm, preferredCity: city, isInternalPreview: isPreviewMode }),

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { PRO_API_BASE } from '@/lib/proApiBase';
 import {
   CheckCircle2,
   ShieldCheck,
@@ -47,7 +48,7 @@ export default function ListYourFacilityClient() {
     setError('');
     setSubmitting(true);
     try {
-      const res = await fetch('https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/vendor-lead', {
+      const res = await fetch(`${PRO_API_BASE}/public/elder-care/vendor-lead`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, source: 'List Your Facility' }),

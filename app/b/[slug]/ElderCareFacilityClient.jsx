@@ -32,8 +32,10 @@ import {
   Info,
 } from 'lucide-react';
 
-const API_BASE = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/b';
-const API_SHORTLIST_SYNC = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/shortlist/sync';
+import { PRO_API_BASE } from '@/lib/proApiBase';
+
+const API_BASE = `${PRO_API_BASE}/public/b`;
+const API_SHORTLIST_SYNC = `${PRO_API_BASE}/public/elder-care/shortlist/sync`;
 const SHORTLIST_KEY = 'dhub_ec_shortlist';
 
 const ELDER_CARE_HEADER_THEME = {

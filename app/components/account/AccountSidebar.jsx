@@ -13,6 +13,9 @@ import {
     Gift,
     Wallet,
     Shield,
+    FileText,
+    Bookmark,
+    Bell,
     ChevronRight,
     LogOut,
 } from 'lucide-react';
@@ -22,6 +25,13 @@ import { fetchSupportTickets } from '@/lib/accountApi';
 const NAV_ITEMS = [
     { href: '/account', label: 'Dashboard', icon: LayoutDashboard, exact: true },
     { href: '/account/elder-care', label: 'My Elder Care', icon: Shield },
+    { href: '/account/pg-hostels', label: 'My PG & Hostel', icon: Shield },
+    { href: '/account/salons', label: 'My Salon Appointments', icon: CalendarCheck },
+    { href: '/account/pet-care', label: 'My Pet Care', icon: Shield },
+    { href: '/account/religious-services', label: 'My Religious Services', icon: Shield },
+    { href: '/account/invoices', label: 'My Invoices & Receipts', icon: FileText },
+    { href: '/account/saved', label: 'Saved Businesses', icon: Bookmark },
+    { href: '/account/notifications', label: 'Notifications', icon: Bell },
     { href: '/account/bookings', label: 'My Bookings', icon: CalendarCheck },
     { href: '/account/amc', label: 'Book AMC Services', icon: Shield },
     { href: '/account/profile', label: 'Profile', icon: User },

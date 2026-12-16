@@ -366,6 +366,34 @@ export default function ProfessionalPartnerWebDashboard() {
             {/* PG & HOSTELS INTERACTIVE WORKSPACE */}
             {token && verticalKey === 'pg_hostels' && (
               <div className="space-y-6">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                    <div className="text-[11px] font-semibold text-emerald-800">OCCUPANCY</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.propertyOverview?.occupancyPercentage ?? 0}%</div>
+                    <div className="text-[11px] text-slate-600">{data?.occupiedBeds ?? 0}/{data?.totalBeds ?? 0} Beds</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">EXPECTED RENT</div>
+                    <div className="text-lg font-bold text-slate-900">₹{data?.financialOverview?.expectedMonthlyRent ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">{data?.activeTenants ?? 0} Active Tenants</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">RENT COLLECTED</div>
+                    <div className="text-lg font-bold text-[#037166]">₹{data?.financialOverview?.rentCollected ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">Pending ₹{data?.financialOverview?.pendingRent ?? 0}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">DEPOSITS HELD</div>
+                    <div className="text-lg font-bold text-slate-900">₹{data?.financialOverview?.securityDepositsHeld ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">Direct Owner Custody</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <div className="text-[11px] font-semibold text-amber-800">OPEN TICKETS</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.openComplaints ?? 0}</div>
+                    <div className="text-[11px] text-slate-600">0% Commission SaaS</div>
+                  </div>
+                </div>
+
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="text-sm font-bold text-slate-800 flex items-center gap-1.5"><Plus className="w-4 h-4 text-[#037166]" /> Add PG Room &amp; Beds</div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -431,6 +459,34 @@ export default function ProfessionalPartnerWebDashboard() {
             {/* UNISEX SALONS INTERACTIVE WORKSPACE */}
             {token && verticalKey === 'unisex_salons' && (
               <div className="space-y-5">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                    <div className="text-[11px] font-semibold text-emerald-800">APPOINTMENTS</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.todaysOverview?.totalAppointments ?? salonAppointments.length}</div>
+                    <div className="text-[11px] text-slate-600">{data?.todaysOverview?.confirmedAppointments ?? 0} Confirmed</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">WALK-IN QUEUE</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.todaysOverview?.waitingCustomers ?? 0} Waiting</div>
+                    <div className="text-[11px] text-slate-500">{data?.todaysOverview?.walkInCustomers ?? 0} Total Walk-Ins</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">COLLECTIONS</div>
+                    <div className="text-lg font-bold text-[#037166]">₹{data?.financialOverview?.totalCollections ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">0% Commission</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">STYLISTS / CHAIRS</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.todaysOverview?.availableStylists ?? salonStaff.length} / {data?.todaysOverview?.availableChairs ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">Active Resources</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <div className="text-[11px] font-semibold text-amber-800">OPERATING SURPLUS</div>
+                    <div className="text-lg font-bold text-slate-900">₹{data?.financialOverview?.estimatedOperatingSurplus ?? 0}</div>
+                    <div className="text-[11px] text-slate-600">Expenses ₹{data?.financialOverview?.dailyExpenses ?? 0}</div>
+                  </div>
+                </div>
+
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="text-sm font-bold text-slate-800">Add Salon Service &amp; Register Stylist</div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -472,6 +528,34 @@ export default function ProfessionalPartnerWebDashboard() {
             {/* PET CARE INTERACTIVE WORKSPACE (STRICTLY ISOLATED) */}
             {token && verticalKey === 'pet_care' && (
               <div className="space-y-5">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                    <div className="text-[11px] font-semibold text-emerald-800">APPOINTMENTS</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.todaysAppointments ?? 0}</div>
+                    <div className="text-[11px] text-slate-600">{data?.operationalKpis?.readyForPickup ?? 0} Ready Pickup</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">BOARDING</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.boardingOccupancy ?? 0}%</div>
+                    <div className="text-[11px] text-slate-500">{data?.operationalKpis?.availableKennels ?? 0} Kennels Free</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">DAYCARE</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.daycareAttendance ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">Active Today</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">COLLECTIONS</div>
+                    <div className="text-lg font-bold text-[#037166]">₹{data?.operationalKpis?.todaysCollections ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">0% Commission</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <div className="text-[11px] font-semibold text-amber-800">DEPOSITS HELD</div>
+                    <div className="text-lg font-bold text-slate-900">₹{data?.operationalKpis?.depositsHeldSeparately ?? 0}</div>
+                    <div className="text-[11px] text-slate-600">Separate Custody</div>
+                  </div>
+                </div>
+
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="text-sm font-bold text-slate-800">Pet Care Profile &amp; Grooming Service (Isolated)</div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -500,6 +584,34 @@ export default function ProfessionalPartnerWebDashboard() {
             {/* RELIGIOUS SERVICES INTERACTIVE WORKSPACE */}
             {token && verticalKey === 'religious_services' && (
               <div className="space-y-5">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <div className="text-[11px] font-semibold text-amber-900">UPCOMING CEREMONIES</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.upcomingCeremonies ?? 0}</div>
+                    <div className="text-[11px] text-slate-600">{data?.operationalKpis?.todaysCeremonies ?? 0} Confirmed</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">ENQUIRIES</div>
+                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.pendingEnquiries ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">{data?.operationalKpis?.newQuotationRequests ?? 0} Quotations Sent</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">COLLECTIONS</div>
+                    <div className="text-lg font-bold text-[#037166]">₹{data?.operationalKpis?.monthlyCollections ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">0% Commission</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">ADVANCE RECEIVED</div>
+                    <div className="text-lg font-bold text-slate-900">₹{data?.operationalKpis?.advanceReceived ?? 0}</div>
+                    <div className="text-[11px] text-slate-500">Direct to Priest</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+                    <div className="text-[11px] font-semibold text-rose-900">OPERATING SURPLUS</div>
+                    <div className="text-lg font-bold text-slate-900">₹{data?.operationalKpis?.estimatedOperatingSurplus ?? 0}</div>
+                    <div className="text-[11px] text-slate-600">Expenses ₹{data?.operationalKpis?.totalExpenses ?? 0}</div>
+                  </div>
+                </div>
+
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="text-sm font-bold text-slate-800">Pooja Package &amp; Ceremony Booking</div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

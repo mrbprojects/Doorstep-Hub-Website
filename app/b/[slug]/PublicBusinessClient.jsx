@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from "react";
 import ElderCareFacilityClient from "./ElderCareFacilityClient";
 
-const API_BASE = "https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/b";
+import { PRO_API_BASE } from '@/lib/proApiBase';
+
+const API_BASE = `${PRO_API_BASE}/public/b`;
 
 export default function PublicBusinessClient({ slug, initialPayload, isPreviewMode = false, querySrc, queryStyle, queryAction }) {
   const [data] = useState(initialPayload?.data || null);

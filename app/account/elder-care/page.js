@@ -14,8 +14,10 @@ import {
   Loader2,
 } from 'lucide-react';
 
-const API_MY_DATA = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/my-data';
-const API_BASE = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care';
+import { PRO_API_BASE } from '@/lib/proApiBase';
+
+const API_MY_DATA = `${PRO_API_BASE}/public/elder-care/my-data`;
+const API_BASE = `${PRO_API_BASE}/public/elder-care`;
 
 export default function MyElderCarePage() {
   const { token, isAuthenticated } = useAuth() || {};

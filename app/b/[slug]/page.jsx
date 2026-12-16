@@ -4,7 +4,9 @@ import PublicBusinessClient from "./PublicBusinessClient";
 
 export const dynamic = "force-dynamic";
 
-const API_BASE = "https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/b";
+import { PRO_API_BASE } from '@/lib/proApiBase';
+
+const API_BASE = `${PRO_API_BASE}/public/b`;
 
 function isAuthorizedPreview(sp) {
   const configuredKey = process.env.ELDER_CARE_PREVIEW_KEY;

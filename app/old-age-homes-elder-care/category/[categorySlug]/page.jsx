@@ -5,7 +5,9 @@ import { ChevronRight, Building2, ShieldCheck, MapPin } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
-const API_URL = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/category';
+import { PRO_API_BASE } from '@/lib/proApiBase';
+
+const API_URL = `${PRO_API_BASE}/public/elder-care/category`;
 
 async function fetchCategory(slug) {
   try {

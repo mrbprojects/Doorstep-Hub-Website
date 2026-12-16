@@ -3,7 +3,9 @@ import ElderCareLandingClient from './ElderCareLandingClient';
 
 export const dynamic = 'force-dynamic';
 
-const API_URL = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified/public/elder-care/landing';
+import { PRO_API_BASE } from '@/lib/proApiBase';
+
+const API_URL = `${PRO_API_BASE}/public/elder-care/landing`;
 
 function isAuthorizedPreview(sp) {
   const configuredKey = process.env.ELDER_CARE_PREVIEW_KEY;

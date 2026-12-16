@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 
 import { PRO_API_BASE } from '@/lib/proApiBase';
+import { PartnerGrowthStrip } from '@/components/professional/VerticalCatalogBrowser';
 
 const API_LANDING = `${PRO_API_BASE}/public/elder-care/landing`;
 const API_FILTERS = `${PRO_API_BASE}/public/elder-care/filters`;
@@ -732,9 +733,11 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-[#E9F7F3] text-[#00695C] flex items-center justify-center">
                   <Building2 className="w-7 h-7" />
                 </div>
-                <h3 className="text-xl font-bold text-[#142D2A]">We couldn&apos;t find a matching care home yet.</h3>
+                <h3 className="text-xl font-bold text-[#142D2A]">
+                  Launching Soon in {city || 'Your City'} — Verified Elder Care Facilities Are On The Way!
+                </h3>
                 <p className="text-sm text-[#526663] max-w-xl mx-auto">
-                  Only verified, active, and approved senior care facilities are listed. Try changing your location, resetting filters, or contacting our helpline.
+                  We are actively onboarding and KYC-verifying trusted senior living &amp; assisted care homes in {city || 'your area'}. Switch cities, reset filters, or request concierge assistance below.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3 pt-2">
                   <button type="button" onClick={() => setLocationOpen(true)} className="px-4 py-2.5 rounded-xl border border-[#DCE9E6] text-sm font-semibold">
@@ -743,13 +746,18 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
                   <button type="button" onClick={() => { clearAllFilters(); setCity(''); runSearch({ city: '', categoryId: '', budgetKey: 'all', q: '' }); }} className="px-4 py-2.5 rounded-xl bg-[#E9F7F3] text-[#00695C] text-sm font-semibold">
                     Reset Filters
                   </button>
-                  <Link href="/partner" className="px-4 py-2.5 rounded-xl bg-[#00695C] text-white text-sm font-semibold">
+                  <Link href="/old-age-homes-elder-care/list-your-facility" className="px-4 py-2.5 rounded-xl bg-[#00695C] text-white text-sm font-semibold">
                     List Your Facility
                   </Link>
                   <a href="tel:8886688666" className="px-4 py-2.5 rounded-xl border border-[#DCE9E6] text-sm font-semibold">
                     Helpline: 8886688666
                   </a>
                 </div>
+                <PartnerGrowthStrip
+                  city={city}
+                  verticalLabel="Old Age Homes & Elder Care"
+                  onListBusiness={() => { window.location.href = '/old-age-homes-elder-care/list-your-facility'; }}
+                />
 
                 {/* General Enquiry / Request Assistance */}
                 <div className="mt-6 pt-6 border-t border-[#DCE9E6] max-w-xl mx-auto text-left">

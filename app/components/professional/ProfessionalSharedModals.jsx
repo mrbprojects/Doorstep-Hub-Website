@@ -55,7 +55,7 @@ export function getCustomerToken() {
 
 export function ProMarketplaceNav({ verticalLabel, accentClass = 'text-[#037166]', bgTint = 'bg-[#037166]/5', accountHref = '/account', savedCount = 0, onOpenAssist, onOpenList }) {
   return (
-    <div className={`border-b border-gray-200 ${bgTint}`}>
+    <div className={`pt-[68px] sm:pt-[74px] border-b border-gray-200 ${bgTint}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <Link href="/" className="font-extrabold text-lg tracking-tight text-gray-900">

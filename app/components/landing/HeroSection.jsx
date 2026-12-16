@@ -190,7 +190,7 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
         - Tablet (640px - 1023px): 2 or 3 columns responsive grid
         - Desktop (>= 1024px): All 5 active business verticals displayed together in ONE single line row (lg:grid-cols-5)
       */}
-      <div className="w-full max-w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 xl:gap-4">
+      <div className="w-full max-w-full min-w-0 flex flex-col gap-2.5 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 sm:gap-2.5 xl:gap-3">
         {services.map((service, index) => {
           const theme = getServiceTheme(service);
           // Prioritize concise title & clean 2-line subtitle
@@ -215,47 +215,47 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
                   handleCardClick(service);
                 }
               }}
-              className={`group relative overflow-hidden rounded-[20px] cursor-pointer ${theme.bg} ${theme.borderColor} border shadow-[0_3px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 h-[138px] sm:h-[154px] lg:h-[160px] select-none flex flex-col justify-between p-4 w-full`}
+              className={`group relative overflow-hidden rounded-[18px] cursor-pointer ${theme.bg} ${theme.borderColor} border shadow-[0_3px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 sm:h-[186px] xl:h-[192px] select-none flex sm:flex-col justify-between p-3.5 sm:p-3 xl:p-3.5 w-full`}
             >
-              {/* Right-aligned Card Illustration (never collides with left text) */}
-              {resolvedImgSrc && (
-                <div className="absolute top-0 bottom-0 right-0 left-[42%] z-0 overflow-hidden">
-                  <Image
-                    src={resolvedImgSrc}
-                    alt={displayTitle}
-                    fill
-                    priority={index === 0}
-                    fetchPriority={index === 0 ? 'high' : 'auto'}
-                    sizes="(max-width: 640px) 60vw, (max-width: 1024px) 30vw, 18vw"
-                    className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-              )}
-
-              {/* Left Gradient Scrim for Guaranteed High Contrast & Readability */}
-              <div
-                className={`absolute inset-y-0 left-0 bg-gradient-to-r ${theme.gradient} w-[62%] z-[1] pointer-events-none`}
-                aria-hidden="true"
-              />
-
-              {/* Left Text Block - Constrained to prevent any overlap with right illustrations */}
-              <div className="relative z-10 max-w-[54%] text-left">
-                <h2 className={`text-[15px] sm:text-[15px] lg:text-[15.5px] font-black leading-snug tracking-tight line-clamp-2 ${theme.titleColor}`}>
+              {/* Top Text Block on Desktop/Tablet, Left Block on Mobile */}
+              <div className="relative z-10 flex-1 sm:flex-none text-left pr-2 sm:pr-0">
+                <h2 className={`text-[14px] sm:text-[13px] xl:text-[14px] font-black leading-tight tracking-tight line-clamp-2 ${theme.titleColor}`}>
                   {displayTitle}
                 </h2>
-                <p className={`text-[11px] sm:text-[11.5px] font-medium mt-1 leading-snug line-clamp-2 ${theme.subColor}`}>
+                <p className={`text-[11px] sm:text-[10px] xl:text-[10.5px] font-medium mt-1 leading-snug line-clamp-2 ${theme.subColor}`}>
                   {displaySubtitle}
                 </p>
+                <div className="mt-2.5 sm:hidden">
+                  <div
+                    className={`hero-card-arrow-btn w-6 h-6 rounded-full flex items-center justify-center text-white ${theme.btnBg} shadow-sm`}
+                    style={{ color: '#ffffff' }}
+                  >
+                    <ChevronRight className="w-3.5 h-3.5 text-white stroke-[2.5]" stroke="#ffffff" color="#ffffff" style={{ stroke: '#ffffff', color: '#ffffff' }} />
+                  </div>
+                </div>
               </div>
 
-              {/* Bottom CTA Arrow Button */}
-              <div className="relative z-10 flex items-center justify-start mt-auto">
+              {/* Bottom Row: Arrow (desktop/tablet) + Clean Right-Aligned Card Illustration (no text overlap) */}
+              <div className="relative z-10 flex items-end justify-between gap-1.5 sm:mt-auto sm:pt-1.5 shrink-0">
                 <div
-                  className={`hero-card-arrow-btn w-6 h-6 sm:w-6.5 sm:h-6.5 xl:w-7 xl:h-7 rounded-full flex items-center justify-center text-white ${theme.btnBg} shadow-sm group-hover:scale-110 transition-transform duration-200`}
+                  className={`hidden sm:flex hero-card-arrow-btn w-6.5 h-6.5 xl:w-7 xl:h-7 rounded-full items-center justify-center text-white ${theme.btnBg} shadow-sm group-hover:scale-110 transition-transform duration-200 shrink-0`}
                   style={{ color: '#ffffff' }}
                 >
-                  <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white stroke-[2.5]" stroke="#ffffff" color="#ffffff" style={{ stroke: '#ffffff', color: '#ffffff' }} />
+                  <ChevronRight className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-white stroke-[2.5]" stroke="#ffffff" color="#ffffff" style={{ stroke: '#ffffff', color: '#ffffff' }} />
                 </div>
+                {resolvedImgSrc && (
+                  <div className="relative w-[88px] h-[72px] sm:w-[84px] sm:h-[74px] xl:w-[94px] xl:h-[82px] shrink-0 overflow-hidden rounded-xl">
+                    <Image
+                      src={resolvedImgSrc}
+                      alt={displayTitle}
+                      fill
+                      priority={index === 0}
+                      fetchPriority={index === 0 ? 'high' : 'auto'}
+                      sizes="(max-width: 640px) 100px, 110px"
+                      className="object-contain object-bottom transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                )}
               </div>
             </div>
           );

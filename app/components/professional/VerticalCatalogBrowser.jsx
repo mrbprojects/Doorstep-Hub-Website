@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { MapPin, RefreshCw, Search, Sparkles } from 'lucide-react';
+import { Building2, MapPin, RefreshCw, Rocket, Search, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import { useLocationContext } from '@/context/LocationContext';
 
@@ -251,6 +251,98 @@ export function VerticalCatalogBrowser({
   );
 }
 
+const PARTNER_ANDROID_URL =
+  'https://play.google.com/store/apps/details?id=com.doorstephub.partner&pcampaignid=web_share';
+const PARTNER_IOS_URL =
+  'https://apps.apple.com/in/app/doorstep-hub-partner/id6475340236';
+
+export function useDeviceOS() {
+  const [os, setOs] = useState('desktop');
+  useEffect(() => {
+    if (typeof navigator === 'undefined') return;
+    const ua = navigator.userAgent || '';
+    if (/android/i.test(ua)) setOs('android');
+    else if (/iPhone|iPad|iPod/i.test(ua)) setOs('ios');
+    else if (/Macintosh|Mac OS X/i.test(ua)) setOs('mac');
+    else setOs('desktop');
+  }, []);
+  return os;
+}
+
+export function PartnerGrowthStrip({ city, verticalLabel, onListBusiness }) {
+  const os = useDeviceOS();
+  const preferIos = os === 'ios' || os === 'mac';
+
+  return (
+    <div className="mt-6 rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white p-5 sm:p-6 text-left shadow-md">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1.5 max-w-xl">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+            <Building2 className="w-3.5 h-3.5" /> For {verticalLabel} Business Owners
+          </div>
+          <h4 className="text-base sm:text-lg font-extrabold text-white">
+            Running a {verticalLabel} business in {city || 'your city'}?
+          </h4>
+          <p className="text-xs sm:text-sm text-slate-300">
+            List your verified profile on Doorstep Hub with 0% booking commission, manage enquiries &amp; customer billing directly from the Partner App.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {onListBusiness && (
+            <button
+              type="button"
+              onClick={onListBusiness}
+              className="px-4 py-2.5 rounded-xl bg-[#037166] hover:bg-[#025a51] text-white text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5"
+            >
+              <Building2 className="w-4 h-4" /> List Your Business
+            </button>
+          )}
+          {preferIos ? (
+            <>
+              <a
+                href={PARTNER_IOS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-xl bg-white text-gray-900 hover:bg-gray-100 text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5"
+              >
+                <Smartphone className="w-4 h-4 text-[#037166]" /> Partner App (App Store)
+              </a>
+              <a
+                href={PARTNER_ANDROID_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition inline-flex items-center gap-1.5"
+              >
+                Android App
+              </a>
+            </>
+          ) : (
+            <>
+              <a
+                href={PARTNER_ANDROID_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-xl bg-white text-gray-900 hover:bg-gray-100 text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5"
+              >
+                <Smartphone className="w-4 h-4 text-[#037166]" /> Partner App (Google Play)
+              </a>
+              <a
+                href={PARTNER_IOS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition inline-flex items-center gap-1.5"
+              >
+                iOS App Store
+              </a>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function HonestEmptyState({
   city,
   verticalLabel,
@@ -260,48 +352,60 @@ export function HonestEmptyState({
   onListBusiness,
 }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center shadow-xs">
-      <div className="w-12 h-12 rounded-2xl bg-[#E6F4F1] text-[#037166] flex items-center justify-center mx-auto mb-3">
-        <Search className="w-6 h-6" />
-      </div>
-      <h3 className="text-lg font-bold text-gray-900">
-        No verified businesses currently available in {city || 'this area'}
-      </h3>
-      <p className="text-sm text-gray-600 max-w-md mx-auto mt-1.5">
-        We are onboarding verified {verticalLabel} partners in {city || 'your area'}. You can switch cities, explore other categories, or request personalized assistance.
-      </p>
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-        <button
-          type="button"
-          onClick={onChangeCity}
-          className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-800 text-xs font-semibold hover:bg-gray-50 inline-flex items-center gap-1.5"
-        >
-          <MapPin className="w-3.5 h-3.5 text-[#037166]" /> Change Location
-        </button>
-        {onExploreOtherCategories && (
+    <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+      <div className="text-center max-w-2xl mx-auto">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#037166] text-xs font-bold mb-3">
+          <Rocket className="w-3.5 h-3.5" /> Launching Soon in {city || 'Your City'} • Verified Partners Onboarding
+        </div>
+        <h3 className="text-xl sm:text-2xl font-extrabold text-gray-900">
+          Verified {verticalLabel} Partners Are On The Way in {city || 'Your City'}!
+        </h3>
+        <p className="text-sm text-gray-600 mt-2 leading-relaxed">
+          We are actively onboarding and KYC-verifying trusted {verticalLabel} businesses in {city || 'your area'} so you get transparent pricing with 0% commission. Need immediate help? Our concierge team can arrange a verified match for you today.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-gray-600">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#037166]" /> 100% KYC-Verified Onboarding
+          </span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200">
+            ₹0 Platform Fee
+          </span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200">
+            Direct Partner Support
+          </span>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
-            onClick={onExploreOtherCategories}
-            className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-800 text-xs font-semibold hover:bg-gray-50"
+            onClick={onRequestAssistance}
+            className="px-5 py-2.5 rounded-xl bg-[#037166] text-white text-xs sm:text-sm font-bold hover:bg-[#025a51] shadow-sm transition"
           >
-            Explore Other Categories
+            Request Concierge Assistance
           </button>
-        )}
-        <button
-          type="button"
-          onClick={onRequestAssistance}
-          className="px-4 py-2 rounded-xl bg-[#037166] text-white text-xs font-semibold hover:bg-[#025a51]"
-        >
-          Request Assistance
-        </button>
-        <button
-          type="button"
-          onClick={onListBusiness}
-          className="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-black"
-        >
-          List Your Business
-        </button>
+          <button
+            type="button"
+            onClick={onChangeCity}
+            className="px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-800 text-xs sm:text-sm font-semibold hover:bg-gray-50 inline-flex items-center gap-1.5 transition"
+          >
+            <MapPin className="w-3.5 h-3.5 text-[#037166]" /> Switch City
+          </button>
+          {onExploreOtherCategories && (
+            <button
+              type="button"
+              onClick={onExploreOtherCategories}
+              className="px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-800 text-xs sm:text-sm font-semibold hover:bg-gray-50 transition"
+            >
+              Explore Categories
+            </button>
+          )}
+        </div>
       </div>
+
+      <PartnerGrowthStrip
+        city={city}
+        verticalLabel={verticalLabel}
+        onListBusiness={onListBusiness}
+      />
     </div>
   );
 }

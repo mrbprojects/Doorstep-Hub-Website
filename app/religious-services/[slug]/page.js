@@ -1,5 +1,7 @@
 import ReligiousRootSlugPageClient from './page-client';
+import ReligiousServicesPage from '../page';
 import { getSEOMetadata, slugToTitle } from '@/lib/seo';
+import { slugToCityName } from '@/lib/resolveProfessionalWebsiteRoute';
 
 export async function generateMetadata({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
@@ -11,6 +13,10 @@ export async function generateMetadata({ params }) {
 export default async function ReligiousRootSlugPage({ params }) {
     const resolvedParams = (params && typeof params.then === 'function') ? await params : params;
     const slug = resolvedParams?.slug || '';
+    const matchedCity = slugToCityName(slug);
+    if (matchedCity) {
+        return <ReligiousServicesPage initialCity={matchedCity} />;
+    }
     const readableTitle = slugToTitle(slug) || 'Religious & Pandit Services';
 
     return (

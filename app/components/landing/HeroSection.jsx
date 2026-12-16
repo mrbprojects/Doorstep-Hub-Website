@@ -27,6 +27,7 @@ const SERVICE_CONFIG = {
     title: 'Appliance Service',
     subtitle: 'Quick & Reliable Appliance Repair',
     bg: 'bg-[#E7F3F2]',
+    hex: '#E7F3F2',
     gradient: 'from-[#E7F3F2] via-[#E7F3F2]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#00796B]',
@@ -37,6 +38,7 @@ const SERVICE_CONFIG = {
     title: 'PG & Hostels',
     subtitle: 'Discover the Best PGs & Hostels',
     bg: 'bg-[#EBF6F9]',
+    hex: '#EBF6F9',
     gradient: 'from-[#EBF6F9] via-[#EBF6F9]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#00796B]',
@@ -47,6 +49,7 @@ const SERVICE_CONFIG = {
     title: 'Sell & Buy',
     subtitle: 'Sell & Buy Old Things',
     bg: 'bg-[#FFF8E7]',
+    hex: '#FFF8E7',
     gradient: 'from-[#FFF8E7] via-[#FFF8E7]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#8D5B00]',
@@ -57,6 +60,7 @@ const SERVICE_CONFIG = {
     title: 'Religious Services',
     subtitle: 'Puja, Pandit & More Services',
     bg: 'bg-[#FFF6E9]',
+    hex: '#FFF6E9',
     gradient: 'from-[#FFF6E9] via-[#FFF6E9]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#7D3F1B]',
@@ -67,6 +71,7 @@ const SERVICE_CONFIG = {
     title: 'Unisex Salons',
     subtitle: 'Haircuts, Styling, Bridal & Spa',
     bg: 'bg-[#F2FBF7]',
+    hex: '#F2FBF7',
     gradient: 'from-[#F2FBF7] via-[#F2FBF7]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#007A55]',
@@ -77,6 +82,7 @@ const SERVICE_CONFIG = {
     title: 'Pet Care & Salons',
     subtitle: 'Pet Grooming, Boarding, Daycare & Walking',
     bg: 'bg-[#FFF5F0]',
+    hex: '#FFF5F0',
     gradient: 'from-[#FFF5F0] via-[#FFF5F0]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#B44618]',
@@ -87,6 +93,7 @@ const SERVICE_CONFIG = {
     title: 'Old Age Homes & Elder Care',
     subtitle: 'Verified Senior Living & Assisted Care',
     bg: 'bg-[#EEF6F5]',
+    hex: '#EEF6F5',
     gradient: 'from-[#EEF6F5] via-[#EEF6F5]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#0F524C]',
@@ -97,6 +104,7 @@ const SERVICE_CONFIG = {
     title: 'Home Services',
     subtitle: 'Trusted Quality for Everyday Needs',
     bg: 'bg-[#F4F9F8]',
+    hex: '#F4F9F8',
     gradient: 'from-[#F4F9F8] via-[#F4F9F8]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#00796B]',
@@ -215,47 +223,48 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
                   handleCardClick(service);
                 }
               }}
-              className={`group relative overflow-hidden rounded-[18px] cursor-pointer ${theme.bg} ${theme.borderColor} border shadow-[0_3px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 sm:h-[186px] xl:h-[192px] select-none flex sm:flex-col justify-between p-3.5 sm:p-3 xl:p-3.5 w-full`}
+              className={`group relative overflow-hidden rounded-[18px] cursor-pointer ${theme.bg} ${theme.borderColor} border shadow-[0_3px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 h-[132px] sm:h-[186px] xl:h-[192px] select-none flex flex-col justify-between p-3.5 sm:p-3 xl:p-3.5 w-full`}
             >
-              {/* Top Text Block on Desktop/Tablet, Left Block on Mobile */}
-              <div className="relative z-10 flex-1 sm:flex-none text-left pr-2 sm:pr-0">
+              {/* Full-bleed Bottom-Right Illustration matched to card background & masking any baked-in left arrow */}
+              {resolvedImgSrc && (
+                <div className="absolute bottom-0 right-0 left-[14%] sm:left-[12%] h-[96px] sm:h-[108px] xl:h-[114px] z-0 overflow-hidden pointer-events-none">
+                  <Image
+                    src={resolvedImgSrc}
+                    alt={displayTitle}
+                    fill
+                    priority={index === 0}
+                    fetchPriority={index === 0 ? 'high' : 'auto'}
+                    sizes="(max-width: 640px) 60vw, 180px"
+                    className="object-cover object-right-bottom scale-[1.18] origin-bottom-right transition-transform duration-500 group-hover:scale-[1.24]"
+                  />
+                  {/* Smooth top & left color-matched blend so image merges cleanly into card background */}
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background: `linear-gradient(to bottom, ${theme.hex} 0%, ${theme.hex}AA 22%, transparent 55%), linear-gradient(to right, ${theme.hex} 0%, ${theme.hex}CC 20%, transparent 48%)`,
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* Top Text Block */}
+              <div className="relative z-10 max-w-[68%] sm:max-w-full text-left">
                 <h2 className={`text-[14px] sm:text-[13px] xl:text-[14px] font-black leading-tight tracking-tight line-clamp-2 ${theme.titleColor}`}>
                   {displayTitle}
                 </h2>
                 <p className={`text-[11px] sm:text-[10px] xl:text-[10.5px] font-medium mt-1 leading-snug line-clamp-2 ${theme.subColor}`}>
                   {displaySubtitle}
                 </p>
-                <div className="mt-2.5 sm:hidden">
-                  <div
-                    className={`hero-card-arrow-btn w-6 h-6 rounded-full flex items-center justify-center text-white ${theme.btnBg} shadow-sm`}
-                    style={{ color: '#ffffff' }}
-                  >
-                    <ChevronRight className="w-3.5 h-3.5 text-white stroke-[2.5]" stroke="#ffffff" color="#ffffff" style={{ stroke: '#ffffff', color: '#ffffff' }} />
-                  </div>
-                </div>
               </div>
 
-              {/* Bottom Row: Arrow (desktop/tablet) + Clean Right-Aligned Card Illustration (no text overlap) */}
-              <div className="relative z-10 flex items-end justify-between gap-1.5 sm:mt-auto sm:pt-1.5 shrink-0">
+              {/* Single Crisp Bottom-Left Arrow Button */}
+              <div className="relative z-10 flex items-center justify-start mt-auto">
                 <div
-                  className={`hidden sm:flex hero-card-arrow-btn w-6.5 h-6.5 xl:w-7 xl:h-7 rounded-full items-center justify-center text-white ${theme.btnBg} shadow-sm group-hover:scale-110 transition-transform duration-200 shrink-0`}
+                  className={`hero-card-arrow-btn w-6.5 h-6.5 xl:w-7 xl:h-7 rounded-full flex items-center justify-center text-white ${theme.btnBg} shadow-sm group-hover:scale-110 transition-transform duration-200 shrink-0`}
                   style={{ color: '#ffffff' }}
                 >
                   <ChevronRight className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-white stroke-[2.5]" stroke="#ffffff" color="#ffffff" style={{ stroke: '#ffffff', color: '#ffffff' }} />
                 </div>
-                {resolvedImgSrc && (
-                  <div className="relative w-[88px] h-[72px] sm:w-[84px] sm:h-[74px] xl:w-[94px] xl:h-[82px] shrink-0 overflow-hidden rounded-xl">
-                    <Image
-                      src={resolvedImgSrc}
-                      alt={displayTitle}
-                      fill
-                      priority={index === 0}
-                      fetchPriority={index === 0 ? 'high' : 'auto'}
-                      sizes="(max-width: 640px) 100px, 110px"
-                      className="object-contain object-bottom transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                )}
               </div>
             </div>
           );

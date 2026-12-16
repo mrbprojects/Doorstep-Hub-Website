@@ -59,7 +59,7 @@ export function ProMarketplaceNav({ verticalLabel, accentClass = 'text-[#037166]
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <Link href="/" className="font-extrabold text-lg tracking-tight text-gray-900">
-            Doorstep<span className={accentClass}>Hub</span>
+            Doorstep <span className={accentClass}>Hub</span>
           </Link>
           <span className="text-gray-300">|</span>
           <span className={`text-sm font-bold ${accentClass}`}>{verticalLabel}</span>
@@ -85,7 +85,7 @@ export function ProMarketplaceNav({ verticalLabel, accentClass = 'text-[#037166]
             </button>
           )}
           {onOpenList && (
-            <button type="button" onClick={onOpenList} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-800">
+            <button type="button" onClick={onOpenList} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#008C80] text-white hover:bg-[#006D65] shadow-xs transition">
               <Building2 className="w-3.5 h-3.5" /> List Your Business
             </button>
           )}

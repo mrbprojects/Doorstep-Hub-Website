@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Building2, MapPin, RefreshCw, Rocket, Search, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import { useLocationContext } from '@/context/LocationContext';
+import { cityToSlug, slugToCityName } from '@/lib/resolveProfessionalWebsiteRoute';
 
 export const MAJOR_CITIES = [
   'Hyderabad',
@@ -23,16 +24,19 @@ function normalizeCityName(raw) {
   return s;
 }
 
-export function useVerticalCity(initialCityParam = '') {
+export function useVerticalCity(initialCityParam = '', basePath = '') {
   const { location, setCityLocation } = useLocationContext() || {};
   const [city, setCityState] = useState(() => {
+    const fromParam = normalizeCityName(initialCityParam);
+    if (fromParam) return fromParam;
     if (typeof window !== 'undefined') {
+      const seg = window.location.pathname.split('/').filter(Boolean).pop() || '';
+      const fromPath = slugToCityName(seg);
+      if (fromPath) return fromPath;
       const qs = new URLSearchParams(window.location.search);
       const qCity = normalizeCityName(qs.get('city'));
       if (qCity) return qCity;
     }
-    const fromParam = normalizeCityName(initialCityParam);
-    if (fromParam) return fromParam;
     const fromCtx = normalizeCityName(location?.city);
     if (fromCtx) return fromCtx;
     return 'Hyderabad';
@@ -40,19 +44,24 @@ export function useVerticalCity(initialCityParam = '') {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const qs = new URLSearchParams(window.location.search);
-    const qCity = normalizeCityName(qs.get('city'));
-    if (qCity && qCity !== city) {
-      setCityState(qCity);
+    const fromParam = normalizeCityName(initialCityParam);
+    if (fromParam && fromParam !== city) {
+      setCityState(fromParam);
       return;
     }
-    if (!qCity && location?.city) {
+    const seg = window.location.pathname.split('/').filter(Boolean).pop() || '';
+    const fromPath = slugToCityName(seg);
+    if (fromPath && fromPath !== city) {
+      setCityState(fromPath);
+      return;
+    }
+    if (!fromParam && !fromPath && location?.city) {
       const ctxCity = normalizeCityName(location.city);
       if (ctxCity && ctxCity !== city) {
         setCityState(ctxCity);
       }
     }
-  }, [location?.city]);
+  }, [location?.city, initialCityParam]);
 
   const updateCity = (nextCity) => {
     const normalized = normalizeCityName(nextCity) || 'Hyderabad';
@@ -61,9 +70,11 @@ export function useVerticalCity(initialCityParam = '') {
       setCityLocation?.(normalized);
     } catch {}
     if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('city', normalized);
-      window.history.replaceState({}, '', url.toString());
+      const slug = cityToSlug(normalized);
+      const rootPath = basePath || `/${window.location.pathname.split('/').filter(Boolean)[0] || ''}`;
+      if (slug && rootPath && rootPath !== '/') {
+        window.history.replaceState({}, '', `${rootPath}/${slug}`);
+      }
     }
   };
 

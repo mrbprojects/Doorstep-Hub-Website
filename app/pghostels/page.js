@@ -41,9 +41,9 @@ const PG_SEGMENTS = [
 
 const SHARING_FILTERS = ['All', 'Single Sharing', '2 Sharing', '3 Sharing', 'Dormitory'];
 
-export default function PGHostelsPage({ initialSlug = '' }) {
+export default function PGHostelsPage({ initialSlug = '', initialCity = '' }) {
   const { saved, toggleSave, isSaved } = useSavedBusinesses();
-  const [city, setCity] = useVerticalCity();
+  const [city, setCity] = useVerticalCity(initialCity, '/pghostels');
   const [searchQuery, setSearchQuery] = useState('');
   const [segmentTab, setSegmentTab] = useState('all');
   const [sharingType, setSharingType] = useState('All');

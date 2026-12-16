@@ -347,7 +347,7 @@ export function Footer({ theme = {} }) {
   });
 
   // Used for SUBCATEGORY item links (shows services inside the subcategory)
-  const getProfessionalLink = (serviceName, sub) => {
+  const getProfessionalLink = (serviceName, sub, parentCategory = null) => {
     if (!sub) return '#';
     return (
       resolveSubcategoryPath({
@@ -355,7 +355,8 @@ export function Footer({ theme = {} }) {
         subcategoryId: sub._id,
         subcategorySlug: sub.slug,
         subcategoryName: sub.name,
-        categoryName: sub.categoryName,
+        categoryName: parentCategory?.name || sub.categoryName,
+        categorySlug: parentCategory?.slug || sub.categorySlug,
         slug: sub.slug || sub._id,
       }) || '#'
     );
@@ -436,11 +437,58 @@ export function Footer({ theme = {} }) {
         )}
 
         {/* Dynamic Professional Services Sections - Shown based on homescreen setting */}
-        {!isLoading && showHomeScreen && professionalServices.map((section, sIdx) => {
+        {!isLoading && showHomeScreen && professionalServices.flatMap((section) => {
+          const serviceName = section.service.name || '';
+          const isSalonPetMerged =
+            String(section.service._id) === '69524f4a57bb211ca094e5e6' ||
+            /spa|salon|saloon|unisex|pet/i.test(serviceName);
+
+          if (isSalonPetMerged) {
+            const petCategories = section.categories.filter((cg) =>
+              /pet|dog|cat|groom|board|vet/i.test(cg.category?.name || '')
+            );
+            const salonCategories = section.categories.filter(
+              (cg) => !/pet|dog|cat|groom|board|vet/i.test(cg.category?.name || '')
+            );
+            const split = [];
+            if (salonCategories.length > 0) {
+              split.push({
+                service: { ...section.service, name: 'Unisex Salons' },
+                categories: salonCategories,
+                displayTitle: 'Unisex Salons',
+                homeHref: '/spa-salon',
+              });
+            }
+            if (petCategories.length > 0) {
+              split.push({
+                service: { ...section.service, name: 'Pet Care & Salons' },
+                categories: petCategories,
+                displayTitle: 'Pet Care & Salons',
+                homeHref: '/pet-care',
+              });
+            }
+            return split;
+          }
+
+          const displayTitle = serviceName.includes('PG')
+            ? 'PG & Hostels'
+            : /elder|old age/i.test(serviceName)
+            ? 'Old Age Homes & Elder Care'
+            : /religious|pooja/i.test(serviceName)
+            ? 'Religious Services'
+            : serviceName;
+
+          return [
+            {
+              service: section.service,
+              categories: section.categories,
+              displayTitle,
+              homeHref: getProfessionalServiceHomeLink(serviceName),
+            },
+          ];
+        }).map((section, sIdx) => {
           const serviceName = section.service.name;
-          const displayTitle = (serviceName.includes('Spa') || serviceName.includes('Salon') || serviceName.includes('Saloon') || serviceName.includes('Unisex')) ? 'Spa & Salon' :
-            serviceName.includes('PG') ? 'PG & Hostels' :
-              serviceName;
+          const displayTitle = section.displayTitle;
 
           return (
             <div key={sIdx} className="mb-16 relative group">
@@ -451,7 +499,7 @@ export function Footer({ theme = {} }) {
                 className="space-y-6 transition-all duration-500"
               >
                 <Link
-                  href={getProfessionalServiceHomeLink(serviceName)}
+                  href={section.homeHref}
                   className={`text-xl font-bold mb-6 bg-gradient-to-r ${t.headingGradient} bg-clip-text text-transparent w-fit block ${t.textLinkHover}`}
                 >
                   {displayTitle}

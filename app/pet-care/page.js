@@ -29,9 +29,9 @@ import {
 const PET_MODES = ['All Services', 'Grooming & Bath', 'Boarding & Kennels', 'Daycare', 'Walking & Training'];
 const PET_PROFILES_KEY = 'dhub_customer_pet_profiles_v1';
 
-export default function PetCarePage({ initialSlug = '' }) {
+export default function PetCarePage({ initialSlug = '', initialCity = '' }) {
   const { saved, toggleSave, isSaved } = useSavedBusinesses();
-  const [city, setCity] = useVerticalCity();
+  const [city, setCity] = useVerticalCity(initialCity, '/pet-care');
   const [searchQuery, setSearchQuery] = useState('');
   const [modeTab, setModeTab] = useState('All Services');
   const [loading, setLoading] = useState(true);

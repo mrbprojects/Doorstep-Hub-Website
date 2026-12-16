@@ -36,9 +36,9 @@ const CEREMONIES = [
 
 const LANGUAGES = ['All Languages', 'Telugu / Sanskrit', 'Hindi / Sanskrit', 'Tamil / Sanskrit', 'Kannada / Sanskrit'];
 
-export default function ReligiousServicesPage({ initialSlug = '' }) {
+export default function ReligiousServicesPage({ initialSlug = '', initialCity = '' }) {
   const { saved, toggleSave, isSaved } = useSavedBusinesses();
-  const [city, setCity] = useVerticalCity();
+  const [city, setCity] = useVerticalCity(initialCity, '/religious-services');
   const [searchQuery, setSearchQuery] = useState('');
   const [ceremony, setCeremony] = useState('All Ceremonies');
   const [language, setLanguage] = useState('All Languages');

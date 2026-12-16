@@ -1,5 +1,3 @@
-'use client';
-
 /**
  * Centralised Professional Website Route Resolver
  * Authoritative 5-vertical routing for Doorstep Hub Customer Website.
@@ -105,12 +103,61 @@ export function resolveProfessionalSegment(input = {}) {
   return null;
 }
 
+const KNOWN_CITY_SLUGS = {
+  hyderabad: 'Hyderabad',
+  bengaluru: 'Bengaluru',
+  bangalore: 'Bengaluru',
+  chennai: 'Chennai',
+  vijayawada: 'Vijayawada',
+  visakhapatnam: 'Visakhapatnam',
+  vizag: 'Visakhapatnam',
+  mumbai: 'Mumbai',
+  pune: 'Pune',
+  delhi: 'Delhi',
+  kolkata: 'Kolkata',
+  ahmedabad: 'Ahmedabad',
+  jaipur: 'Jaipur',
+  lucknow: 'Lucknow',
+  kochi: 'Kochi',
+  coimbatore: 'Coimbatore',
+  indore: 'Indore',
+  nagpur: 'Nagpur',
+  surat: 'Surat',
+  chandigarh: 'Chandigarh',
+  noida: 'Noida',
+  gurgaon: 'Gurugram',
+  gurugram: 'Gurugram',
+  bhubaneswar: 'Bhubaneswar',
+  patna: 'Patna',
+  bhopal: 'Bhopal',
+  mysuru: 'Mysuru',
+  warangal: 'Warangal',
+  tirupati: 'Tirupati',
+  guntur: 'Guntur',
+  nellore: 'Nellore',
+  rajahmundry: 'Rajahmundry',
+  kakinada: 'Kakinada',
+};
+
+export function cityToSlug(city) {
+  const s = String(city || '').trim().toLowerCase();
+  if (!s) return '';
+  if (s === 'bangalore') return 'bengaluru';
+  if (s === 'vizag') return 'visakhapatnam';
+  return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+export function slugToCityName(slug) {
+  const clean = String(slug || '').trim().toLowerCase();
+  return KNOWN_CITY_SLUGS[clean] || null;
+}
+
 export function withCityQuery(path, city) {
   if (!path || !city) return path;
-  const cleanCity = String(city).trim();
-  if (!cleanCity) return path;
-  const sep = path.includes('?') ? '&' : '?';
-  return `${path}${sep}city=${encodeURIComponent(cleanCity)}`;
+  const slug = cityToSlug(city);
+  if (!slug) return path;
+  const cleanPath = path.replace(/\/+$/, '');
+  return `${cleanPath}/${encodeURIComponent(slug)}`;
 }
 
 export function resolveVerticalLandingPath(input = {}, options = {}) {
@@ -143,9 +190,9 @@ export function resolveSubcategoryPath(input = {}, options = {}) {
 
   const target =
     seg === 'elder_care'
-      ? `${base}?subcategory=${encodeURIComponent(subSlug)}`
+      ? `${base}/category/${encodeURIComponent(input.categorySlug || subSlug)}`
       : `${base}/${encodeURIComponent(subSlug)}`;
-  return options.city ? withCityQuery(target, options.city) : target;
+  return target;
 }
 
 export function resolveProviderPath(input = {}, options = {}) {

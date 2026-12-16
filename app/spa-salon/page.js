@@ -30,9 +30,9 @@ import {
 
 const SALON_TABS = ['All Services', 'Hair', 'Beauty & Facial', 'Bridal & Groom', 'Grooming Packages'];
 
-export default function SpaSalonPage({ initialSlug = '' }) {
+export default function SpaSalonPage({ initialSlug = '', initialCity = '' }) {
   const { saved, toggleSave, isSaved } = useSavedBusinesses();
-  const [city, setCity] = useVerticalCity();
+  const [city, setCity] = useVerticalCity(initialCity, '/spa-salon');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('All Services');
   const [loading, setLoading] = useState(true);

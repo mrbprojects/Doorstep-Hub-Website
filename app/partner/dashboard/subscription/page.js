@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
-import { Calendar, CreditCard, Loader2, RefreshCw, Wallet } from 'lucide-react';
+import { Calendar, CreditCard, Download, Loader2, Mail, RefreshCw, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { useProviderAuth } from '@/context/ProviderAuthContext';
 import {
@@ -60,6 +60,66 @@ export default function PartnerSubscriptionPage() {
     const [purchasing, setPurchasing] = useState(null);
     const [plans, setPlans] = useState([]);
     const [history, setHistory] = useState([]);
+    const [invoiceBusyId, setInvoiceBusyId] = useState(null);
+
+    const apiOrigin = process.env.NEXT_PUBLIC_API_URL || 'https://api.doorstephub.com';
+
+    const activeSub = history.find((h) => String(h.status || '').toLowerCase() === 'active') || null;
+    const activeExpiryRaw = activeSub?.expire_date || activeSub?.expiryDate || activeSub?.endDate;
+    const activeRemainingDays = activeExpiryRaw
+        ? Math.max(0, Math.ceil((new Date(activeExpiryRaw).getTime() - Date.now()) / 86400000))
+        : 0;
+    const activeProgressPct = activeSub?.isLifetime
+        ? 100
+        : Math.min(100, Math.max(4, Math.round((activeRemainingDays / 365) * 100)));
+
+    const handleDownloadInvoicePdf = async (itemId, invoiceNo) => {
+        setInvoiceBusyId(itemId);
+        try {
+            const res = await fetch(`${apiOrigin}/v1/dhubApi/service-provider/subscription-purchase/invoice-pdf/${itemId}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                toast.error(err.message || 'Unable to download PDF invoice');
+                return;
+            }
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${invoiceNo || `DH-TECH-SUB-${itemId.slice(-6)}`}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            toast.success('Invoice PDF downloaded');
+        } catch (err) {
+            toast.error(err.message || 'Failed to download PDF');
+        } finally {
+            setInvoiceBusyId(null);
+        }
+    };
+
+    const handleResendInvoiceEmail = async (itemId) => {
+        setInvoiceBusyId(itemId);
+        try {
+            const res = await fetch(`${apiOrigin}/v1/dhubApi/service-provider/subscription-purchase/resend-invoice/${itemId}`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.success) {
+                toast.success('Invoice email sent to your registered email');
+            } else {
+                toast.error(data.message || 'Could not send invoice email');
+            }
+        } catch (err) {
+            toast.error(err.message || 'Failed to send invoice email');
+        } finally {
+            setInvoiceBusyId(null);
+        }
+    };
 
     const load = useCallback(async () => {
         if (!token) return;
@@ -166,6 +226,39 @@ export default function PartnerSubscriptionPage() {
                 </button>
             </div>
 
+            {activeSub && !loading && (
+                <div className="bg-gradient-to-r from-[#037166] to-[#025951] text-white rounded-2xl p-5 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20">
+                                Active Subscription
+                            </span>
+                            <h2 className="text-lg font-extrabold mt-1.5">
+                                {activeSub.plansName || activeSub.planName || 'Subscription Plan'}
+                            </h2>
+                            <p className="text-xs text-white/85 mt-1">
+                                Valid until {activeSub.isLifetime ? 'Lifetime' : formatDate(activeExpiryRaw)}
+                                {!activeSub.isLifetime && ` • ${activeRemainingDays} day(s) remaining`}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setTab('plans')}
+                            className="px-4 py-2 rounded-xl bg-white text-[#037166] text-xs font-extrabold hover:bg-gray-100 transition-colors"
+                        >
+                            Renew Now (Preserve Remaining Days)
+                        </button>
+                    </div>
+                    {!activeSub.isLifetime && (
+                        <div className="mt-4">
+                            <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
+                                <div className="h-full bg-white rounded-full transition-all" style={{ width: `${activeProgressPct}%` }} />
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+
             <div className="inline-flex p-1 rounded-full bg-gray-100 border border-gray-200">
                 {['plans', 'history'].map((t) => (
                     <button
@@ -253,7 +346,7 @@ export default function PartnerSubscriptionPage() {
                                             <div className="grid grid-cols-1 gap-2 mt-auto pt-2 border-t border-gray-100">
                                                 <button
                                                     type="button"
-                                                    disabled={purchasing === plan._id || active}
+                                                    disabled={purchasing === plan._id}
                                                     onClick={() => handleWalletPurchase(plan._id)}
                                                     className="inline-flex items-center justify-center gap-2 px-3 py-2.5 bg-[#037166] text-white text-sm font-semibold rounded-lg hover:bg-[#025951] disabled:opacity-60 transition-colors"
                                                 >
@@ -262,16 +355,16 @@ export default function PartnerSubscriptionPage() {
                                                     ) : (
                                                         <Wallet className="w-4 h-4" />
                                                     )}
-                                                    {active ? 'Current Plan' : 'Pay via Wallet'}
+                                                    {active ? 'Renew Early via Wallet' : 'Pay via Wallet'}
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    disabled={purchasing === plan._id || active}
+                                                    disabled={purchasing === plan._id}
                                                     onClick={() => handleGatewayPurchase(plan._id)}
                                                     className="inline-flex items-center justify-center gap-2 px-3 py-2.5 border border-[#037166] text-[#037166] text-sm font-semibold rounded-lg hover:bg-[#037166]/5 disabled:opacity-60 transition-colors"
                                                 >
                                                     <CreditCard className="w-4 h-4" />
-                                                    Pay Online
+                                                    {active ? 'Renew Early Online' : 'Pay Online'}
                                                 </button>
                                             </div>
                                         </div>
@@ -313,13 +406,38 @@ export default function PartnerSubscriptionPage() {
                                         <div className="mt-3 flex flex-wrap gap-4 text-xs text-gray-500">
                                             <span className="inline-flex items-center gap-1.5">
                                                 <Calendar className="w-3.5 h-3.5" />
-                                                Started: {formatDate(item.startDate || item.createdAt)}
+                                                Started: {formatDate(item.startDate || item.logCreatedDate || item.createdAt)}
                                             </span>
                                             <span className="inline-flex items-center gap-1.5">
                                                 <Calendar className="w-3.5 h-3.5" />
-                                                Expires: {formatDate(item.expiryDate || item.endDate)}
+                                                Expires: {item.isLifetime ? 'Lifetime' : formatDate(item.expire_date || item.expiryDate || item.endDate)}
                                             </span>
+                                            {item.invoiceNumber && (
+                                                <span className="font-semibold text-gray-700">Invoice: {item.invoiceNumber}</span>
+                                            )}
                                         </div>
+                                        {Number(item.amount || item.price || 0) > 0 && item.payment_status !== false && (
+                                            <div className="mt-3 flex flex-wrap gap-2">
+                                                <button
+                                                    type="button"
+                                                    disabled={invoiceBusyId === item._id}
+                                                    onClick={() => handleDownloadInvoicePdf(item._id, item.invoiceNumber)}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#037166] text-[#037166] text-xs font-semibold hover:bg-[#037166]/5 disabled:opacity-50"
+                                                >
+                                                    <Download className="w-3.5 h-3.5" />
+                                                    Download PDF
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={invoiceBusyId === item._id}
+                                                    onClick={() => handleResendInvoiceEmail(item._id)}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-50 disabled:opacity-50"
+                                                >
+                                                    <Mail className="w-3.5 h-3.5" />
+                                                    Resend Invoice Email
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 );
                             })}

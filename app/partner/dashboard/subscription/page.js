@@ -438,6 +438,33 @@ export default function PartnerSubscriptionPage() {
                                                 </button>
                                             </div>
                                         )}
+                                        {status === 'pending' && (
+                                            <div className="mt-3">
+                                                <button
+                                                    type="button"
+                                                    disabled={invoiceBusyId === item._id}
+                                                    onClick={async () => {
+                                                        setInvoiceBusyId(item._id);
+                                                        try {
+                                                            const r = await fetch(`${apiOrigin}/v1/dhubApi/service-provider/subscription-purchase/status/${item._id}`, {
+                                                                headers: { Authorization: `Bearer ${token}` },
+                                                            });
+                                                            const d = await r.json().catch(() => ({}));
+                                                            toast.success(`Payment status: ${d?.data?.status || 'pending'}`);
+                                                            load();
+                                                        } catch {
+                                                            toast.error('Failed to check payment status');
+                                                        } finally {
+                                                            setInvoiceBusyId(null);
+                                                        }
+                                                    }}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 disabled:opacity-50"
+                                                >
+                                                    <RefreshCw className="w-3.5 h-3.5" />
+                                                    Check Payment Status
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 );
                             })}

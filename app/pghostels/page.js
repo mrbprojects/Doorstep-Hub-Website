@@ -315,6 +315,7 @@ export default function PGHostelsPage({ initialSlug = '', initialCity = '' }) {
             <HonestEmptyState
               city={city}
               verticalLabel="PG & Hostels"
+              segmentKey="pg_hostels"
               onChangeCity={() => setCity(city === 'Hyderabad' ? 'Bengaluru' : 'Hyderabad')}
               onExploreOtherCategories={() => { setSegmentTab('all'); setSharingType('All'); setSearchQuery(''); }}
               onRequestAssistance={() => setAssistOpen(true)}

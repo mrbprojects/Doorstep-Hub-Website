@@ -216,6 +216,7 @@ export default function SpaSalonPage({ initialSlug = '', initialCity = '' }) {
           <HonestEmptyState
             city={city}
             verticalLabel="Unisex Salons"
+            segmentKey="unisex_salons"
             onChangeCity={() => setCity(city === 'Hyderabad' ? 'Bengaluru' : 'Hyderabad')}
             onExploreOtherCategories={() => { setActiveTab('All Services'); setSearchQuery(''); }}
             onRequestAssistance={() => setAssistOpen(true)}

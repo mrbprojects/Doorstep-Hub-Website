@@ -172,13 +172,11 @@ export function resolveCategoryPath(input = {}, options = {}) {
   if (!seg) return null;
   const base = PROFESSIONAL_VERTICAL_ROUTES[seg].landingPath;
   const catSlug = input.categorySlug || input.slug || input.categoryId || '';
-  if (!catSlug) return options.city ? withCityQuery(base, options.city) : base;
+  const citySlug = cityToSlug(options.city || input.city || '');
+  if (!catSlug) return citySlug ? `${base}/${encodeURIComponent(citySlug)}` : base;
 
-  const target =
-    seg === 'elder_care'
-      ? `${base}/category/${encodeURIComponent(catSlug)}`
-      : `${base}/${encodeURIComponent(catSlug)}`;
-  return options.city ? withCityQuery(target, options.city) : target;
+  const prefix = citySlug ? `${base}/${encodeURIComponent(citySlug)}` : base;
+  return `${prefix}/category/${encodeURIComponent(catSlug)}`;
 }
 
 export function resolveSubcategoryPath(input = {}, options = {}) {
@@ -186,18 +184,25 @@ export function resolveSubcategoryPath(input = {}, options = {}) {
   if (!seg) return null;
   const base = PROFESSIONAL_VERTICAL_ROUTES[seg].landingPath;
   const subSlug = input.subcategorySlug || input.slug || input.subcategoryId || '';
+  const catSlug = input.categorySlug || '';
   if (!subSlug) return resolveCategoryPath(input, options);
 
-  const target =
-    seg === 'elder_care'
-      ? `${base}/category/${encodeURIComponent(input.categorySlug || subSlug)}`
-      : `${base}/${encodeURIComponent(subSlug)}`;
-  return target;
+  const citySlug = cityToSlug(options.city || input.city || '');
+  const prefix = citySlug ? `${base}/${encodeURIComponent(citySlug)}` : base;
+  if (catSlug) {
+    return `${prefix}/category/${encodeURIComponent(catSlug)}/${encodeURIComponent(subSlug)}`;
+  }
+  return `${prefix}/category/${encodeURIComponent(subSlug)}`;
 }
 
 export function resolveProviderPath(input = {}, options = {}) {
   const providerSlug = input.providerSlug || input.slug || input._id;
   if (!providerSlug) return resolveVerticalLandingPath(input, options);
-  const base = `/b/${encodeURIComponent(providerSlug)}`;
-  return options.city ? withCityQuery(base, options.city) : base;
+  const seg = resolveProfessionalSegment(input);
+  const citySlug = cityToSlug(options.city || input.city || '');
+  if (seg && citySlug) {
+    const base = PROFESSIONAL_VERTICAL_ROUTES[seg].landingPath;
+    return `${base}/${encodeURIComponent(citySlug)}/business/${encodeURIComponent(providerSlug)}`;
+  }
+  return `/b/${encodeURIComponent(providerSlug)}`;
 }

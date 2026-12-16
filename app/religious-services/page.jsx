@@ -218,6 +218,7 @@ export default function ReligiousServicesPage({ initialSlug = '', initialCity = 
             <HonestEmptyState
               city={city}
               verticalLabel="Religious Services"
+              segmentKey="religious_services"
               onChangeCity={() => setCity(city === 'Hyderabad' ? 'Bengaluru' : 'Hyderabad')}
               onExploreOtherCategories={() => { setCeremony('All Ceremonies'); setLanguage('All Languages'); setSearchQuery(''); }}
               onRequestAssistance={() => setAssistOpen(true)}

@@ -756,6 +756,7 @@ export default function ElderCareLandingClient({ initialData, initialQuery, isPr
                 <PartnerGrowthStrip
                   city={city}
                   verticalLabel="Old Age Homes & Elder Care"
+                  segmentKey="elder_care"
                   onListBusiness={() => { window.location.href = '/old-age-homes-elder-care/list-your-facility'; }}
                 />
 

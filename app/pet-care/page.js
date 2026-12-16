@@ -280,6 +280,7 @@ export default function PetCarePage({ initialSlug = '', initialCity = '' }) {
             <HonestEmptyState
               city={city}
               verticalLabel="Pet Care & Salons"
+              segmentKey="pet_care"
               onChangeCity={() => setCity(city === 'Hyderabad' ? 'Bengaluru' : 'Hyderabad')}
               onExploreOtherCategories={() => { setModeTab('All Services'); setSearchQuery(''); }}
               onRequestAssistance={() => setAssistOpen(true)}

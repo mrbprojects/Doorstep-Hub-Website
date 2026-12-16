@@ -13,6 +13,11 @@ import {
 } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import {
+  HonestEmptyState,
+  useVerticalCity,
+  VerticalCatalogBrowser,
+} from '@/components/professional/VerticalCatalogBrowser';
+import {
   getCustomerToken,
   ListYourBusinessModal,
   ProMarketplaceNav,
@@ -31,9 +36,9 @@ const CEREMONIES = [
 
 const LANGUAGES = ['All Languages', 'Telugu / Sanskrit', 'Hindi / Sanskrit', 'Tamil / Sanskrit', 'Kannada / Sanskrit'];
 
-export default function ReligiousServicesPage() {
+export default function ReligiousServicesPage({ initialSlug = '' }) {
   const { saved, toggleSave, isSaved } = useSavedBusinesses();
-  const [city, setCity] = useState('Hyderabad');
+  const [city, setCity] = useVerticalCity();
   const [searchQuery, setSearchQuery] = useState('');
   const [ceremony, setCeremony] = useState('All Ceremonies');
   const [language, setLanguage] = useState('All Languages');
@@ -192,6 +197,17 @@ export default function ReligiousServicesPage() {
         </aside>
 
         <section className="lg:col-span-3 space-y-4">
+          <VerticalCatalogBrowser
+            serviceId="695250aa57bb211ca094e5fd"
+            segmentKey="religious_services"
+            initialSlug={initialSlug}
+            accentClass="bg-[#7C2D12] text-white border-[#7C2D12]"
+            onSelectFilter={({ category, subcategory }) => {
+              if (subcategory?.name) setSearchQuery(subcategory.name);
+              else if (category?.name) setSearchQuery(category.name);
+              else setSearchQuery('');
+            }}
+          />
           <p className="text-sm font-bold text-gray-700">
             {loading ? 'Loading verified Pandits...' : `${filtered.length} Verified Religious Service ${filtered.length === 1 ? 'Provider' : 'Providers'} in ${city}`}
           </p>
@@ -199,11 +215,14 @@ export default function ReligiousServicesPage() {
           {loading ? (
             <div className="h-48 rounded-2xl bg-white animate-pulse border border-amber-200" />
           ) : filtered.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-amber-200 p-8 text-center space-y-3">
-              <Flame className="w-10 h-10 text-[#B45309] mx-auto" />
-              <h3 className="font-bold text-lg">No Pandits found for selected filters</h3>
-              <button type="button" onClick={() => setAssistOpen(true)} className="px-4 py-2 rounded-xl bg-[#7C2D12] text-white text-sm font-bold">Request Muhurtham Assistance</button>
-            </div>
+            <HonestEmptyState
+              city={city}
+              verticalLabel="Religious Services"
+              onChangeCity={() => setCity(city === 'Hyderabad' ? 'Bengaluru' : 'Hyderabad')}
+              onExploreOtherCategories={() => { setCeremony('All Ceremonies'); setLanguage('All Languages'); setSearchQuery(''); }}
+              onRequestAssistance={() => setAssistOpen(true)}
+              onListBusiness={() => setListOpen(true)}
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filtered.map((p) => {

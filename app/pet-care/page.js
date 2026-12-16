@@ -14,6 +14,11 @@ import {
 } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import {
+  HonestEmptyState,
+  useVerticalCity,
+  VerticalCatalogBrowser,
+} from '@/components/professional/VerticalCatalogBrowser';
+import {
   getCustomerToken,
   ListYourBusinessModal,
   ProMarketplaceNav,
@@ -24,9 +29,9 @@ import {
 const PET_MODES = ['All Services', 'Grooming & Bath', 'Boarding & Kennels', 'Daycare', 'Walking & Training'];
 const PET_PROFILES_KEY = 'dhub_customer_pet_profiles_v1';
 
-export default function PetCarePage() {
+export default function PetCarePage({ initialSlug = '' }) {
   const { saved, toggleSave, isSaved } = useSavedBusinesses();
-  const [city, setCity] = useState('Hyderabad');
+  const [city, setCity] = useVerticalCity();
   const [searchQuery, setSearchQuery] = useState('');
   const [modeTab, setModeTab] = useState('All Services');
   const [loading, setLoading] = useState(true);
@@ -254,6 +259,17 @@ export default function PetCarePage() {
 
         {/* Pet Centres */}
         <section className="lg:col-span-3 space-y-4">
+          <VerticalCatalogBrowser
+            serviceId="69524f4a57bb211ca094e5e6"
+            segmentKey="pet_care"
+            initialSlug={initialSlug}
+            accentClass="bg-[#C2410C] text-white border-[#C2410C]"
+            onSelectFilter={({ category, subcategory }) => {
+              if (subcategory?.name) setSearchQuery(subcategory.name);
+              else if (category?.name) setSearchQuery(category.name);
+              else setSearchQuery('');
+            }}
+          />
           <p className="text-sm font-bold text-gray-700">
             {loading ? 'Searching Pet Care centres...' : `${filtered.length} Verified Pet Care ${filtered.length === 1 ? 'Centre' : 'Centres'} in ${city}`}
           </p>
@@ -261,11 +277,14 @@ export default function PetCarePage() {
           {loading ? (
             <div className="h-48 rounded-2xl bg-white animate-pulse border border-orange-200" />
           ) : filtered.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-orange-200 p-8 text-center space-y-3">
-              <PawPrint className="w-10 h-10 text-[#C2410C] mx-auto" />
-              <h3 className="font-bold text-lg">No Pet Care centres found in {city}</h3>
-              <button type="button" onClick={() => setAssistOpen(true)} className="px-4 py-2 rounded-xl bg-[#C2410C] text-white text-sm font-bold">Request Pet Care Assistance</button>
-            </div>
+            <HonestEmptyState
+              city={city}
+              verticalLabel="Pet Care & Salons"
+              onChangeCity={() => setCity(city === 'Hyderabad' ? 'Bengaluru' : 'Hyderabad')}
+              onExploreOtherCategories={() => { setModeTab('All Services'); setSearchQuery(''); }}
+              onRequestAssistance={() => setAssistOpen(true)}
+              onListBusiness={() => setListOpen(true)}
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filtered.map((c) => {

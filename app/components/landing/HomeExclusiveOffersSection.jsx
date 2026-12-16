@@ -13,9 +13,10 @@ import { API_BASE_URL, IMAGE_BASE_URL, getImageUrl } from '@/config/env';
  */
 export const SERVICE_ID_ROUTES = {
   '683daaa8f261c1548bdf7442': { name: 'Appliance Service', path: '/appliances' },
+  '6b11aaf4f1dcdd8bce4b40c7': { name: 'Old Age Homes & Elder Care', path: '/old-age-homes-elder-care' },
   '695250aa57bb211ca094e5fd': { name: 'Religious Services', path: '/religious-services' },
   '69524fb157bb211ca094e5ee': { name: 'PG & Hostels', path: '/pghostels' },
-  '69524f4a57bb211ca094e5e6': { name: 'Unisex & Pet Saloons', path: '/spa-salon' },
+  '69524f4a57bb211ca094e5e6': { name: 'Unisex Salons', path: '/spa-salon' },
   '6a7db000a9d92694336007a0': { name: 'Sell & Buy', path: '/sell-buy' },
 };
 
@@ -55,13 +56,19 @@ export function getServiceDestination(offer) {
     if (cleanName.includes('appliance') || cleanName.includes('repair')) {
       return '/appliances';
     }
+    if (cleanName.includes('elder') || cleanName.includes('old age')) {
+      return '/old-age-homes-elder-care';
+    }
     if (cleanName.includes('religious') || cleanName.includes('pooja') || cleanName.includes('pandit')) {
       return '/religious-services';
     }
     if (cleanName.includes('pg') || cleanName.includes('hostel')) {
       return '/pghostels';
     }
-    if (cleanName.includes('spa') || cleanName.includes('salon') || cleanName.includes('saloon') || cleanName.includes('pet')) {
+    if (cleanName.includes('pet') || cleanName.includes('dog') || cleanName.includes('cat')) {
+      return '/pet-care';
+    }
+    if (cleanName.includes('spa') || cleanName.includes('salon') || cleanName.includes('saloon')) {
       return '/spa-salon';
     }
     if (cleanName.includes('sell') || cleanName.includes('buy')) {
@@ -93,9 +100,11 @@ export function getEligibleDestinations(offer) {
   for (const sName of rawServiceNames) {
     const cleanName = String(sName || '').toLowerCase().trim();
     if (cleanName.includes('appliance')) destinations.push({ name: 'Appliance Service', path: '/appliances' });
+    else if (cleanName.includes('elder') || cleanName.includes('old age')) destinations.push({ name: 'Old Age Homes & Elder Care', path: '/old-age-homes-elder-care' });
     else if (cleanName.includes('religious')) destinations.push({ name: 'Religious Services', path: '/religious-services' });
     else if (cleanName.includes('pg') || cleanName.includes('hostel')) destinations.push({ name: 'PG & Hostels', path: '/pghostels' });
-    else if (cleanName.includes('spa') || cleanName.includes('salon') || cleanName.includes('pet')) destinations.push({ name: 'Spa & Salon', path: '/spa-salon' });
+    else if (cleanName.includes('pet') || cleanName.includes('dog') || cleanName.includes('cat')) destinations.push({ name: 'Pet Care & Salons', path: '/pet-care' });
+    else if (cleanName.includes('spa') || cleanName.includes('salon')) destinations.push({ name: 'Unisex Salons', path: '/spa-salon' });
     else if (cleanName.includes('sell') || cleanName.includes('buy')) destinations.push({ name: 'Sell & Buy', path: '/sell-buy' });
   }
 

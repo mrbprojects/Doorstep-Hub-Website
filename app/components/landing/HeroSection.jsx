@@ -13,6 +13,8 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { API_BASE_URL, getImageUrl } from '@/config/env';
+import { useLocationContext } from '@/context/LocationContext';
+import { resolveVerticalLandingPath } from '@/lib/resolveProfessionalWebsiteRoute';
 
 /* ---------- IMAGE LOADER ---------- */
 const imageLoader = ({ src }) => {
@@ -61,15 +63,35 @@ const SERVICE_CONFIG = {
     btnBg: 'bg-[#F57C00] hover:bg-[#E65100]',
     borderColor: 'border-[#F57C00]/15 hover:border-[#F57C00]/40',
   },
-  SALON_PET: {
-    title: 'Unisex & Pet Saloons',
-    subtitle: 'Unisex Saloons & Pet Care Centers',
+  SALON: {
+    title: 'Unisex Salons',
+    subtitle: 'Haircuts, Styling, Bridal & Spa',
     bg: 'bg-[#F2FBF7]',
     gradient: 'from-[#F2FBF7] via-[#F2FBF7]/95 to-transparent',
     titleColor: 'text-[#0F1B3D]',
     subColor: 'text-[#007A55]',
     btnBg: 'bg-[#009E69] hover:bg-[#008457]',
     borderColor: 'border-[#009E69]/15 hover:border-[#009E69]/40',
+  },
+  PET_CARE: {
+    title: 'Pet Care & Salons',
+    subtitle: 'Pet Grooming, Boarding, Daycare & Walking',
+    bg: 'bg-[#FFF5F0]',
+    gradient: 'from-[#FFF5F0] via-[#FFF5F0]/95 to-transparent',
+    titleColor: 'text-[#0F1B3D]',
+    subColor: 'text-[#B44618]',
+    btnBg: 'bg-[#E85D22] hover:bg-[#C94B15]',
+    borderColor: 'border-[#E85D22]/15 hover:border-[#E85D22]/40',
+  },
+  ELDER_CARE: {
+    title: 'Old Age Homes & Elder Care',
+    subtitle: 'Verified Senior Living & Assisted Care',
+    bg: 'bg-[#EEF6F5]',
+    gradient: 'from-[#EEF6F5] via-[#EEF6F5]/95 to-transparent',
+    titleColor: 'text-[#0F1B3D]',
+    subColor: 'text-[#0F524C]',
+    btnBg: 'bg-[#037166] hover:bg-[#025A51]',
+    borderColor: 'border-[#037166]/15 hover:border-[#037166]/40',
   },
   DEFAULT: {
     title: 'Home Services',
@@ -84,13 +106,18 @@ const SERVICE_CONFIG = {
 };
 
 function getServiceTheme(service) {
+  if (service?.segmentKey === 'pet_care') return SERVICE_CONFIG.PET_CARE;
+  if (service?.segmentKey === 'unisex_salons') return SERVICE_CONFIG.SALON;
+  if (service?.segmentKey === 'elder_care' || service?._id === '6b11aaf4f1dcdd8bce4b40c7') return SERVICE_CONFIG.ELDER_CARE;
   const name = (service?.name || '').toUpperCase();
   if (name.includes('APPLIANCE')) return SERVICE_CONFIG.APPLIANCE;
   if (name.includes('PG') || name.includes('HOSTEL')) return SERVICE_CONFIG.PG;
   if (name.includes('SELL') || name.includes('BUY')) return SERVICE_CONFIG.SELL_BUY;
   if (name.includes('RELIGIOUS') || name.includes('POOJA')) return SERVICE_CONFIG.RELIGIOUS;
-  if (name.includes('SPA') || name.includes('SALON') || name.includes('SALOON') || name.includes('UNISEX') || name.includes('PET')) {
-    return SERVICE_CONFIG.SALON_PET;
+  if (name.includes('ELDER') || name.includes('OLD AGE')) return SERVICE_CONFIG.ELDER_CARE;
+  if (name.includes('PET')) return SERVICE_CONFIG.PET_CARE;
+  if (name.includes('SPA') || name.includes('SALON') || name.includes('SALOON') || name.includes('UNISEX')) {
+    return SERVICE_CONFIG.SALON;
   }
   return SERVICE_CONFIG.DEFAULT;
 }
@@ -103,11 +130,13 @@ const cleanDescription = (desc) => {
 /* ---------- ACTIVE BUSINESS VERTICAL CARDS (ALL 5 SERVICES) ---------- */
 function ServiceCategoryCards({ services = [], serviceSlugs }) {
   const router = useRouter();
+  const { location } = useLocationContext() || {};
+  const activeCity = location?.city || '';
 
   const handleCardClick = (service) => {
     const upperName = (service?.name || '').toUpperCase();
 
-    // 1. Sell & Buy module
+    // 1. Sell & Buy module (protected)
     if (upperName.includes('SELL') || upperName.includes('BUY')) {
       router.push('/sell-buy');
       return;
@@ -120,6 +149,7 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
         JSON.stringify({
           id: service._id,
           name: service.name,
+          segmentKey: service.segmentKey || '',
           servicetypeName: service.servicetypeName || service.name,
           image: service.image,
         })
@@ -128,20 +158,26 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
       // LocalStorage fallback
     }
 
-    // 3. Routing
-    let targetRoute = service.name
-      ? service.name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '')
-      : service._id;
-
-    if (upperName.includes('APPLIANCE')) targetRoute = serviceSlugs.appliances;
-    else if (upperName.includes('RELIGIOUS')) targetRoute = serviceSlugs.religious;
-    else if (upperName.includes('SPA') || upperName.includes('SALON') || upperName.includes('SALOON') || upperName.includes('UNISEX') || upperName.includes('PET')) {
-      targetRoute = serviceSlugs.spa;
-    } else if (upperName.includes('PG') || upperName.includes('HOSTEL')) {
-      targetRoute = serviceSlugs.pg;
+    // 3. Protected Appliance Repairs routing
+    if (upperName.includes('APPLIANCE') || service?._id === '683daaa8f261c1548bdf7442') {
+      router.push(`/${serviceSlugs.appliances}`);
+      return;
     }
 
-    router.push(`/${targetRoute}`);
+    // 4. Authoritative 5-vertical Professional Services routing
+    const proPath = resolveVerticalLandingPath(
+      { _id: service._id, serviceId: service._id, name: service.name, segmentKey: service.segmentKey },
+      { city: activeCity }
+    );
+    if (proPath) {
+      router.push(proPath);
+      return;
+    }
+
+    const fallbackSlug = service.name
+      ? service.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+      : service._id;
+    router.push(`/${fallbackSlug}`);
   };
 
   if (!services || services.length === 0) return null;
@@ -154,7 +190,7 @@ function ServiceCategoryCards({ services = [], serviceSlugs }) {
         - Tablet (640px - 1023px): 2 or 3 columns responsive grid
         - Desktop (>= 1024px): All 5 active business verticals displayed together in ONE single line row (lg:grid-cols-5)
       */}
-      <div className="w-full max-w-full min-w-0 flex overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 xl:gap-3.5">
+      <div className="w-full max-w-full min-w-0 flex overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 xl:gap-3">
         {services.map((service, index) => {
           const theme = getServiceTheme(service);
           // Prioritize dynamic backend title & description
@@ -232,13 +268,6 @@ const DEFAULT_INITIAL_SERVICES = [
     priority: '1',
   },
   {
-    _id: '69524fb157bb211ca094e5ee',
-    name: 'PG & Hostels',
-    image: 'uploads/service/1780375226268-Pg_and_Hostels.webp',
-    shortDescription: 'Your Comfort, Our Priority.. Discover the Best PGs & Hostels',
-    priority: '1',
-  },
-  {
     _id: '6a7db000a9d92694336007a0',
     name: 'Sell & Buy',
     image: 'uploads/service/Sell_and_Buy_Old_Things.webp',
@@ -246,18 +275,45 @@ const DEFAULT_INITIAL_SERVICES = [
     priority: '2',
   },
   {
-    _id: '695250aa57bb211ca094e5fd',
-    name: 'Religious Services',
-    image: 'uploads/service/Pooja_Services.webp',
-    shortDescription: 'Puja, Pandit & More Services',
+    _id: '6b11aaf4f1dcdd8bce4b40c7',
+    segmentKey: 'elder_care',
+    name: 'Old Age Homes & Elder Care',
+    image: 'uploads/service/Appliance_Repair_Services.webp',
+    shortDescription: 'Verified Senior Living & Assisted Care',
     priority: '3',
   },
   {
-    _id: '69524f4a57bb211ca094e5e6',
-    name: 'Unisex & Pet Saloons',
-    image: 'uploads/service/Unisex_Salon_Petcare.webp',
-    shortDescription: 'Unisex Saloons & Pet Care Centers',
+    _id: '69524fb157bb211ca094e5ee',
+    segmentKey: 'pg_hostels',
+    name: 'PG & Hostels',
+    image: 'uploads/service/1780375226268-Pg_and_Hostels.webp',
+    shortDescription: 'Verified PGs, Hostels & Co-Living',
     priority: '4',
+  },
+  {
+    _id: '69524f4a57bb211ca094e5e6',
+    segmentKey: 'unisex_salons',
+    name: 'Unisex Salons',
+    image: 'uploads/service/Unisex_Salon_Petcare.webp',
+    shortDescription: 'Haircuts, Styling, Bridal & Spa',
+    priority: '5',
+  },
+  {
+    _id: '69524f4a57bb211ca094e5e6-pet',
+    serviceId: '69524f4a57bb211ca094e5e6',
+    segmentKey: 'pet_care',
+    name: 'Pet Care & Salons',
+    image: 'uploads/service/Unisex_Salon_Petcare.webp',
+    shortDescription: 'Pet Grooming, Boarding, Daycare & Walking',
+    priority: '6',
+  },
+  {
+    _id: '695250aa57bb211ca094e5fd',
+    segmentKey: 'religious_services',
+    name: 'Religious Services',
+    image: 'uploads/service/Pooja_Services.webp',
+    shortDescription: 'Puja, Pandit & Vedic Ceremonies',
+    priority: '7',
   },
 ];
 
@@ -318,28 +374,56 @@ export function HeroSection() {
         const data = await response.json();
 
         if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          const expanded = [];
+          for (const item of data.data) {
+            const id = String(item._id || '');
+            if (id === '69524f4a57bb211ca094e5e6') {
+              // Expose Unisex Salons and Pet Care & Salons as independent homepage marketplaces
+              expanded.push({
+                ...item,
+                segmentKey: 'unisex_salons',
+                name: 'Unisex Salons',
+                shortDescription: 'Haircuts, Styling, Bridal & Spa',
+              });
+              expanded.push({
+                ...item,
+                _id: '69524f4a57bb211ca094e5e6-pet',
+                serviceId: '69524f4a57bb211ca094e5e6',
+                segmentKey: 'pet_care',
+                name: 'Pet Care & Salons',
+                shortDescription: 'Pet Grooming, Boarding, Daycare & Walking',
+              });
+            } else {
+              expanded.push(item);
+            }
+          }
+
           const adminPriorityMap = {
             '683daaa8f261c1548bdf7442': 1, // Appliance Service
-            '69524fb157bb211ca094e5ee': 2, // PG & Hostels
-            '6a7db000a9d92694336007a0': 3, // Sell & Buy
-            '695250aa57bb211ca094e5fd': 4, // Religious Services
-            '69524f4a57bb211ca094e5e6': 5, // Unisex & Pet Saloons
+            '6a7db000a9d92694336007a0': 2, // Sell & Buy
+            '6b11aaf4f1dcdd8bce4b40c7': 3, // Old Age Homes & Elder Care
+            '69524fb157bb211ca094e5ee': 4, // PG & Hostels
+            '69524f4a57bb211ca094e5e6': 5, // Unisex Salons
+            '69524f4a57bb211ca094e5e6-pet': 6, // Pet Care & Salons
+            '695250aa57bb211ca094e5fd': 7, // Religious Services
           };
 
-          const sorted = [...data.data].sort((a, b) => {
+          const sorted = expanded.sort((a, b) => {
             const getPriority = (item) => {
+              const id = String(item._id || '');
+              if (adminPriorityMap[id] !== undefined) return adminPriorityMap[id];
               if (item.priority !== undefined && item.priority !== null && item.priority !== '') {
                 const n = Number(item.priority);
                 if (!isNaN(n)) return n;
               }
-              const id = String(item._id || '');
-              if (adminPriorityMap[id] !== undefined) return adminPriorityMap[id];
               const name = (item.name || '').toUpperCase();
               if (name.includes('APPLIANCE')) return 1;
-              if (name.includes('PG') || name.includes('HOSTEL')) return 2;
-              if (name.includes('SELL') || name.includes('BUY')) return 3;
-              if (name.includes('RELIGIOUS') || name.includes('POOJA')) return 4;
-              if (name.includes('SPA') || name.includes('SALOON') || name.includes('SALON') || name.includes('UNISEX') || name.includes('PET')) return 5;
+              if (name.includes('SELL') || name.includes('BUY')) return 2;
+              if (name.includes('ELDER') || name.includes('OLD AGE')) return 3;
+              if (name.includes('PG') || name.includes('HOSTEL')) return 4;
+              if (name.includes('PET')) return 6;
+              if (name.includes('SPA') || name.includes('SALON') || name.includes('SALOON') || name.includes('UNISEX')) return 5;
+              if (name.includes('RELIGIOUS') || name.includes('POOJA')) return 7;
               return 999;
             };
 

@@ -169,12 +169,16 @@ export function Header({ theme = {}, navItems = [] }) {
       const href = item.href;
       if (href === '/appliances' || href === `/${serviceSlugs.appliances}`) {
         serviceData = { id: '683daaa8f261c1548bdf7442', name: 'Appliance Service', servicetypeName: 'SERVICES' };
+      } else if (href === '/old-age-homes-elder-care') {
+        serviceData = { id: '6b11aaf4f1dcdd8bce4b40c7', name: 'Old Age Homes & Elder Care', segmentKey: 'elder_care', servicetypeName: 'Old Age Homes & Elder Care' };
+      } else if (href === '/pet-care') {
+        serviceData = { id: '69524f4a57bb211ca094e5e6', name: 'Pet Care & Salons', segmentKey: 'pet_care', servicetypeName: 'Pet Care & Salons' };
       } else if (href === '/religious-services' || href === `/${serviceSlugs.religious}`) {
-        serviceData = { id: '695250aa57bb211ca094e5fd', name: 'Religious Services', servicetypeName: 'Religious Services' };
+        serviceData = { id: '695250aa57bb211ca094e5fd', name: 'Religious Services', segmentKey: 'religious_services', servicetypeName: 'Religious Services' };
       } else if (href === '/spa-salon' || href === `/${serviceSlugs.spa}`) {
-        serviceData = { id: '69524f4a57bb211ca094e5e6', name: 'Spa Saloons', servicetypeName: 'Spa Saloons' };
+        serviceData = { id: '69524f4a57bb211ca094e5e6', name: 'Unisex Salons', segmentKey: 'unisex_salons', servicetypeName: 'Unisex Salons' };
       } else if (href === '/pghostels' || href === `/${serviceSlugs.pg}`) {
-        serviceData = { id: '69524fb157bb211ca094e5ee', name: 'PG Hostels', servicetypeName: 'PG Hostels' };
+        serviceData = { id: '69524fb157bb211ca094e5ee', name: 'PG Hostels', segmentKey: 'pg_hostels', servicetypeName: 'PG Hostels' };
       }
     }
 

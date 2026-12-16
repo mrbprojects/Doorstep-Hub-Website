@@ -10,6 +10,11 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocationContext } from '@/context/LocationContext';
 import { useGlobalSettings } from '@/context/GlobalSettingsContext';
 import { API_BASE_URL } from '@/config/env';
+import {
+  resolveCategoryPath,
+  resolveSubcategoryPath,
+  resolveVerticalLandingPath,
+} from '@/lib/resolveProfessionalWebsiteRoute';
 
 const footerLinks = {
 
@@ -344,45 +349,34 @@ export function Footer({ theme = {} }) {
   // Used for SUBCATEGORY item links (shows services inside the subcategory)
   const getProfessionalLink = (serviceName, sub) => {
     if (!sub) return '#';
-    const slug = sub.slug || sub._id;
-    const lowerService = (serviceName || '').toLowerCase();
-
-    if (lowerService.includes('spa') || lowerService.includes('salon') || lowerService.includes('saloon') || lowerService.includes('unisex') || lowerService.includes('pet')) {
-      return `/${serviceSlugs.spa}/${slug}`;
-    }
-    if (lowerService.includes('pg') || lowerService.includes('hostel')) {
-      return `/${serviceSlugs.pg}/${slug}`;
-    }
-    if (lowerService.includes('religious')) {
-      return `/${serviceSlugs.religious}/${slug}`;
-    }
-    return '#';
+    return (
+      resolveSubcategoryPath({
+        serviceName,
+        subcategoryId: sub._id,
+        subcategorySlug: sub.slug,
+        subcategoryName: sub.name,
+        categoryName: sub.categoryName,
+        slug: sub.slug || sub._id,
+      }) || '#'
+    );
   };
 
   // Used for CATEGORY heading links (shows subcategories to pick from)
   const getProfessionalCategoryLink = (serviceName, category) => {
     if (!category) return '#';
-    const slug = category.slug || category._id;
-    const lowerService = (serviceName || '').toLowerCase();
-
-    if (lowerService.includes('spa') || lowerService.includes('salon') || lowerService.includes('saloon') || lowerService.includes('unisex') || lowerService.includes('pet')) {
-      return `/${serviceSlugs.spa}/${slug}`;
-    }
-    if (lowerService.includes('pg') || lowerService.includes('hostel')) {
-      return `/${serviceSlugs.pg}/${slug}`;
-    }
-    if (lowerService.includes('religious')) {
-      return `/${serviceSlugs.religious}/${slug}`;
-    }
-    return '#';
+    return (
+      resolveCategoryPath({
+        serviceName,
+        categoryId: category._id,
+        categorySlug: category.slug,
+        categoryName: category.name,
+        slug: category.slug || category._id,
+      }) || '#'
+    );
   };
 
   const getProfessionalServiceHomeLink = (serviceName) => {
-    const lowerService = serviceName.toLowerCase();
-    if (lowerService.includes('spa') || lowerService.includes('salon') || lowerService.includes('saloon') || lowerService.includes('unisex') || lowerService.includes('pet')) return `/${serviceSlugs.spa}`;
-    if (lowerService.includes('pg') || lowerService.includes('hostel')) return `/${serviceSlugs.pg}`;
-    if (lowerService.includes('religious')) return `/${serviceSlugs.religious}`;
-    return '#';
+    return resolveVerticalLandingPath({ serviceName }) || '#';
   };
 
   return (

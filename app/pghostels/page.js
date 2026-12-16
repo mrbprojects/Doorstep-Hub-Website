@@ -18,6 +18,11 @@ import {
 } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import {
+  HonestEmptyState,
+  useVerticalCity,
+  VerticalCatalogBrowser,
+} from '@/components/professional/VerticalCatalogBrowser';
+import {
   getCustomerToken,
   ListYourBusinessModal,
   ProMarketplaceNav,
@@ -36,9 +41,9 @@ const PG_SEGMENTS = [
 
 const SHARING_FILTERS = ['All', 'Single Sharing', '2 Sharing', '3 Sharing', 'Dormitory'];
 
-export default function PGHostelsPage() {
+export default function PGHostelsPage({ initialSlug = '' }) {
   const { saved, toggleSave, isSaved } = useSavedBusinesses();
-  const [city, setCity] = useState('Hyderabad');
+  const [city, setCity] = useVerticalCity();
   const [searchQuery, setSearchQuery] = useState('');
   const [segmentTab, setSegmentTab] = useState('all');
   const [sharingType, setSharingType] = useState('All');
@@ -280,6 +285,17 @@ export default function PGHostelsPage() {
 
         {/* Listings */}
         <section className="lg:col-span-3 space-y-4">
+          <VerticalCatalogBrowser
+            serviceId="69524fb157bb211ca094e5ee"
+            segmentKey="pg_hostels"
+            initialSlug={initialSlug}
+            accentClass="bg-[#1E40AF] text-white border-[#1E40AF]"
+            onSelectFilter={({ category, subcategory }) => {
+              if (subcategory?.name) setSearchQuery(subcategory.name);
+              else if (category?.name) setSearchQuery(category.name);
+              else setSearchQuery('');
+            }}
+          />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-bold text-gray-700">
               {loading ? 'Searching verified PG properties...' : `${filtered.length} Verified PG & Hostel ${filtered.length === 1 ? 'Property' : 'Properties'} in ${city}`}
@@ -296,12 +312,14 @@ export default function PGHostelsPage() {
               {[1, 2].map((n) => <div key={n} className="h-56 rounded-2xl bg-white animate-pulse border border-blue-100" />)}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-blue-100 p-8 text-center space-y-3">
-              <Building2 className="w-10 h-10 text-[#1E40AF] mx-auto" />
-              <h3 className="font-bold text-lg">No matching PG properties found</h3>
-              <p className="text-sm text-gray-600">Try clearing filters or submit a free Request Assistance form so our team finds matching verified stays.</p>
-              <button type="button" onClick={() => setAssistOpen(true)} className="px-4 py-2 rounded-xl bg-[#1E40AF] text-white text-sm font-bold">Request PG Assistance</button>
-            </div>
+            <HonestEmptyState
+              city={city}
+              verticalLabel="PG & Hostels"
+              onChangeCity={() => setCity(city === 'Hyderabad' ? 'Bengaluru' : 'Hyderabad')}
+              onExploreOtherCategories={() => { setSegmentTab('all'); setSharingType('All'); setSearchQuery(''); }}
+              onRequestAssistance={() => setAssistOpen(true)}
+              onListBusiness={() => setListOpen(true)}
+            />
           ) : (
             <div className="space-y-4">
               {filtered.map((prop) => {

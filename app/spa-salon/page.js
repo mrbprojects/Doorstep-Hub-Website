@@ -16,6 +16,11 @@ import {
 } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import {
+  HonestEmptyState,
+  useVerticalCity,
+  VerticalCatalogBrowser,
+} from '@/components/professional/VerticalCatalogBrowser';
+import {
   getCustomerToken,
   ListYourBusinessModal,
   ProMarketplaceNav,
@@ -25,9 +30,9 @@ import {
 
 const SALON_TABS = ['All Services', 'Hair', 'Beauty & Facial', 'Bridal & Groom', 'Grooming Packages'];
 
-export default function SpaSalonPage() {
+export default function SpaSalonPage({ initialSlug = '' }) {
   const { saved, toggleSave, isSaved } = useSavedBusinesses();
-  const [city, setCity] = useState('Hyderabad');
+  const [city, setCity] = useVerticalCity();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('All Services');
   const [loading, setLoading] = useState(true);
@@ -186,6 +191,17 @@ export default function SpaSalonPage() {
       </section>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <VerticalCatalogBrowser
+          serviceId="69524f4a57bb211ca094e5e6"
+          segmentKey="unisex_salons"
+          initialSlug={initialSlug}
+          accentClass="bg-[#831843] text-white border-[#831843]"
+          onSelectFilter={({ category, subcategory }) => {
+            if (subcategory?.name) setSearchQuery(subcategory.name);
+            else if (category?.name) setSearchQuery(category.name);
+            else setSearchQuery('');
+          }}
+        />
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold text-gray-700">
             {loading ? 'Loading verified salons...' : `${filtered.length} Verified Unisex ${filtered.length === 1 ? 'Salon' : 'Salons'} in ${city}`}
@@ -197,11 +213,14 @@ export default function SpaSalonPage() {
             {[1, 2].map((n) => <div key={n} className="h-52 rounded-2xl bg-white animate-pulse border border-pink-100" />)}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-pink-100 p-8 text-center space-y-3">
-            <Scissors className="w-10 h-10 text-[#831843] mx-auto" />
-            <h3 className="font-bold text-lg">No salons matched in {city}</h3>
-            <button type="button" onClick={() => setAssistOpen(true)} className="px-4 py-2 rounded-xl bg-[#831843] text-white text-sm font-bold">Request Salon Assistance</button>
-          </div>
+          <HonestEmptyState
+            city={city}
+            verticalLabel="Unisex Salons"
+            onChangeCity={() => setCity(city === 'Hyderabad' ? 'Bengaluru' : 'Hyderabad')}
+            onExploreOtherCategories={() => { setActiveTab('All Services'); setSearchQuery(''); }}
+            onRequestAssistance={() => setAssistOpen(true)}
+            onListBusiness={() => setListOpen(true)}
+          />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {filtered.map((salon) => {

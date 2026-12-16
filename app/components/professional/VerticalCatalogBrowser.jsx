@@ -1,0 +1,307 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { MapPin, RefreshCw, Search, Sparkles } from 'lucide-react';
+import { PRO_API_BASE } from '@/lib/proApiBase';
+import { useLocationContext } from '@/context/LocationContext';
+
+export const MAJOR_CITIES = [
+  'Hyderabad',
+  'Bengaluru',
+  'Chennai',
+  'Vijayawada',
+  'Visakhapatnam',
+  'Mumbai',
+  'Pune',
+];
+
+function normalizeCityName(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^bangalore$/i.test(s)) return 'Bengaluru';
+  if (/^vizag$/i.test(s)) return 'Visakhapatnam';
+  return s;
+}
+
+export function useVerticalCity(initialCityParam = '') {
+  const { location, setCityLocation } = useLocationContext() || {};
+  const [city, setCityState] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const qs = new URLSearchParams(window.location.search);
+      const qCity = normalizeCityName(qs.get('city'));
+      if (qCity) return qCity;
+    }
+    const fromParam = normalizeCityName(initialCityParam);
+    if (fromParam) return fromParam;
+    const fromCtx = normalizeCityName(location?.city);
+    if (fromCtx) return fromCtx;
+    return 'Hyderabad';
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const qs = new URLSearchParams(window.location.search);
+    const qCity = normalizeCityName(qs.get('city'));
+    if (qCity && qCity !== city) {
+      setCityState(qCity);
+      return;
+    }
+    if (!qCity && location?.city) {
+      const ctxCity = normalizeCityName(location.city);
+      if (ctxCity && ctxCity !== city) {
+        setCityState(ctxCity);
+      }
+    }
+  }, [location?.city]);
+
+  const updateCity = (nextCity) => {
+    const normalized = normalizeCityName(nextCity) || 'Hyderabad';
+    setCityState(normalized);
+    try {
+      setCityLocation?.(normalized);
+    } catch {}
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('city', normalized);
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
+
+  return [city, updateCity];
+}
+
+export function VerticalCatalogBrowser({
+  serviceId,
+  segmentKey,
+  initialSlug = '',
+  accentClass = 'bg-[#037166] text-white border-[#037166]',
+  onSelectFilter,
+}) {
+  const [categories, setCategories] = useState([]);
+  const [subcategories, setSubcategories] = useState([]);
+  const [selectedCatId, setSelectedCatId] = useState('all');
+  const [selectedSubId, setSelectedSubId] = useState('all');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(
+          `${PRO_API_BASE}/professional/master-data/${encodeURIComponent(serviceId)}?segmentKey=${encodeURIComponent(segmentKey)}`
+        );
+        const json = await res.json();
+        if (!active) return;
+        const cats = json?.data?.categories || [];
+        const subs = json?.data?.subcategories || [];
+        setCategories(cats);
+        setSubcategories(subs);
+
+        // Match initialSlug or ?category= / ?subcategory=
+        let slugToMatch = initialSlug;
+        if (!slugToMatch && typeof window !== 'undefined') {
+          const qs = new URLSearchParams(window.location.search);
+          slugToMatch = qs.get('subcategory') || qs.get('category') || '';
+        }
+        if (slugToMatch) {
+          const matchedCat = cats.find(
+            (c) => c.slug === slugToMatch || String(c._id) === String(slugToMatch)
+          );
+          if (matchedCat) {
+            setSelectedCatId(String(matchedCat._id));
+            onSelectFilter?.({ category: matchedCat, subcategory: null });
+          } else {
+            const matchedSub = subs.find(
+              (s) => s.slug === slugToMatch || String(s._id) === String(slugToMatch)
+            );
+            if (matchedSub) {
+              setSelectedCatId(String(matchedSub.categoryId || 'all'));
+              setSelectedSubId(String(matchedSub._id));
+              const parentCat = cats.find((c) => String(c._id) === String(matchedSub.categoryId)) || null;
+              onSelectFilter?.({ category: parentCat, subcategory: matchedSub });
+            }
+          }
+        }
+      } catch {
+        if (active) {
+          setCategories([]);
+          setSubcategories([]);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [serviceId, segmentKey, initialSlug]);
+
+  const visibleSubcategories = useMemo(() => {
+    if (selectedCatId === 'all') return subcategories.slice(0, 18);
+    return subcategories.filter((s) => String(s.categoryId) === String(selectedCatId));
+  }, [subcategories, selectedCatId]);
+
+  if (loading && categories.length === 0) {
+    return (
+      <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-6 animate-pulse">
+        <div className="h-4 w-48 bg-gray-200 rounded mb-3" />
+        <div className="flex gap-2 flex-wrap">
+          <div className="h-8 w-28 bg-gray-100 rounded-full" />
+          <div className="h-8 w-32 bg-gray-100 rounded-full" />
+          <div className="h-8 w-24 bg-gray-100 rounded-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (categories.length === 0) return null;
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-6 shadow-xs">
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+          <Sparkles className="w-4 h-4 text-[#037166]" />
+          <span>Browse Categories ({categories.length}) &amp; Services ({subcategories.length})</span>
+        </div>
+        {(selectedCatId !== 'all' || selectedSubId !== 'all') && (
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCatId('all');
+              setSelectedSubId('all');
+              onSelectFilter?.({ category: null, subcategory: null });
+            }}
+            className="text-xs font-semibold text-[#037166] hover:underline flex items-center gap-1"
+          >
+            <RefreshCw className="w-3 h-3" /> Reset Category
+          </button>
+        )}
+      </div>
+
+      {/* Category Pills */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedCatId('all');
+            setSelectedSubId('all');
+            onSelectFilter?.({ category: null, subcategory: null });
+          }}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+            selectedCatId === 'all' ? accentClass : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+          }`}
+        >
+          All Categories
+        </button>
+        {categories.map((cat) => {
+          const isSelected = String(cat._id) === String(selectedCatId);
+          return (
+            <button
+              key={cat._id}
+              type="button"
+              onClick={() => {
+                setSelectedCatId(String(cat._id));
+                setSelectedSubId('all');
+                onSelectFilter?.({ category: cat, subcategory: null });
+              }}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                isSelected ? accentClass : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+              }`}
+            >
+              {cat.name}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Subcategory Chips */}
+      {visibleSubcategories.length > 0 && (
+        <div className="mt-3 pt-3 border-t border-gray-100">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">
+            Subcategories {selectedCatId !== 'all' ? `(${visibleSubcategories.length})` : `(Showing ${visibleSubcategories.length} of ${subcategories.length})`}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {visibleSubcategories.map((sub) => {
+              const isSubSelected = String(sub._id) === String(selectedSubId);
+              return (
+                <button
+                  key={sub._id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCatId(String(sub.categoryId || selectedCatId));
+                    setSelectedSubId(String(sub._id));
+                    const parentCat = categories.find((c) => String(c._id) === String(sub.categoryId)) || null;
+                    onSelectFilter?.({ category: parentCat, subcategory: sub });
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                    isSubSelected
+                      ? accentClass
+                      : 'bg-white text-gray-600 border-gray-200 hover:border-[#037166]/40 hover:text-[#037166]'
+                  }`}
+                >
+                  {sub.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function HonestEmptyState({
+  city,
+  verticalLabel,
+  onChangeCity,
+  onExploreOtherCategories,
+  onRequestAssistance,
+  onListBusiness,
+}) {
+  return (
+    <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center shadow-xs">
+      <div className="w-12 h-12 rounded-2xl bg-[#E6F4F1] text-[#037166] flex items-center justify-center mx-auto mb-3">
+        <Search className="w-6 h-6" />
+      </div>
+      <h3 className="text-lg font-bold text-gray-900">
+        No verified businesses currently available in {city || 'this area'}
+      </h3>
+      <p className="text-sm text-gray-600 max-w-md mx-auto mt-1.5">
+        We are onboarding verified {verticalLabel} partners in {city || 'your area'}. You can switch cities, explore other categories, or request personalized assistance.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button
+          type="button"
+          onClick={onChangeCity}
+          className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-800 text-xs font-semibold hover:bg-gray-50 inline-flex items-center gap-1.5"
+        >
+          <MapPin className="w-3.5 h-3.5 text-[#037166]" /> Change Location
+        </button>
+        {onExploreOtherCategories && (
+          <button
+            type="button"
+            onClick={onExploreOtherCategories}
+            className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-800 text-xs font-semibold hover:bg-gray-50"
+          >
+            Explore Other Categories
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onRequestAssistance}
+          className="px-4 py-2 rounded-xl bg-[#037166] text-white text-xs font-semibold hover:bg-[#025a51]"
+        >
+          Request Assistance
+        </button>
+        <button
+          type="button"
+          onClick={onListBusiness}
+          className="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-black"
+        >
+          List Your Business
+        </button>
+      </div>
+    </div>
+  );
+}

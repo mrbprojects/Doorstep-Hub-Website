@@ -1,0 +1,156 @@
+'use client';
+
+/**
+ * Centralised Professional Website Route Resolver
+ * Authoritative 5-vertical routing for Doorstep Hub Customer Website.
+ * Appliance Repairs (683daaa8f261c1548bdf7442) and Buy & Sell (6a7db000a9d92694336007a0)
+ * continue through their existing dedicated routes and are never altered here.
+ */
+
+export const PROFESSIONAL_VERTICAL_ROUTES = {
+  elder_care: {
+    serviceId: '6b11aaf4f1dcdd8bce4b40c7',
+    segmentKey: 'elder_care',
+    label: 'Old Age Homes & Elder Care',
+    landingPath: '/old-age-homes-elder-care',
+  },
+  pg_hostels: {
+    serviceId: '69524fb157bb211ca094e5ee',
+    segmentKey: 'pg_hostels',
+    label: 'PG & Hostels',
+    landingPath: '/pghostels',
+  },
+  unisex_salons: {
+    serviceId: '69524f4a57bb211ca094e5e6',
+    segmentKey: 'unisex_salons',
+    label: 'Unisex Salons',
+    landingPath: '/spa-salon',
+  },
+  pet_care: {
+    serviceId: '69524f4a57bb211ca094e5e6',
+    segmentKey: 'pet_care',
+    label: 'Pet Care & Salons',
+    landingPath: '/pet-care',
+  },
+  religious_services: {
+    serviceId: '695250aa57bb211ca094e5fd',
+    segmentKey: 'religious_services',
+    label: 'Religious Services',
+    landingPath: '/religious-services',
+  },
+};
+
+const PET_CARE_KEYWORDS_RE =
+  /\b(pet|pets|dog|dogs|cat|cats|puppy|kitten|kennel|boarding|daycare|pet-salon|pet-care|pet-grooming|pet-hygiene|pet-sitting|pet-walking)\b/i;
+
+export function isPetCareEntity(input = {}) {
+  const seg = String(input.segmentKey || input.businessSegmentKey || input.segment || '').toLowerCase();
+  if (seg === 'pet_care') return true;
+  if (seg === 'unisex_salons') return false;
+
+  const text = [
+    input.serviceName,
+    input.name,
+    input.categoryName,
+    input.subcategoryName,
+    input.categorySlug,
+    input.subcategorySlug,
+    input.slug,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return PET_CARE_KEYWORDS_RE.test(text);
+}
+
+export function resolveProfessionalSegment(input = {}) {
+  const seg = String(input.segmentKey || input.businessSegmentKey || input.segment || '').toLowerCase().trim();
+  if (seg && PROFESSIONAL_VERTICAL_ROUTES[seg]) return seg;
+
+  const sid = String(input.serviceId || input._id || '').trim();
+  if (sid === PROFESSIONAL_VERTICAL_ROUTES.elder_care.serviceId) return 'elder_care';
+  if (sid === PROFESSIONAL_VERTICAL_ROUTES.pg_hostels.serviceId) return 'pg_hostels';
+  if (sid === PROFESSIONAL_VERTICAL_ROUTES.religious_services.serviceId) return 'religious_services';
+  if (sid === PROFESSIONAL_VERTICAL_ROUTES.unisex_salons.serviceId) {
+    return isPetCareEntity(input) ? 'pet_care' : 'unisex_salons';
+  }
+
+  const text = [
+    input.serviceSlug,
+    input.serviceName,
+    input.name,
+    input.categoryName,
+    input.categorySlug,
+    input.slug,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  if (text.includes('elder') || text.includes('old age') || text.includes('old-age') || text.includes('senior living')) {
+    return 'elder_care';
+  }
+  if (text.includes('pg') || text.includes('hostel') || text.includes('co-living') || text.includes('dormitory')) {
+    return 'pg_hostels';
+  }
+  if (text.includes('religious') || text.includes('pooja') || text.includes('puja') || text.includes('pandit') || text.includes('homam')) {
+    return 'religious_services';
+  }
+  if (isPetCareEntity(input)) {
+    return 'pet_care';
+  }
+  if (text.includes('spa') || text.includes('salon') || text.includes('saloon') || text.includes('unisex') || text.includes('bridal')) {
+    return 'unisex_salons';
+  }
+  return null;
+}
+
+export function withCityQuery(path, city) {
+  if (!path || !city) return path;
+  const cleanCity = String(city).trim();
+  if (!cleanCity) return path;
+  const sep = path.includes('?') ? '&' : '?';
+  return `${path}${sep}city=${encodeURIComponent(cleanCity)}`;
+}
+
+export function resolveVerticalLandingPath(input = {}, options = {}) {
+  const seg = resolveProfessionalSegment(input);
+  const base = seg ? PROFESSIONAL_VERTICAL_ROUTES[seg].landingPath : null;
+  if (!base) return null;
+  return options.city ? withCityQuery(base, options.city) : base;
+}
+
+export function resolveCategoryPath(input = {}, options = {}) {
+  const seg = resolveProfessionalSegment(input);
+  if (!seg) return null;
+  const base = PROFESSIONAL_VERTICAL_ROUTES[seg].landingPath;
+  const catSlug = input.categorySlug || input.slug || input.categoryId || '';
+  if (!catSlug) return options.city ? withCityQuery(base, options.city) : base;
+
+  const target =
+    seg === 'elder_care'
+      ? `${base}/category/${encodeURIComponent(catSlug)}`
+      : `${base}/${encodeURIComponent(catSlug)}`;
+  return options.city ? withCityQuery(target, options.city) : target;
+}
+
+export function resolveSubcategoryPath(input = {}, options = {}) {
+  const seg = resolveProfessionalSegment(input);
+  if (!seg) return null;
+  const base = PROFESSIONAL_VERTICAL_ROUTES[seg].landingPath;
+  const subSlug = input.subcategorySlug || input.slug || input.subcategoryId || '';
+  if (!subSlug) return resolveCategoryPath(input, options);
+
+  const target =
+    seg === 'elder_care'
+      ? `${base}?subcategory=${encodeURIComponent(subSlug)}`
+      : `${base}/${encodeURIComponent(subSlug)}`;
+  return options.city ? withCityQuery(target, options.city) : target;
+}
+
+export function resolveProviderPath(input = {}, options = {}) {
+  const providerSlug = input.providerSlug || input.slug || input._id;
+  if (!providerSlug) return resolveVerticalLandingPath(input, options);
+  const base = `/b/${encodeURIComponent(providerSlug)}`;
+  return options.city ? withCityQuery(base, options.city) : base;
+}

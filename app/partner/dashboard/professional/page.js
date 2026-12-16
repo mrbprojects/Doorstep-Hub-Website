@@ -325,6 +325,44 @@ export default function ProfessionalPartnerWebDashboard() {
               </span>
             </div>
 
+            {/* COMMON CORPORATE READINESS, TRIAL & QUICK ACTIONS (ALL 5 VERTICALS) */}
+            {token && (
+              <div className="mb-5 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-[11px] font-semibold text-slate-500">Profile &amp; Business Readiness</div>
+                    <div className="text-lg font-extrabold text-slate-900 mt-0.5">{dashboardData?.profileCompletion?.percentage ?? 80}% Complete</div>
+                    <div className="text-[11px] text-[#037166] font-semibold mt-0.5">{dashboardData?.businessReadiness?.state || 'Ready for Operations'}</div>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-bold text-slate-900">{subscriptionData?.subscription?.planName || 'Professional Business Plan • 90-Day Free Trial'}</div>
+                      <div className="text-xs text-slate-600 mt-0.5">0% Commission • ₹0 Customer Fee • Direct Partner Collections</div>
+                    </div>
+                    <a href="/partner/dashboard/professional/subscription" className="px-3.5 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold hover:bg-[#025a51]">
+                      Manage Subscription
+                    </a>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    ['Add Customer', '/partner/dashboard/professional/customers'],
+                    ['Create Enquiry', '/partner/dashboard/professional/enquiries'],
+                    ['Schedule Booking', '/partner/dashboard/professional/calendar'],
+                    ['Add Service', '/partner/dashboard/professional/services'],
+                    ['Generate Invoice', '/partner/dashboard/professional/invoices'],
+                    ['Record Expense', '/partner/dashboard/professional/expenses'],
+                    ['Grow My Business', '/partner/dashboard/professional/growth'],
+                    ['View Reports', '/partner/dashboard/professional/reports'],
+                  ].map(([label, href]) => (
+                    <a key={label} href={href} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:border-[#037166] hover:text-[#037166]">
+                      {label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* PG & HOSTELS INTERACTIVE WORKSPACE */}
             {token && verticalKey === 'pg_hostels' && (
               <div className="space-y-6">

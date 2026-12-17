@@ -17,8 +17,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useProviderAuth } from '@/context/ProviderAuthContext';
+import { PRO_API_BASE, proFetchJson } from '@/lib/proApiBase';
 
-const API_BASE = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified';
+const API_BASE = PRO_API_BASE;
 
 const VERTICAL_META = {
   elder_care: {
@@ -60,6 +61,7 @@ export default function ProfessionalPartnerWebDashboard() {
   const [tasksData, setTasksData] = useState([]);
   const [subscriptionData, setSubscriptionData] = useState(null);
   const [growthData, setGrowthData] = useState(null);
+  const [readinessData, setReadinessData] = useState(null);
   const [actionMsg, setActionMsg] = useState('');
 
   // PG Form States
@@ -97,19 +99,23 @@ export default function ProfessionalPartnerWebDashboard() {
     }
     setBizLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/my-businesses`, { headers: { Authorization: `Bearer ${effectiveToken}` } });
-      const json = await res.json().catch(() => null);
+      const { json } = await proFetchJson('/my-businesses', {
+        headers: { Authorization: `Bearer ${effectiveToken}` },
+      });
       const list = json?.success && Array.isArray(json?.data?.businesses) ? json.data.businesses : [];
       setBusinesses(list);
-      if (list.length && !list.some((b) => b.providerId === selectedProviderId)) {
-        setSelectedProviderId(list[0].providerId);
-      }
+      setSelectedProviderId((prev) => {
+        if (list.length && (!prev || !list.some((b) => b.providerId === prev))) {
+          return list[0].providerId;
+        }
+        return prev;
+      });
     } catch {
       setBusinesses([]);
     } finally {
       setBizLoading(false);
     }
-  }, [effectiveToken, selectedProviderId]);
+  }, [effectiveToken]);
 
   useEffect(() => { fetchAuthorizedBusinesses(); }, [fetchAuthorizedBusinesses]);
 
@@ -146,17 +152,19 @@ export default function ProfessionalPartnerWebDashboard() {
         : verticalKey === 'pet_care' ? `${API_BASE}/pet-care/dashboard`
         : `${API_BASE}/religious-services/dashboard`;
 
-      const [dashRes, tasksRes, subRes, growthRes] = await Promise.all([
-        fetch(dashEndpoint, { headers }).then((r) => r.json()).catch(() => null),
-        fetch(`${API_BASE}/professional-notifications/tasks/today`, { headers }).then((r) => r.json()).catch(() => null),
-        fetch(`${API_BASE}/professional-subscriptions/overview`, { headers }).then((r) => r.json()).catch(() => null),
-        fetch(`${API_BASE}/professional-growth/dashboard`, { headers }).then((r) => r.json()).catch(() => null),
+      const [dashRes, tasksRes, subRes, growthRes, readinessRes] = await Promise.all([
+        proFetchJson(dashEndpoint, { headers }).then((r) => r.json).catch(() => null),
+        proFetchJson('/professional-notifications/tasks/today', { headers }).then((r) => r.json).catch(() => null),
+        proFetchJson('/professional-subscriptions/overview', { headers }).then((r) => r.json).catch(() => null),
+        proFetchJson('/professional-growth/dashboard', { headers }).then((r) => r.json).catch(() => null),
+        proFetchJson(`/professional/readiness?providerId=${encodeURIComponent(activeBusiness.providerId || '')}`, { headers }).then((r) => r.json).catch(() => null),
       ]);
 
       setDashboardData(dashRes?.success ? dashRes.data : null);
       setTasksData(tasksRes?.success && Array.isArray(tasksRes?.data?.tasks) ? tasksRes.data.tasks : []);
       setSubscriptionData(subRes?.success ? subRes.data : null);
       setGrowthData(growthRes?.success ? growthRes.data : null);
+      setReadinessData(readinessRes?.success ? readinessRes.data : null);
     } catch {
       setDashboardData(null);
     } finally {
@@ -313,6 +321,40 @@ export default function ProfessionalPartnerWebDashboard() {
             <div className="text-xs text-slate-500 mt-1">Trial: {subscriptionData?.currentPlan?.status || '90-Day Eligible'}</div>
           </div>
         </div>
+
+        {readinessData && (
+          <div className="bg-white p-5 rounded-xl border border-slate-200 mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Business Readiness: {readinessData.readiness?.score ?? 0}/100 • {readinessData.readiness?.readinessStatus}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {readinessData.eligible
+                    ? 'All mandatory readiness & verification requirements are satisfied.'
+                    : `Remaining to publish: ${(readinessData.reasons || []).join(' • ')}`}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/partner/dashboard/professional/profile" className="px-3 py-1.5 rounded-lg bg-[#008C80] text-white text-xs font-bold hover:bg-[#006D65]">
+                  Complete Profile
+                </Link>
+                <Link href="/partner/dashboard/professional/documents" className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                  Upload KYC
+                </Link>
+                <Link href="/partner/dashboard/professional/services" className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                  Services &amp; Pricing
+                </Link>
+                <Link href="/partner/dashboard/professional/billing-settings" className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                  Billing Settings
+                </Link>
+              </div>
+            </div>
+            <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-full bg-[#008C80] transition-all" style={{ width: `${Math.min(100, readinessData.readiness?.score ?? 0)}%` }} />
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6 space-y-5">

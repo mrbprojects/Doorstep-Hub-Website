@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { ProfessionalPortalShell } from '@/components/partner/ProfessionalPortalShell';
 import { useProviderAuth } from '@/context/ProviderAuthContext';
 
-const API_BASE = 'https://api.doorstephub.com/v1/dhubApi/service-provider/unified';
+import { PRO_API_BASE } from '@/lib/proApiBase';
+
+const API_BASE = PRO_API_BASE;
 const CATEGORIES = ['Rent', 'Electricity', 'Salaries', 'Maintenance', 'Consumables', 'Food', 'Transportation', 'Marketing', 'Equipment', 'Other'];
 
 export default function PartnerExpensesPage() {

@@ -1,5 +1,6 @@
 'use client';
 
+import { PRO_API_BASE } from '@/lib/proApiBase';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -190,7 +191,7 @@ export default function PartnerDashboardPage() {
             return;
         }
 
-        fetch('https://api.doorstephub.com/v1/dhubApi/service-provider/unified/my-businesses', {
+        fetch(`${PRO_API_BASE}/my-businesses`, {
             headers: { Authorization: `Bearer ${token}` },
         })
             .then((r) => r.json())

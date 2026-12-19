@@ -63,6 +63,8 @@ export function ProfessionalPortalShell({ title, subtitle, children }) {
   const [activeBizId, setActiveBizId] = useState('');
   const [globalSearch, setGlobalSearch] = useState('');
   const [selectedBranch, setSelectedBranch] = useState('Main Branch');
+  const [branches, setBranches] = useState([]);
+  const [activeBranchId, setActiveBranchId] = useState('');
 
   const effectiveToken =
     activeToken ||
@@ -72,14 +74,30 @@ export function ProfessionalPortalShell({ title, subtitle, children }) {
   const loadBusinesses = useCallback(async () => {
     if (!effectiveToken) return;
     try {
-      const res = await fetch(`${PRO_API_BASE}/my-businesses`, {
-        headers: { Authorization: `Bearer ${effectiveToken}` },
-      });
+      const [res, brRes] = await Promise.all([
+        fetch(`${PRO_API_BASE}/my-businesses`, {
+          headers: { Authorization: `Bearer ${effectiveToken}` },
+        }),
+        fetch(`${PRO_API_BASE}/my-businesses/branches`, {
+          headers: { Authorization: `Bearer ${effectiveToken}` },
+        }).catch(() => null),
+      ]);
       const json = await res.json().catch(() => null);
       const list = json?.data?.businesses || [];
       setBusinesses(list);
       if (list.length && !activeBizId) {
         setActiveBizId(sessionStorage.getItem('pro_active_biz_id') || list[0].providerId);
+      }
+      if (brRes) {
+        const bj = await brRes.json().catch(() => null);
+        const brList = bj?.data?.branches || [];
+        setBranches(brList);
+        if (brList.length) {
+          const savedBr = sessionStorage.getItem('pro_active_branch_id') || brList[0].branchId;
+          setActiveBranchId(savedBr);
+          const found = brList.find((x) => x.branchId === savedBr) || brList[0];
+          setSelectedBranch(found.branchName || 'Main Branch');
+        }
       }
     } catch {}
   }, [effectiveToken, activeBizId]);
@@ -87,6 +105,46 @@ export function ProfessionalPortalShell({ title, subtitle, children }) {
   useEffect(() => {
     loadBusinesses();
   }, [loadBusinesses]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const origFetch = window.fetch.bind(window);
+    window.fetch = (input, init = {}) => {
+      try {
+        const urlStr = typeof input === 'string' ? input : input?.url || '';
+        const brId = sessionStorage.getItem('pro_active_branch_id');
+        if (brId && urlStr.startsWith(PRO_API_BASE)) {
+          const headers = new Headers(init?.headers || (typeof input !== 'string' ? input?.headers : undefined) || {});
+          if (!headers.has('x-branch-id')) {
+            headers.set('x-branch-id', brId);
+          }
+          return origFetch(input, { ...init, headers });
+        }
+      } catch {}
+      return origFetch(input, init);
+    };
+    return () => {
+      window.fetch = origFetch;
+    };
+  }, []);
+
+  const handleSwitchBranch = async (branchId) => {
+    if (!effectiveToken || !branchId) return;
+    const res = await fetch(`${PRO_API_BASE}/my-businesses/switch-branch`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${effectiveToken}` },
+      body: JSON.stringify({ branchId }),
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    if (res?.success) {
+      sessionStorage.setItem('pro_active_branch_id', branchId);
+      setActiveBranchId(branchId);
+      const found = branches.find((b) => b.branchId === branchId);
+      if (found) setSelectedBranch(found.branchName || 'Main Branch');
+      window.location.reload();
+    }
+  };
 
   const activeBiz = businesses.find((b) => b.providerId === activeBizId) || businesses[0] || null;
 
@@ -169,6 +227,7 @@ export function ProfessionalPortalShell({ title, subtitle, children }) {
           onClick={() => {
             sessionStorage.removeItem('pro_scoped_token');
             sessionStorage.removeItem('pro_active_biz_id');
+            sessionStorage.removeItem('pro_active_branch_id');
             logout?.();
           }}
           className="mt-4 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100"
@@ -209,12 +268,23 @@ export function ProfessionalPortalShell({ title, subtitle, children }) {
               />
             </div>
             <select
-              value={selectedBranch}
-              onChange={(e) => setSelectedBranch(e.target.value)}
-              className="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50"
+              value={activeBranchId || selectedBranch}
+              onChange={(e) => {
+                if (branches.length > 0) handleSwitchBranch(e.target.value);
+                else setSelectedBranch(e.target.value);
+              }}
+              aria-label="Active Branch"
+              className="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 max-w-[210px]"
             >
-              <option value="Main Branch">Main Branch</option>
-              <option value="Branch 2">Branch 2</option>
+              {branches.length > 0 ? (
+                branches.map((b) => (
+                  <option key={b.branchId} value={b.branchId}>
+                    {b.branchName} ({b.branchCode})
+                  </option>
+                ))
+              ) : (
+                <option value="Main Branch">Main Branch</option>
+              )}
             </select>
             <Link
               href="/partner/dashboard/professional/invoices"

@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PawPrint } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import ProVerticalLandingShell from '@/components/professional/ProVerticalLandingShell';
 import { useVerticalCity } from '@/components/professional/VerticalCatalogBrowser';
+import { useProCategoryListing } from '@/lib/useProCategoryListing';
 import {
   getCustomerToken,
   ListYourBusinessModal,
@@ -56,13 +57,27 @@ const PET_HOW_IT_WORKS = [
   { title: 'Happy Pet Care', description: 'Get confirmation from the centre and pay directly after the service.' },
 ];
 
-export default function PetCarePage({ initialCity = '' }) {
+function PetCareInner({ initialCity = '', initialSlug = '' }) {
   const { toggleSave, isSaved } = useSavedBusinesses();
   const [city, setCity] = useVerticalCity(initialCity, '/pet-care');
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState(false);
   const [categories, setCategories] = useState([]);
   const [businesses, setBusinesses] = useState([]);
-  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const {
+    listingMode,
+    selectedCategoryId,
+    selectedCategoryName,
+    handleSelectCategory,
+    handleShowAll,
+    backToLandingHref,
+  } = useProCategoryListing({
+    basePath: '/pet-care',
+    city,
+    categories,
+    fallbackCategories: FALLBACK_CATEGORIES,
+    initialSlug,
+  });
   const [activeFilters, setActiveFilters] = useState([]);
   const [savedPets, setSavedPets] = useState([]);
   const [selectedPetId, setSelectedPetId] = useState('');
@@ -89,12 +104,14 @@ export default function PetCarePage({ initialCity = '' }) {
 
   const loadMarketplace = useCallback(async () => {
     setLoading(true);
+    setApiError(false);
     try {
       const qs = new URLSearchParams({ city, platform: 'website' });
       if (selectedCategoryId && !FALLBACK_CATEGORIES.some((f) => f._id === selectedCategoryId)) {
         qs.set('categoryId', selectedCategoryId);
       }
       const res = await fetch(`${PRO_API_BASE}/public/professional/marketplace/pet_care?${qs.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       if (json?.success && json.data) {
         const cats = (json.data.categories || []).map((c) => ({
@@ -108,7 +125,8 @@ export default function PetCarePage({ initialCity = '' }) {
         setBusinesses([]);
       }
     } catch {
-      setCategories(FALLBACK_CATEGORIES);
+      setApiError(true);
+      setCategories((prev) => (prev.length > 0 ? prev : FALLBACK_CATEGORIES));
       setBusinesses([]);
     } finally {
       setLoading(false);
@@ -164,7 +182,13 @@ export default function PetCarePage({ initialCity = '' }) {
         categoriesSubtitle="Find trusted pet salons, dog & cat grooming, boarding, daycare, walking, spa hygiene and pet transportation."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
-        onSelectCategory={setSelectedCategoryId}
+        selectedCategoryName={selectedCategoryName}
+        onSelectCategory={handleSelectCategory}
+        onShowAll={handleShowAll}
+        listingMode={listingMode}
+        backToLandingHref={backToLandingHref}
+        apiError={apiError}
+        onRetry={loadMarketplace}
         howItWorksTitle="How pet care booking works"
         howItWorksSteps={PET_HOW_IT_WORKS}
         canonicalPath="/pet-care"
@@ -173,7 +197,7 @@ export default function PetCarePage({ initialCity = '' }) {
         filterChips={PET_FILTERS}
         activeFilters={activeFilters}
         onToggleFilter={(k) => setActiveFilters((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}
-        onResetFilters={() => { setActiveFilters([]); setSelectedCategoryId(''); }}
+        onResetFilters={() => { setActiveFilters([]); handleShowAll(); }}
         loading={loading}
         businesses={businesses}
         isSaved={isSaved}
@@ -213,5 +237,13 @@ export default function PetCarePage({ initialCity = '' }) {
         city={city}
       />
     </>
+  );
+}
+
+export default function PetCarePage(props) {
+  return (
+    <Suspense fallback={null}>
+      <PetCareInner {...props} />
+    </Suspense>
   );
 }

@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Flame } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import ProVerticalLandingShell from '@/components/professional/ProVerticalLandingShell';
 import { useVerticalCity } from '@/components/professional/VerticalCatalogBrowser';
+import { useProCategoryListing } from '@/lib/useProCategoryListing';
 import {
   ListYourBusinessModal,
   RequestAssistanceModal,
@@ -54,13 +55,27 @@ const RELIGIOUS_HOW_IT_WORKS = [
   { title: 'Sacred Performance', description: 'Receive pandit confirmation and pay transparent dakshina directly.' },
 ];
 
-export default function ReligiousServicesPage({ initialCity = '' }) {
+function ReligiousServicesInner({ initialCity = '', initialSlug = '' }) {
   const { toggleSave, isSaved } = useSavedBusinesses();
   const [city, setCity] = useVerticalCity(initialCity, '/religious-services');
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState(false);
   const [categories, setCategories] = useState([]);
   const [businesses, setBusinesses] = useState([]);
-  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const {
+    listingMode,
+    selectedCategoryId,
+    selectedCategoryName,
+    handleSelectCategory,
+    handleShowAll,
+    backToLandingHref,
+  } = useProCategoryListing({
+    basePath: '/religious-services',
+    city,
+    categories,
+    fallbackCategories: FALLBACK_CATEGORIES,
+    initialSlug,
+  });
   const [activeFilters, setActiveFilters] = useState([]);
   const [language, setLanguage] = useState('');
   const [assistOpen, setAssistOpen] = useState(false);
@@ -68,12 +83,14 @@ export default function ReligiousServicesPage({ initialCity = '' }) {
 
   const loadMarketplace = useCallback(async () => {
     setLoading(true);
+    setApiError(false);
     try {
       const qs = new URLSearchParams({ city, platform: 'website' });
       if (selectedCategoryId && !FALLBACK_CATEGORIES.some((f) => f._id === selectedCategoryId)) {
         qs.set('categoryId', selectedCategoryId);
       }
       const res = await fetch(`${PRO_API_BASE}/public/professional/marketplace/religious_services?${qs.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       if (json?.success && json.data) {
         const cats = (json.data.categories || []).map((c) => ({
@@ -87,7 +104,8 @@ export default function ReligiousServicesPage({ initialCity = '' }) {
         setBusinesses([]);
       }
     } catch {
-      setCategories(FALLBACK_CATEGORIES);
+      setApiError(true);
+      setCategories((prev) => (prev.length > 0 ? prev : FALLBACK_CATEGORIES));
       setBusinesses([]);
     } finally {
       setLoading(false);
@@ -131,7 +149,13 @@ export default function ReligiousServicesPage({ initialCity = '' }) {
         categoriesSubtitle="Book experienced pandits for daily poojas, astrology consultations, griha pravesh, vivah and homam ceremonies."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
-        onSelectCategory={setSelectedCategoryId}
+        selectedCategoryName={selectedCategoryName}
+        onSelectCategory={handleSelectCategory}
+        onShowAll={handleShowAll}
+        listingMode={listingMode}
+        backToLandingHref={backToLandingHref}
+        apiError={apiError}
+        onRetry={loadMarketplace}
         howItWorksTitle="How pandit & pooja booking works"
         howItWorksSteps={RELIGIOUS_HOW_IT_WORKS}
         canonicalPath="/religious-services"
@@ -140,7 +164,7 @@ export default function ReligiousServicesPage({ initialCity = '' }) {
         filterChips={RELIGIOUS_FILTERS}
         activeFilters={activeFilters}
         onToggleFilter={(k) => setActiveFilters((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}
-        onResetFilters={() => { setActiveFilters([]); setSelectedCategoryId(''); setLanguage(''); }}
+        onResetFilters={() => { setActiveFilters([]); setLanguage(''); handleShowAll(); }}
         loading={loading}
         businesses={businesses}
         isSaved={isSaved}
@@ -172,5 +196,13 @@ export default function ReligiousServicesPage({ initialCity = '' }) {
         city={city}
       />
     </>
+  );
+}
+
+export default function ReligiousServicesPage(props) {
+  return (
+    <Suspense fallback={null}>
+      <ReligiousServicesInner {...props} />
+    </Suspense>
   );
 }

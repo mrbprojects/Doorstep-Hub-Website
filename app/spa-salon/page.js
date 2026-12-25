@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Scissors } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import ProVerticalLandingShell from '@/components/professional/ProVerticalLandingShell';
 import { useVerticalCity } from '@/components/professional/VerticalCatalogBrowser';
+import { useProCategoryListing } from '@/lib/useProCategoryListing';
 import {
   ListYourBusinessModal,
   RequestAssistanceModal,
@@ -54,25 +55,41 @@ const SALON_HOW_IT_WORKS = [
   { title: 'Pay at the Salon', description: 'Receive instant confirmation and pay directly at the salon with ₹0 platform fee.' },
 ];
 
-export default function SpaSalonPage({ initialCity = '' }) {
+function SpaSalonInner({ initialCity = '', initialSlug = '' }) {
   const { toggleSave, isSaved } = useSavedBusinesses();
   const [city, setCity] = useVerticalCity(initialCity, '/spa-salon');
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState(false);
   const [categories, setCategories] = useState([]);
   const [businesses, setBusinesses] = useState([]);
-  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const {
+    listingMode,
+    selectedCategoryId,
+    selectedCategoryName,
+    handleSelectCategory,
+    handleShowAll,
+    backToLandingHref,
+  } = useProCategoryListing({
+    basePath: '/spa-salon',
+    city,
+    categories,
+    fallbackCategories: FALLBACK_CATEGORIES,
+    initialSlug,
+  });
   const [activeFilters, setActiveFilters] = useState([]);
   const [assistOpen, setAssistOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
 
   const loadMarketplace = useCallback(async () => {
     setLoading(true);
+    setApiError(false);
     try {
       const qs = new URLSearchParams({ city, platform: 'website' });
       if (selectedCategoryId && !FALLBACK_CATEGORIES.some((f) => f._id === selectedCategoryId)) {
         qs.set('categoryId', selectedCategoryId);
       }
       const res = await fetch(`${PRO_API_BASE}/public/professional/marketplace/unisex_salons?${qs.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       if (json?.success && json.data) {
         const cats = (json.data.categories || []).map((c) => ({
@@ -86,7 +103,8 @@ export default function SpaSalonPage({ initialCity = '' }) {
         setBusinesses([]);
       }
     } catch {
-      setCategories(FALLBACK_CATEGORIES);
+      setApiError(true);
+      setCategories((prev) => (prev.length > 0 ? prev : FALLBACK_CATEGORIES));
       setBusinesses([]);
     } finally {
       setLoading(false);
@@ -115,7 +133,13 @@ export default function SpaSalonPage({ initialCity = '' }) {
         categoriesSubtitle="Browse hair styling, skin care, bridal makeup, beard grooming and beauty treatments at verified partner salons."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
-        onSelectCategory={setSelectedCategoryId}
+        selectedCategoryName={selectedCategoryName}
+        onSelectCategory={handleSelectCategory}
+        onShowAll={handleShowAll}
+        listingMode={listingMode}
+        backToLandingHref={backToLandingHref}
+        apiError={apiError}
+        onRetry={loadMarketplace}
         howItWorksTitle="How salon appointment booking works"
         howItWorksSteps={SALON_HOW_IT_WORKS}
         canonicalPath="/spa-salon"
@@ -124,7 +148,7 @@ export default function SpaSalonPage({ initialCity = '' }) {
         filterChips={SALON_FILTERS}
         activeFilters={activeFilters}
         onToggleFilter={(k) => setActiveFilters((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}
-        onResetFilters={() => { setActiveFilters([]); setSelectedCategoryId(''); }}
+        onResetFilters={() => { setActiveFilters([]); handleShowAll(); }}
         loading={loading}
         businesses={businesses}
         isSaved={isSaved}
@@ -156,5 +180,13 @@ export default function SpaSalonPage({ initialCity = '' }) {
         city={city}
       />
     </>
+  );
+}
+
+export default function SpaSalonPage(props) {
+  return (
+    <Suspense fallback={null}>
+      <SpaSalonInner {...props} />
+    </Suspense>
   );
 }

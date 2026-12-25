@@ -14,6 +14,7 @@ export default function ProfessionalCategorySection({
   categoriesSubtitle = '',
   selectedCategoryId = '',
   onSelectCategory,
+  onShowAll,
   fallbackHeroImage,
 }) {
   if (!categories || categories.length === 0) return null;
@@ -22,6 +23,7 @@ export default function ProfessionalCategorySection({
     categories,
     selectedCategoryId,
     onSelectCategory,
+    onShowAll,
     title: categoriesTitle,
     subtitle: categoriesSubtitle,
     fallbackHeroImage,

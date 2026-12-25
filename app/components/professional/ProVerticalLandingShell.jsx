@@ -40,7 +40,13 @@ export default function ProVerticalLandingShell({
   categoriesSubtitle = '',
   categories = [],
   selectedCategoryId = '',
+  selectedCategoryName = '',
   onSelectCategory,
+  onShowAll,
+  listingMode = false,
+  backToLandingHref = '',
+  apiError = false,
+  onRetry,
   howItWorksTitle = 'How it works',
   howItWorksSteps = [],
   canonicalPath = '',
@@ -109,8 +115,105 @@ export default function ProVerticalLandingShell({
         onOpenAssistance={onOpenAssistance}
       />
 
-      {/* Hero Section — Unified Seamless Banner */}
-      <section
+      {/* Hero Section (Landing) vs Dedicated Listing Header (Category / Search Results) */}
+      {listingMode ? (
+        <section
+          style={{
+            background: `linear-gradient(95deg, ${theme.heroBg} 0%, ${theme.heroEdgeBg || theme.heroBg} 100%)`,
+          }}
+          className="border-b border-[#E4E7EC]"
+        >
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-6 space-y-3">
+            <nav aria-label="Breadcrumb" className="text-xs sm:text-sm text-[#475467] flex items-center gap-1.5 flex-wrap">
+              <Link href="/" className="hover:underline font-medium">Home</Link>
+              <span>/</span>
+              <Link href={backToLandingHref || canonicalPath || '/'} className="hover:underline font-medium">
+                {eyebrow}
+              </Link>
+              <span>/</span>
+              <span className="font-medium">{city}</span>
+              {selectedCategoryName && (
+                <>
+                  <span>/</span>
+                  <span className="font-bold text-[#101828]">{selectedCategoryName}</span>
+                </>
+              )}
+            </nav>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1
+                  style={{ color: theme.heading }}
+                  className={`text-2xl sm:text-3xl font-extrabold leading-tight ${
+                    theme.serif ? 'font-serif' : ''
+                  }`}
+                >
+                  {selectedCategoryName ? `${selectedCategoryName} in ${city}` : listingsTitle}
+                </h1>
+                <p className="text-sm text-[#475467] mt-1">
+                  Showing verified {selectedCategoryName ? `${selectedCategoryName.toLowerCase()} ` : ''}partners in {city} with transparent pricing and ₹0 platform fee.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                {selectedCategoryId && onShowAll && (
+                  <button
+                    type="button"
+                    onClick={onShowAll}
+                    className="px-3.5 py-2 rounded bg-white border border-[#E4E7EC] text-xs sm:text-sm font-bold text-[#101828] hover:bg-gray-50"
+                  >
+                    Clear category filter
+                  </button>
+                )}
+                <Link
+                  href={backToLandingHref || canonicalPath || '/'}
+                  style={{ color: theme.primary }}
+                  className="px-3.5 py-2 rounded bg-white border border-[#E4E7EC] text-xs sm:text-sm font-bold hover:bg-gray-50"
+                >
+                  ← All categories
+                </Link>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-md border border-[#E4E7EC] shadow-xs p-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+                <div className="md:col-span-5 flex items-center gap-2 px-3 py-2 rounded bg-[#F7F9FC] border border-[#E4E7EC]">
+                  <Search className="w-4 h-4 text-[#475467] shrink-0" />
+                  <input
+                    type="text"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    placeholder={searchPlaceholder}
+                    className="w-full bg-transparent text-sm text-[#101828] placeholder:text-[#667085] focus:outline-none"
+                  />
+                </div>
+                <div className="md:col-span-4 flex items-center gap-2 px-3 py-2 rounded bg-[#F7F9FC] border border-[#E4E7EC]">
+                  <MapPin className="w-4 h-4 text-[#475467] shrink-0" />
+                  <input
+                    type="text"
+                    value={localityText}
+                    onChange={(e) => setLocalityText(e.target.value)}
+                    placeholder={`Locality in ${city}`}
+                    className="w-full bg-transparent text-sm text-[#101828] placeholder:text-[#667085] focus:outline-none"
+                  />
+                </div>
+                <div className="md:col-span-3">
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('vertical-listings')?.scrollIntoView({ behavior: 'smooth' })}
+                    style={{ backgroundColor: theme.primary }}
+                    className="w-full h-10 px-4 rounded text-white font-bold text-sm hover:opacity-95 transition-opacity flex items-center justify-center gap-2"
+                  >
+                    <Search className="w-4 h-4" />
+                    <span>{searchLabel}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section
         style={{
           background: `linear-gradient(95deg, ${theme.heroBg} 0%, ${theme.heroEdgeBg || theme.heroBg} 100%)`,
         }}
@@ -244,9 +347,10 @@ export default function ProVerticalLandingShell({
           </div>
         </div>
       </section>
+      )}
 
-      {/* Explore Categories Section */}
-      {categories.length > 0 && (
+      {/* Explore Categories Section (shown on landing page) */}
+      {!listingMode && categories.length > 0 && (
         <ProfessionalCategorySection
           verticalKey={verticalKey}
           categories={categories}
@@ -254,6 +358,7 @@ export default function ProVerticalLandingShell({
           categoriesSubtitle={categoriesSubtitle}
           selectedCategoryId={selectedCategoryId}
           onSelectCategory={onSelectCategory}
+          onShowAll={onShowAll}
           fallbackHeroImage={heroImage}
         />
       )}
@@ -341,6 +446,37 @@ export default function ProVerticalLandingShell({
                 </div>
               ))}
             </div>
+          ) : apiError ? (
+            /* Explicit API / Network Error State */
+            <div className="bg-white rounded-md border border-red-200 p-5 sm:p-8 text-center max-w-3xl mx-auto shadow-xs">
+              <h3 className="text-xl font-extrabold text-red-700 mb-1.5">
+                Unable to load verified partners right now
+              </h3>
+              <p className="text-sm sm:text-base text-[#475467] max-w-lg mx-auto mb-5">
+                We encountered a temporary connection issue while fetching businesses in {city}. Please retry or check your selected location.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {onRetry && (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    style={{ backgroundColor: theme.primary }}
+                    className="px-4 py-2.5 rounded text-white font-bold text-sm hover:opacity-95 min-h-[42px]"
+                  >
+                    Retry request
+                  </button>
+                )}
+                {onShowAll && (
+                  <button
+                    type="button"
+                    onClick={onShowAll}
+                    className="px-4 py-2.5 rounded bg-white border border-[#E4E7EC] text-[#101828] font-bold text-sm hover:bg-[#F7F9FC] min-h-[42px]"
+                  >
+                    Browse all businesses
+                  </button>
+                )}
+              </div>
+            </div>
           ) : filteredBusinesses.length === 0 ? (
             /* Honest Empty State */
             <div className="bg-white rounded-md border border-[#E4E7EC] p-5 sm:p-8 text-center max-w-3xl mx-auto shadow-xs">
@@ -351,7 +487,9 @@ export default function ProVerticalLandingShell({
                 <EmptyIcon className="w-6 h-6" />
               </div>
               <h3 style={{ color: theme.heading }} className="text-xl sm:text-2xl font-extrabold mb-1.5">
-                {emptyHeading}
+                {selectedCategoryName
+                  ? `No businesses available in ${selectedCategoryName} at ${city}.`
+                  : emptyHeading}
               </h3>
               <p className="text-sm sm:text-base text-[#475467] max-w-lg mx-auto mb-5">
                 {emptyDescription}
@@ -373,8 +511,26 @@ export default function ProVerticalLandingShell({
                   }}
                   className="px-4 py-2.5 rounded bg-white border border-[#E4E7EC] text-[#101828] font-bold text-sm hover:bg-[#F7F9FC] min-h-[42px]"
                 >
-                  Change area
+                  Change location
                 </button>
+                {onShowAll && selectedCategoryId && (
+                  <button
+                    type="button"
+                    onClick={onShowAll}
+                    className="px-4 py-2.5 rounded bg-white border border-[#E4E7EC] text-[#101828] font-bold text-sm hover:bg-[#F7F9FC] min-h-[42px]"
+                  >
+                    Browse all businesses
+                  </button>
+                )}
+                {onRetry && (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    className="px-4 py-2.5 rounded bg-white border border-[#E4E7EC] text-[#101828] font-bold text-sm hover:bg-[#F7F9FC] min-h-[42px]"
+                  >
+                    Retry request
+                  </button>
+                )}
                 {emptyExtras}
               </div>
             </div>
@@ -457,7 +613,7 @@ export default function ProVerticalLandingShell({
       </section>
 
       {/* How It Works Section */}
-      {howItWorksSteps.length > 0 && (
+      {!listingMode && howItWorksSteps.length > 0 && (
         <section className="w-full bg-white py-6 md:py-8 border-b border-[#E4E7EC]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             <h2 style={{ color: theme.heading }} className="text-xl sm:text-2xl font-extrabold mb-4">
@@ -485,6 +641,7 @@ export default function ProVerticalLandingShell({
       )}
 
       {/* Partner CTA Banner */}
+      {!listingMode && (
       <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
         <div
           style={{ backgroundColor: theme.heroBg }}
@@ -510,9 +667,10 @@ export default function ProVerticalLandingShell({
           </button>
         </div>
       </section>
+      )}
 
       {/* FAQs Accordion */}
-      {faqs.length > 0 && (
+      {!listingMode && faqs.length > 0 && (
         <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-7">
           <h2 style={{ color: theme.heading }} className="text-xl sm:text-2xl font-extrabold mb-3.5">
             Frequently asked questions

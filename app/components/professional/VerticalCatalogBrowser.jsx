@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Building2, MapPin, RefreshCw, Rocket, Search, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import { useLocationContext } from '@/context/LocationContext';
@@ -24,7 +25,48 @@ function normalizeCityName(raw) {
   return s;
 }
 
+export function categorySlugFromRecord(cat) {
+  if (!cat) return 'all';
+  if (cat.slug) return String(cat.slug).trim().toLowerCase();
+  return String(cat.name || cat._id || 'all')
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'all';
+}
+
+export function resolveCategoryFromParams(categories = [], slugOrId = '', queryCategoryId = '') {
+  if (!Array.isArray(categories) || categories.length === 0) return null;
+  if (queryCategoryId) {
+    const byId = categories.find((c) => String(c._id) === String(queryCategoryId));
+    if (byId) return byId;
+  }
+  const needle = String(slugOrId || '').trim().toLowerCase();
+  if (!needle || needle === 'all') return null;
+  return (
+    categories.find((c) => String(c._id).toLowerCase() === needle) ||
+    categories.find((c) => String(c.slug || '').toLowerCase() === needle) ||
+    categories.find((c) => categorySlugFromRecord(c) === needle) ||
+    null
+  );
+}
+
+export function buildCategoryListingHref(basePath, city, cat) {
+  const cleanBase = `/${String(basePath || '').replace(/^\/+|\/+$/g, '')}`;
+  const cSlug = cityToSlug(city || 'Hyderabad') || 'hyderabad';
+  if (!cat || cat === 'all') {
+    return `${cleanBase}/${cSlug}/category/all`;
+  }
+  const catSlug = categorySlugFromRecord(cat);
+  const qs = new URLSearchParams();
+  if (cat._id) qs.set('categoryId', String(cat._id));
+  if (cat.name) qs.set('categoryName', String(cat.name));
+  const query = qs.toString();
+  return `${cleanBase}/${cSlug}/category/${encodeURIComponent(catSlug)}${query ? `?${query}` : ''}`;
+}
+
 export function useVerticalCity(initialCityParam = '', basePath = '') {
+  const router = useRouter();
   const { location, setCityLocation } = useLocationContext() || {};
   const [city, setCityState] = useState(() => {
     const fromParam = normalizeCityName(initialCityParam);
@@ -39,8 +81,9 @@ export function useVerticalCity(initialCityParam = '', basePath = '') {
       setCityState(fromParam);
       return;
     }
-    const seg = window.location.pathname.split('/').filter(Boolean).pop() || '';
-    const fromPath = slugToCityName(seg);
+    const parts = window.location.pathname.split('/').filter(Boolean);
+    const candidate = parts[2] === 'category' ? parts[1] : parts[parts.length - 1] || '';
+    const fromPath = slugToCityName(candidate);
     if (fromPath && fromPath !== city) {
       setCityState(fromPath);
       return;
@@ -61,8 +104,12 @@ export function useVerticalCity(initialCityParam = '', basePath = '') {
     } catch {}
     if (typeof window !== 'undefined') {
       const slug = cityToSlug(normalized);
-      const rootPath = basePath || `/${window.location.pathname.split('/').filter(Boolean)[0] || ''}`;
-      if (slug && rootPath && rootPath !== '/') {
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      const rootPath = basePath || `/${parts[0] || ''}`;
+      if (parts[2] === 'category' && parts[3]) {
+        const nextUrl = `${rootPath}/${slug}/category/${parts[3]}${window.location.search || ''}`;
+        router.push(nextUrl);
+      } else if (slug && rootPath && rootPath !== '/') {
         window.history.replaceState({}, '', `${rootPath}/${slug}`);
       }
     }

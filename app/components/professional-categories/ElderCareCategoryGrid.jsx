@@ -10,6 +10,7 @@ export default function ElderCareCategoryGrid({
   categories = [],
   selectedCategoryId = '',
   onSelectCategory,
+  onShowAll,
   title = 'Explore Senior & Elder Care Options',
   subtitle = '',
   fallbackHeroImage,
@@ -25,10 +26,10 @@ export default function ElderCareCategoryGrid({
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#103D25] tracking-tight">
               {title}
             </h2>
-            {selectedCategoryId && (
+            {(selectedCategoryId || onShowAll) && (
               <button
                 type="button"
-                onClick={() => onSelectCategory?.('')}
+                onClick={() => (onShowAll ? onShowAll() : onSelectCategory?.(''))}
                 className="text-sm font-bold text-[#155C31] hover:underline"
               >
                 Show all →

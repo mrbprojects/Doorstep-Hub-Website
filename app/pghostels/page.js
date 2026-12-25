@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Building2 } from 'lucide-react';
 import { PRO_API_BASE } from '@/lib/proApiBase';
 import ProVerticalLandingShell from '@/components/professional/ProVerticalLandingShell';
 import { useVerticalCity } from '@/components/professional/VerticalCatalogBrowser';
+import { useProCategoryListing } from '@/lib/useProCategoryListing';
 import {
   ListYourBusinessModal,
   RequestAssistanceModal,
@@ -55,13 +56,27 @@ const PG_HOW_IT_WORKS = [
   { title: 'Confirm Admission', description: 'Verify the room in person and complete your stay admission directly with zero brokerage.' },
 ];
 
-export default function PGHostelsPage({ initialCity = '' }) {
+function PGHostelsInner({ initialCity = '', initialSlug = '' }) {
   const { toggleSave, isSaved } = useSavedBusinesses();
   const [city, setCity] = useVerticalCity(initialCity, '/pghostels');
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState(false);
   const [categories, setCategories] = useState([]);
   const [businesses, setBusinesses] = useState([]);
-  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const {
+    listingMode,
+    selectedCategoryId,
+    selectedCategoryName,
+    handleSelectCategory,
+    handleShowAll,
+    backToLandingHref,
+  } = useProCategoryListing({
+    basePath: '/pghostels',
+    city,
+    categories,
+    fallbackCategories: FALLBACK_CATEGORIES,
+    initialSlug,
+  });
   const [activeFilters, setActiveFilters] = useState([]);
   const [sharingType, setSharingType] = useState('');
   const [assistOpen, setAssistOpen] = useState(false);
@@ -69,12 +84,14 @@ export default function PGHostelsPage({ initialCity = '' }) {
 
   const loadMarketplace = useCallback(async () => {
     setLoading(true);
+    setApiError(false);
     try {
       const qs = new URLSearchParams({ city, platform: 'website' });
       if (selectedCategoryId && !FALLBACK_CATEGORIES.some((f) => f._id === selectedCategoryId)) {
         qs.set('categoryId', selectedCategoryId);
       }
       const res = await fetch(`${PRO_API_BASE}/public/professional/marketplace/pg_hostels?${qs.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       if (json?.success && json.data) {
         const cats = (json.data.categories || []).map((c) => ({
@@ -88,7 +105,8 @@ export default function PGHostelsPage({ initialCity = '' }) {
         setBusinesses([]);
       }
     } catch {
-      setCategories(FALLBACK_CATEGORIES);
+      setApiError(true);
+      setCategories((prev) => (prev.length > 0 ? prev : FALLBACK_CATEGORIES));
       setBusinesses([]);
     } finally {
       setLoading(false);
@@ -131,7 +149,13 @@ export default function PGHostelsPage({ initialCity = '' }) {
         categoriesSubtitle="Select dormitory rooms, men's & women's hostels, student PGs, working professional stays and short-stay accommodations."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
-        onSelectCategory={setSelectedCategoryId}
+        selectedCategoryName={selectedCategoryName}
+        onSelectCategory={handleSelectCategory}
+        onShowAll={handleShowAll}
+        listingMode={listingMode}
+        backToLandingHref={backToLandingHref}
+        apiError={apiError}
+        onRetry={loadMarketplace}
         howItWorksTitle="How PG & hostel booking works"
         howItWorksSteps={PG_HOW_IT_WORKS}
         canonicalPath="/pghostels"
@@ -140,7 +164,7 @@ export default function PGHostelsPage({ initialCity = '' }) {
         filterChips={PG_FILTERS}
         activeFilters={activeFilters}
         onToggleFilter={(k) => setActiveFilters((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}
-        onResetFilters={() => { setActiveFilters([]); setSelectedCategoryId(''); setSharingType(''); }}
+        onResetFilters={() => { setActiveFilters([]); setSharingType(''); handleShowAll(); }}
         loading={loading}
         businesses={businesses}
         isSaved={isSaved}
@@ -172,5 +196,13 @@ export default function PGHostelsPage({ initialCity = '' }) {
         city={city}
       />
     </>
+  );
+}
+
+export default function PGHostelsPage(props) {
+  return (
+    <Suspense fallback={null}>
+      <PGHostelsInner {...props} />
+    </Suspense>
   );
 }

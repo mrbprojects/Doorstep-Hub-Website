@@ -4,10 +4,26 @@ import { NetworkStatus } from '@/components/ui/NetworkStatus';
 import { SessionManager } from '@/components/auth/SessionManager';
 
 export const metadata = {
-    title: 'PG & Hostels Booking',
-    description: 'Find verified PGs, co-living spaces, and hostels near your college or office. Book instantly with zero brokerage.',
+    title: 'Verified PG, Hostels & Co-Living Spaces | Doorstep Hub',
+    description: 'Find verified men’s PGs, women’s hostels, student hostels, and co-living spaces with transparent monthly rent, deposits, meals, and Wi-Fi. Zero brokerage.',
+    keywords: [
+        'pg hostels',
+        'co-living spaces',
+        'womens hostel',
+        'mens pg',
+        'student hostels',
+        'working professional pg',
+        'dormitory rooms',
+        'Doorstep Hub pg',
+    ],
     alternates: {
         canonical: 'https://doorstephub.com/pghostels',
+    },
+    openGraph: {
+        title: 'Verified PG, Hostels & Co-Living Spaces | Doorstep Hub',
+        description: 'Compare room types, monthly rent, deposits, and amenities across verified PGs and hostels.',
+        url: 'https://doorstephub.com/pghostels',
+        type: 'website',
     },
 };
 

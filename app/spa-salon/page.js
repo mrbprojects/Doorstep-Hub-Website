@@ -14,7 +14,8 @@ import {
 const SALON_THEME = {
   primary: '#800B37',
   secondary: '#A3144D',
-  heroBg: '#F7D6D3',
+  heroBg: '#F4D8D4',
+  heroEdgeBg: '#D8A7A3',
   lightBg: '#FFF5F7',
   heading: '#421020',
   serif: true,
@@ -35,6 +36,22 @@ const FALLBACK_CATEGORIES = [
   { _id: 'facials', name: 'Facials' },
   { _id: 'nails', name: 'Nails' },
   { _id: 'bridal', name: 'Bridal' },
+];
+
+const SALON_FAQS = [
+  { q: 'How do I book a unisex, women’s, or men’s salon appointment?', a: 'Choose a category above, pick a verified salon near your locality, select your services and time slot, and send your booking request.' },
+  { q: 'Do I have to pay online while booking?', a: 'No. You pay ₹0 platform fee online and settle your bill directly at the salon after your service.' },
+  { q: 'Can I book multiple services in one appointment?', a: 'Yes. You can add haircuts, hair colour, beard grooming, facials, and spa packages together and see combined duration and pricing.' },
+  { q: 'Are bridal and party makeup packages available?', a: 'Yes. Women’s and Unisex partner salons list bridal, pre-bridal, and grooming packages with transparent rate cards.' },
+  { q: 'Can I reschedule or cancel my salon appointment?', a: 'Yes. You can reschedule or cancel upcoming requests directly from My Salon Bookings in your account.' },
+  { q: 'Are all salons and stylists verified?', a: 'Every listed salon undergoes KYC, address, and service rate-card verification before going live on Doorstep Hub.' },
+];
+
+const SALON_HOW_IT_WORKS = [
+  { title: 'Pick Salon Category', description: 'Browse Unisex Salon, Women’s Salon, or Men’s Salon services in your city.' },
+  { title: 'Choose Services & Prices', description: 'Compare transparent rate cards, service durations, and customer reviews.' },
+  { title: 'Select Date & Slot', description: 'Pick an available appointment slot that fits the salon’s operating hours.' },
+  { title: 'Pay at the Salon', description: 'Receive instant confirmation and pay directly at the salon with ₹0 platform fee.' },
 ];
 
 export default function SpaSalonPage({ initialCity = '' }) {
@@ -88,16 +105,21 @@ export default function SpaSalonPage({ initialCity = '' }) {
         city={city}
         onCityChange={setCity}
         eyebrow="UNISEX SALONS"
-        seoH1={`Unisex Salons and Beauty Services in ${city}`}
-        heroSubtitle="Compare services, explore salon prices and pay directly at the salon."
+        seoH1={`Best Unisex Salons, Hair & Beauty Studios in ${city}`}
+        heroSubtitle={`Discover top-rated unisex, women's and men's salons in ${city}. Compare haircut, grooming, facial and bridal package prices and pay directly at the salon.`}
         heroImage="/images/pro-redesign/hero-unisex-salons.jpg"
         heroAlt={`Unisex salon styling and beauty services in ${city}`}
         searchPlaceholder="Service or salon"
         searchLabel="Find salons"
-        categoriesTitle="Explore by service"
+        categoriesTitle="Explore Unisex, Women's & Men's Salon Services"
+        categoriesSubtitle="Browse hair styling, skin care, bridal makeup, beard grooming and beauty treatments at verified partner salons."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
         onSelectCategory={setSelectedCategoryId}
+        howItWorksTitle="How salon appointment booking works"
+        howItWorksSteps={SALON_HOW_IT_WORKS}
+        canonicalPath="/spa-salon"
+        faqs={SALON_FAQS}
         listingsTitle={`Salons in ${city}`}
         filterChips={SALON_FILTERS}
         activeFilters={activeFilters}

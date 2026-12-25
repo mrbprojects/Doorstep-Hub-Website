@@ -14,7 +14,8 @@ import {
 const PG_THEME = {
   primary: '#164ED8',
   secondary: '#2563EB',
-  heroBg: '#DBEAFE',
+  heroBg: '#E5EEFF',
+  heroEdgeBg: '#EDF3FF',
   lightBg: '#EFF6FF',
   heading: '#0B2050',
   serif: false,
@@ -36,6 +37,22 @@ const FALLBACK_CATEGORIES = [
   { _id: 'coliving', name: 'Co-living' },
   { _id: 'student-hostels', name: 'Student Hostels' },
   { _id: 'working-pros', name: 'Working Professionals' },
+];
+
+const PG_FAQS = [
+  { q: 'Is there any brokerage or platform fee for booking a PG or hostel?', a: 'No. Doorstep Hub charges zero brokerage and ₹0 customer platform fee. You pay rent and deposit directly to the property operator.' },
+  { q: 'Can I schedule a property visit before paying a booking deposit?', a: 'Yes. Select your preferred room sharing type, choose a visit date and time, and inspect the room in person before admission.' },
+  { q: 'What room sharing options are available?', a: 'You can filter across single rooms, twin-sharing, triple-sharing, dormitory rooms, working professional PGs, and co-living suites.' },
+  { q: 'Are meals, Wi-Fi, and housekeeping included in the monthly rent?', a: 'Each verified PG listing clearly shows whether meals, high-speed Wi-Fi, laundry, and housekeeping are included or billed separately.' },
+  { q: 'Are separate hostels available for women, men, and students?', a: 'Yes. Use the category cards above to filter Women’s Hostels, Men’s Hostels, Student Hostels, or Co-Living spaces.' },
+  { q: 'How are security deposits and notice periods handled?', a: 'Monthly rent, refundable security deposit, and notice period terms are transparently published on every property profile.' },
+];
+
+const PG_HOW_IT_WORKS = [
+  { title: 'Select Stay Category', description: 'Pick dormitory rooms, co-living, women’s/men’s hostel, student PG, or short-stay.' },
+  { title: 'Compare Rent & Amenities', description: 'Inspect 3D/real room photos, AC/non-AC options, meals, Wi-Fi, and deposit terms.' },
+  { title: 'Schedule Property Visit', description: 'Request a free visit slot or room enquiry directly with the property manager.' },
+  { title: 'Confirm Admission', description: 'Verify the room in person and complete your stay admission directly with zero brokerage.' },
 ];
 
 export default function PGHostelsPage({ initialCity = '' }) {
@@ -90,8 +107,8 @@ export default function PGHostelsPage({ initialCity = '' }) {
         city={city}
         onCityChange={setCity}
         eyebrow="PGS, HOSTELS & CO-LIVING"
-        seoH1={`PG, Hostels and Co-Living in ${city}`}
-        heroSubtitle="Compare rent, deposits and amenities."
+        seoH1={`Verified PG, Hostels & Co-Living Spaces in ${city}`}
+        heroSubtitle={`Explore men's, women's and student PGs in ${city} with transparent monthly rent, security deposit details, meals and Wi-Fi. Schedule a property visit directly.`}
         heroImage="/images/pro-redesign/hero-pg-hostels.jpg"
         heroAlt={`Verified PGs, hostels and co-living spaces in ${city}`}
         searchPlaceholder="Locality, college or office"
@@ -101,7 +118,7 @@ export default function PGHostelsPage({ initialCity = '' }) {
             value={sharingType}
             onChange={(e) => setSharingType(e.target.value)}
             aria-label="Sharing type"
-            className="w-full h-12 px-3.5 rounded-md border border-[#E4E7EC] bg-[#F7F9FC] text-sm font-semibold text-[#101828]"
+            className="w-full h-10 px-3 rounded border border-[#D0D5DD] bg-[#F8FAFC] text-sm font-semibold text-[#101828]"
           >
             <option value="">All Sharing Types</option>
             <option value="single">Single sharing</option>
@@ -110,10 +127,15 @@ export default function PGHostelsPage({ initialCity = '' }) {
             <option value="dormitory">Dormitory</option>
           </select>
         }
-        categoriesTitle="Browse by stay"
+        categoriesTitle="Browse Verified PG, Hostels & Co-Living Stays"
+        categoriesSubtitle="Select dormitory rooms, men's & women's hostels, student PGs, working professional stays and short-stay accommodations."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
         onSelectCategory={setSelectedCategoryId}
+        howItWorksTitle="How PG & hostel booking works"
+        howItWorksSteps={PG_HOW_IT_WORKS}
+        canonicalPath="/pghostels"
+        faqs={PG_FAQS}
         listingsTitle={`Stays in ${city}`}
         filterChips={PG_FILTERS}
         activeFilters={activeFilters}

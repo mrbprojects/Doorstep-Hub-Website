@@ -14,7 +14,8 @@ import {
 const ELDER_THEME = {
   primary: '#155C31',
   secondary: '#287346',
-  heroBg: '#E7F0D9',
+  heroBg: '#E4ECD9',
+  heroEdgeBg: '#DDDDD5',
   lightBg: '#F5F8EF',
   heading: '#103D25',
   serif: true,
@@ -44,13 +45,32 @@ const DEFAULT_FAQS = [
     a: 'Select your preferred city and locality above, compare verified care options, inspect room photos and visiting hours, and submit a visit or assistance request directly.',
   },
   {
-    q: 'Can I arrange a facility visit before finalising?',
+    q: 'Can I arrange a free facility visit before finalising admission?',
     a: 'Yes. Every verified facility supports direct visit scheduling during published visiting hours with zero online booking fees.',
   },
   {
-    q: 'Are nursing and medical support services available?',
-    a: 'Facilities list their available care types (such as assisted living, post-hospital recovery, or 24-hour nursing) directly on their verified profile.',
+    q: 'Are 24/7 nursing and medical support services available?',
+    a: 'Yes. Facilities list their available care types (such as assisted living, dementia care, post-hospital recovery, or 24-hour nursing) directly on their verified profile.',
   },
+  {
+    q: 'What room types and meal plans are offered?',
+    a: 'Most centres offer private single rooms, twin-sharing suites, and assisted wards with freshly prepared vegetarian and doctor-recommended diets.',
+  },
+  {
+    q: 'Is physiotherapy and post-hospital rehabilitation included?',
+    a: 'Many partner facilities provide in-house physiotherapists, mobility support, and post-surgical recovery programs.',
+  },
+  {
+    q: 'Are there any hidden platform fees when booking a facility visit?',
+    a: 'No. Requesting a facility visit on Doorstep Hub is completely free with ₹0 customer platform fee.',
+  },
+];
+
+const ELDER_HOW_IT_WORKS = [
+  { title: 'Choose Care Type', description: 'Select old age homes, assisted living, nursing care, or recovery centres in your city.' },
+  { title: 'Compare Facilities', description: 'Review verified room photos, medical amenities, visiting hours, and monthly care plans.' },
+  { title: 'Schedule a Free Visit', description: 'Pick a convenient date and time slot for a family tour with ₹0 platform fee.' },
+  { title: 'Meet & Finalise', description: 'Visit the facility in person, meet the care team, and confirm admission directly.' },
 ];
 
 export default function ElderCareLandingClient({
@@ -115,8 +135,8 @@ export default function ElderCareLandingClient({
         city={city}
         onCityChange={setCity}
         eyebrow="OLD AGE HOMES & ELDER CARE"
-        seoH1={`Old Age Homes and Elder Care Facilities in ${city}`}
-        heroSubtitle="Explore compassionate residential care, assisted living and nursing options for your loved ones."
+        seoH1={`Old Age Homes, Senior Living & Elder Care in ${city}`}
+        heroSubtitle={`Compare verified old age homes, assisted living, 24/7 nursing and post-hospital recovery centres in ${city}. Book a free facility visit with zero platform fee.`}
         heroImage="/images/pro-redesign/hero-elder-care.jpg"
         heroAlt={`Compassionate elder care and senior living in ${city}`}
         searchPlaceholder="Area or facility name"
@@ -126,7 +146,7 @@ export default function ElderCareLandingClient({
             value={careType}
             onChange={(e) => setCareType(e.target.value)}
             aria-label="Care type"
-            className="w-full h-12 px-3.5 rounded-xl border border-[#E4E7EC] bg-[#F7F9FC] text-sm font-semibold text-[#101828]"
+            className="w-full h-10 px-3 rounded border border-[#D0D5DD] bg-[#F8FAFC] text-sm font-semibold text-[#101828]"
           >
             <option value="">All Care Types</option>
             <option value="senior_living">Senior Living Homes</option>
@@ -135,10 +155,15 @@ export default function ElderCareLandingClient({
             <option value="recovery_care">Recovery Care</option>
           </select>
         }
-        categoriesTitle="Explore care options"
+        categoriesTitle="Explore Senior & Elder Care Options"
+        categoriesSubtitle="Choose from verified old age homes, assisted living, 24/7 nursing care, physiotherapy and post-hospital recovery centres."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
         onSelectCategory={setSelectedCategoryId}
+        howItWorksTitle="How elder care visit booking works"
+        howItWorksSteps={ELDER_HOW_IT_WORKS}
+        canonicalPath="/old-age-homes-elder-care"
+        faqs={faqs}
         listingsTitle={`Care homes in ${city}`}
         filterChips={ELDER_FILTERS}
         activeFilters={activeFilters}
@@ -155,7 +180,7 @@ export default function ElderCareLandingClient({
         emptyExtras={
           <a
             href="tel:8886688666"
-            className="px-5 py-3 rounded-xl bg-white border border-[#E4E7EC] text-[#155C31] font-bold text-sm hover:bg-[#F7F9FC] min-h-[46px] inline-flex items-center gap-2"
+            className="px-4 py-2.5 rounded bg-white border border-[#E4E7EC] text-[#155C31] font-bold text-sm hover:bg-[#F7F9FC] min-h-[42px] inline-flex items-center gap-2"
           >
             <Phone className="w-4 h-4" /> Call 8886688666
           </a>

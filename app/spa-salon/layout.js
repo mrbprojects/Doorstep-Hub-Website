@@ -2,10 +2,26 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 
 export const metadata = {
-    title: 'Salon, Spa & Pet Grooming Services at Home | Doorstep Hub',
-    description: 'Book certified hair salon, beauty spa, wellness, and pet grooming experts at your doorstep or nearby centers.',
+    title: 'Best Unisex Salons, Hair & Beauty Studios | Doorstep Hub',
+    description: 'Discover verified unisex, women’s, and men’s salons near you. Compare haircuts, hair colour, facials, beard grooming, and bridal packages with ₹0 platform fee.',
+    keywords: [
+        'unisex salon',
+        'womens salon',
+        'mens salon',
+        'haircut near me',
+        'bridal makeup studio',
+        'beard grooming',
+        'beauty salon booking',
+        'Doorstep Hub salons',
+    ],
     alternates: {
         canonical: 'https://doorstephub.com/spa-salon',
+    },
+    openGraph: {
+        title: 'Best Unisex Salons, Hair & Beauty Studios | Doorstep Hub',
+        description: 'Book verified unisex, women’s, and men’s salon appointments and pay directly at the salon.',
+        url: 'https://doorstephub.com/spa-salon',
+        type: 'website',
     },
 };
 

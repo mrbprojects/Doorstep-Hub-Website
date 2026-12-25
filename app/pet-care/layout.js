@@ -2,15 +2,25 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 
 export const metadata = {
-  title: 'Pet Care, Dog Grooming & Boarding Near You | Doorstep Hub',
+  title: 'Pet Grooming, Boarding, Daycare & Pet Salons | Doorstep Hub',
   description:
-    'Book verified pet grooming, medicated spa, daycare, and AC kennel boarding with ₹0 platform fee and direct partner billing.',
+    'Book verified pet salons, dog & cat grooming, pet boarding, daycare, walking, spa hygiene and pet transportation with ₹0 platform fee.',
+  keywords: [
+    'pet grooming',
+    'pet salon',
+    'dog grooming',
+    'cat grooming',
+    'pet boarding and daycare',
+    'pet walking and training',
+    'pet hygiene and spa',
+    'Doorstep Hub pet care',
+  ],
   alternates: {
     canonical: 'https://doorstephub.com/pet-care',
   },
   openGraph: {
-    title: 'Pet Care, Dog Grooming & Boarding | Doorstep Hub',
-    description: 'Verified pet grooming and boarding centres with 0% commission and ₹0 customer platform fee.',
+    title: 'Pet Grooming, Boarding, Daycare & Pet Salons | Doorstep Hub',
+    description: 'Verified pet grooming, daycare, boarding, walking and pet spa centres with ₹0 customer platform fee.',
     url: 'https://doorstephub.com/pet-care',
     type: 'website',
   },

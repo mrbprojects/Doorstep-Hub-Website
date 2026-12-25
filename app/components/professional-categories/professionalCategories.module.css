@@ -1,0 +1,51 @@
+.cardHover {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.cardHover:hover {
+  transform: translateY(-2px);
+}
+
+.cardImageZoom {
+  transition: transform 220ms ease;
+}
+
+.cardHover:hover .cardImageZoom {
+  transform: scale(1.03);
+}
+
+.arrowShift {
+  transition: transform 200ms ease;
+}
+
+.cardHover:hover .arrowShift {
+  transform: translateX(3px);
+}
+
+.exploreUnderline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-bottom: 1.5px solid #421020;
+  padding-bottom: 2px;
+  transition: opacity 180ms ease;
+}
+
+.cardHover:hover .exploreUnderline {
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardHover,
+  .cardImageZoom,
+  .arrowShift,
+  .exploreUnderline {
+    transition: none !important;
+  }
+  .cardHover:hover,
+  .cardHover:hover .cardImageZoom,
+  .cardHover:hover .arrowShift {
+    transform: none !important;
+  }
+}

@@ -16,7 +16,8 @@ import {
 const PET_THEME = {
   primary: '#D94B00',
   secondary: '#09265D',
-  heroBg: '#BFE8FF',
+  heroBg: '#CBE8F6',
+  heroEdgeBg: '#A6D0E3',
   lightBg: '#F0F9FF',
   heading: '#09265D',
   serif: false,
@@ -37,6 +38,22 @@ const FALLBACK_CATEGORIES = [
   { _id: 'daycare', name: 'Daycare' },
   { _id: 'walking', name: 'Pet Walking' },
   { _id: 'training', name: 'Training' },
+];
+
+const PET_FAQS = [
+  { q: 'What pet care services can I book on Doorstep Hub?', a: 'You can book pet salons, dog & cat grooming, pet boarding & daycare, walking & training, hygiene spa baths, and pet transportation.' },
+  { q: 'Can I save my pet’s profile before booking?', a: 'Yes. Add your dog or cat profile under My Pets so partner centres know your pet’s breed, age, and grooming preferences.' },
+  { q: 'Are vaccination and hygiene standards verified for boarding centres?', a: 'Yes. Verified pet boarding and daycare centres publish their hygiene protocols, AC kennel details, and vaccination requirements.' },
+  { q: 'How are pet grooming and spa prices calculated?', a: 'Partner centres publish transparent service rate cards by service type with ₹0 customer platform fee.' },
+  { q: 'Can I book separate grooming for cats and small-breed dogs?', a: 'Yes. Select Cat Grooming or Dog Grooming above to view centres equipped with dedicated cat-safe and dog-friendly setups.' },
+  { q: 'Can I reschedule or cancel a pet care booking?', a: 'Yes. Manage, reschedule, or track your active bookings anytime under My Pet Care Bookings.' },
+];
+
+const PET_HOW_IT_WORKS = [
+  { title: 'Select Pet Service', description: 'Choose grooming, boarding, daycare, walking, spa bath, or pet transport.' },
+  { title: 'Compare Verified Centres', description: 'Check transparent rate cards, photos, operating hours, and pet-specific amenities.' },
+  { title: 'Pick Slot & Pet Profile', description: 'Select your saved pet, preferred date, and time slot with ₹0 booking fee.' },
+  { title: 'Happy Pet Care', description: 'Get confirmation from the centre and pay directly after the service.' },
 ];
 
 export default function PetCarePage({ initialCity = '' }) {
@@ -113,8 +130,8 @@ export default function PetCarePage({ initialCity = '' }) {
         city={city}
         onCityChange={setCity}
         eyebrow="PET CARE & SALONS"
-        seoH1={`Pet Grooming, Boarding and Pet Care in ${city}`}
-        heroSubtitle="Discover grooming, boarding, daycare and training services for your pets."
+        seoH1={`Pet Grooming, Boarding & Pet Care Centres in ${city}`}
+        heroSubtitle={`Book trusted pet salons, dog & cat grooming, boarding, daycare and walking services in ${city}. Compare verified centres and schedule appointments easily.`}
         heroImage="/images/pro-redesign/hero-pet-care.jpg"
         heroAlt={`Pet grooming, boarding and care in ${city}`}
         searchPlaceholder="Select pet service or centre"
@@ -125,7 +142,7 @@ export default function PetCarePage({ initialCity = '' }) {
               value={selectedPetId}
               onChange={(e) => setSelectedPetId(e.target.value)}
               aria-label="Select Pet"
-              className="w-full h-12 px-3.5 rounded-md border border-[#E4E7EC] bg-[#F7F9FC] text-sm font-semibold text-[#101828]"
+              className="w-full h-10 px-3 rounded border border-[#D0D5DD] bg-[#F8FAFC] text-sm font-semibold text-[#101828]"
             >
               {savedPets.map((p) => (
                 <option key={p._id} value={p._id}>
@@ -136,7 +153,7 @@ export default function PetCarePage({ initialCity = '' }) {
           ) : (
             <Link
               href="/account/pet-care"
-              className="w-full h-12 px-3.5 rounded-md border border-[#E4E7EC] bg-[#F7F9FC] text-sm font-semibold text-[#09265D] flex items-center justify-between"
+              className="w-full h-10 px-3 rounded border border-[#D0D5DD] bg-[#F8FAFC] text-sm font-semibold text-[#09265D] flex items-center justify-between"
             >
               <span>Select Pet</span>
               <span className="text-xs text-[#D94B00] font-bold">+ Add Pet</span>
@@ -144,9 +161,14 @@ export default function PetCarePage({ initialCity = '' }) {
           )
         }
         categoriesTitle={categoriesHeading}
+        categoriesSubtitle="Find trusted pet salons, dog & cat grooming, boarding, daycare, walking, spa hygiene and pet transportation."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
         onSelectCategory={setSelectedCategoryId}
+        howItWorksTitle="How pet care booking works"
+        howItWorksSteps={PET_HOW_IT_WORKS}
+        canonicalPath="/pet-care"
+        faqs={PET_FAQS}
         listingsTitle={`Pet care centres in ${city}`}
         filterChips={PET_FILTERS}
         activeFilters={activeFilters}

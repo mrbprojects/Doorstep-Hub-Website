@@ -2,16 +2,26 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 
 export const metadata = {
-  title: 'Old Age Homes & Elder Care Services',
+  title: 'Old Age Homes, Senior Living & Elder Care Facilities | Doorstep Hub',
   description:
-    'Explore old age homes and elder care facilities across India. Compare accommodation, care services and published prices. Enquire directly or request a facility visit.',
+    'Explore verified old age homes, senior living, assisted living, 24/7 nursing and post-hospital recovery centres. Compare room options, pricing and schedule a free facility visit.',
+  keywords: [
+    'old age homes',
+    'elder care facilities',
+    'senior living homes',
+    'assisted living',
+    'nursing care homes',
+    'post hospital recovery care',
+    'palliative care',
+    'Doorstep Hub elder care',
+  ],
   alternates: {
     canonical: 'https://doorstephub.com/old-age-homes-elder-care',
   },
   openGraph: {
-    title: 'Old Age Homes & Elder Care Services | Doorstep Hub',
+    title: 'Old Age Homes, Senior Living & Elder Care Facilities | Doorstep Hub',
     description:
-      'Explore accommodation, nursing support, personal assistance and rehabilitation services. Compare facilities and connect directly with care providers.',
+      'Compare verified elder care homes, assisted living, 24/7 nursing support and rehabilitation centres. Schedule a free visit directly.',
     url: 'https://doorstephub.com/old-age-homes-elder-care',
     type: 'website',
   },

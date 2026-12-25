@@ -14,7 +14,8 @@ import {
 const RELIGIOUS_THEME = {
   primary: '#922B12',
   secondary: '#B84312',
-  heroBg: '#FFF4E0',
+  heroBg: '#FDF6E9',
+  heroEdgeBg: '#FDF7EB',
   lightBg: '#FFF9EF',
   heading: '#561B12',
   serif: true,
@@ -35,6 +36,22 @@ const FALLBACK_CATEGORIES = [
   { _id: 'ganapati-homam', name: 'Ganapati Homam' },
   { _id: 'weddings', name: 'Weddings' },
   { _id: 'namakaranam', name: 'Namakaranam' },
+];
+
+const RELIGIOUS_FAQS = [
+  { q: 'How do I book a verified Vedic pandit in my language?', a: 'Filter by Telugu, Sanskrit, Hindi, Tamil, or Kannada above, select a ceremony category, and choose a verified pandit near your locality.' },
+  { q: 'Is pooja samagri included or can I arrange it myself?', a: 'Partner pandits clearly configure whether samagri is included, available at a transparent add-on price, or customer-arranged at ₹0 extra charge.' },
+  { q: 'What ceremonies and homams are supported?', a: 'You can book Griha Pravesh, Satyanarayana Vratham, Ganapathi Homam, Navagraha Pooja, Vivah ceremonies, and astrology consultations.' },
+  { q: 'Can I request a specific muhurtham timing?', a: 'Yes. During booking, you can select your preferred ceremony date, muhurtham slot, and venue (home, office, or temple).' },
+  { q: 'What if a ceremony price requires custom confirmation?', a: 'When custom dakshina depends on ceremony scale or samagri, it is clearly marked "Price on Request" with zero hidden charges.' },
+  { q: 'Can I reschedule or track my ceremony booking?', a: 'Yes. Track pandit confirmation, reschedule, or manage your request anytime under My Religious Service Bookings.' },
+];
+
+const RELIGIOUS_HOW_IT_WORKS = [
+  { title: 'Choose Ceremony', description: 'Select All Poojas, Astrology Consultation, Life Event Ceremonies, or Homam / Yagnam.' },
+  { title: 'Pick Language & Pandit', description: 'Filter verified pandits by Telugu, Sanskrit, Hindi, Tamil, or Kannada tradition.' },
+  { title: 'Set Muhurtham & Samagri', description: 'Choose your ceremony date, venue, and whether samagri is included or self-arranged.' },
+  { title: 'Sacred Performance', description: 'Receive pandit confirmation and pay transparent dakshina directly.' },
 ];
 
 export default function ReligiousServicesPage({ initialCity = '' }) {
@@ -89,8 +106,8 @@ export default function ReligiousServicesPage({ initialCity = '' }) {
         city={city}
         onCityChange={setCity}
         eyebrow="RELIGIOUS SERVICES"
-        seoH1={`Pandit Booking and Pooja Services in ${city}`}
-        heroSubtitle="Choose your language, tradition and pooja."
+        seoH1={`Verified Vedic Pandits & Pooja Services in ${city}`}
+        heroSubtitle={`Book experienced pandits for Griha Pravesh, Homam, Satyanarayana Vratham, Vivah and astrology consultations in ${city} in your preferred language and tradition.`}
         heroImage="/images/pro-redesign/hero-religious.jpg"
         heroAlt={`Verified Vedic pandits and pooja services in ${city}`}
         searchPlaceholder="Ceremony or pooja"
@@ -100,7 +117,7 @@ export default function ReligiousServicesPage({ initialCity = '' }) {
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
             aria-label="Preferred language"
-            className="w-full h-12 px-3.5 rounded-md border border-[#E4E7EC] bg-[#F7F9FC] text-sm font-semibold text-[#101828]"
+            className="w-full h-10 px-3 rounded border border-[#D0D5DD] bg-[#F8FAFC] text-sm font-semibold text-[#101828]"
           >
             <option value="">All Languages</option>
             <option value="Telugu">Telugu</option>
@@ -110,10 +127,15 @@ export default function ReligiousServicesPage({ initialCity = '' }) {
             <option value="Kannada">Kannada</option>
           </select>
         }
-        categoriesTitle="Explore ceremonies"
+        categoriesTitle="Explore Traditional Poojas & Vedic Ceremonies"
+        categoriesSubtitle="Book experienced pandits for daily poojas, astrology consultations, griha pravesh, vivah and homam ceremonies."
         categories={categories}
         selectedCategoryId={selectedCategoryId}
         onSelectCategory={setSelectedCategoryId}
+        howItWorksTitle="How pandit & pooja booking works"
+        howItWorksSteps={RELIGIOUS_HOW_IT_WORKS}
+        canonicalPath="/religious-services"
+        faqs={RELIGIOUS_FAQS}
         listingsTitle={`Pandits in ${city}`}
         filterChips={RELIGIOUS_FILTERS}
         activeFilters={activeFilters}

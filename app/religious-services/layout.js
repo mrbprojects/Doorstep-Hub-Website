@@ -2,10 +2,26 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 
 export const metadata = {
-    title: 'Religious & Spiritual Services',
-    description: 'Book verified pandits, pujas, and spiritual services. Experience divine connection at your doorstep.',
+    title: 'Book Verified Vedic Pandits, Poojas & Homam Services | Doorstep Hub',
+    description: 'Book experienced pandits for Griha Pravesh, Homam, Satyanarayana Vratham, Vivah, and astrology consultations in Telugu, Sanskrit, Hindi, Tamil, and Kannada.',
+    keywords: [
+        'pandit booking',
+        'pooja services',
+        'griha pravesh pandit',
+        'homam yagnam',
+        'astrology consultation',
+        'satyanarayana vratham',
+        'vedic ceremonies',
+        'Doorstep Hub religious services',
+    ],
     alternates: {
         canonical: 'https://doorstephub.com/religious-services',
+    },
+    openGraph: {
+        title: 'Book Verified Vedic Pandits, Poojas & Homam Services | Doorstep Hub',
+        description: 'Book verified Vedic pandits and ceremony packages in your preferred language and tradition.',
+        url: 'https://doorstephub.com/religious-services',
+        type: 'website',
     },
 };
 

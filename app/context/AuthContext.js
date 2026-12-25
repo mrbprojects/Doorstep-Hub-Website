@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { toast } from 'sonner';
 import { RateLimiter, getDeviceFingerprint } from '@/utils/security';
 import { clearLeadTrackingSession, trackLeadEvent, trackVerifiedUserIdentity } from '@/lib/leadTracking';
+import { clearProGuestSession } from '@/lib/proGuestAuth';
 
 const AuthContext = createContext();
 
@@ -63,6 +64,7 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
         clearToken();
         clearLeadTrackingSession();
+        clearProGuestSession();
         if (sessionCheckInterval.current) {
             clearInterval(sessionCheckInterval.current);
         }

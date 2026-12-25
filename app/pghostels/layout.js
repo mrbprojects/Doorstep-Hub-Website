@@ -51,12 +51,10 @@ export default function PGHostelsLayout({ children }) {
     };
 
     return (
-        <div className="bg-[#E2E6E6] min-h-screen">
+        <div className="bg-white min-h-screen">
             <NetworkStatus />
             <SessionManager />
-            <Header theme={pgTheme} />
             <main>{children}</main>
-            <Footer theme={footerTheme} />
         </div>
     );
 }

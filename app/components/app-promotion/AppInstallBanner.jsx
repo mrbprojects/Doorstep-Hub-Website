@@ -86,7 +86,7 @@ export function AppInstallBanner() {
     };
   }, [isVisible]);
 
-  if (!mounted || !promotion || !isVisible) return null;
+  if (!mounted || !promotion || !isVisible || pathname?.startsWith('/b/')) return null;
 
   const deepLinks = resolveDeepLinkUrls(promotion, pathname);
   const qrTargetUrl = `https://${promotion.universalHost}/app?type=${promotion.id}`;
@@ -158,6 +158,8 @@ export function AppInstallBanner() {
       }
     }, 1800);
   };
+
+  if (pathname?.startsWith('/b/')) return null;
 
   return (
     <>

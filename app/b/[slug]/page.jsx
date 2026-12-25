@@ -269,8 +269,13 @@ export default async function PublicBusinessPage({ params, searchParams }) {
       }
     : null;
 
+  const metaDesc = d
+    ? (d.about || `Explore verified business details, pricing and direct enquiry for ${d.businessName} on Doorstep Hub.`).slice(0, 155)
+    : "Explore verified local service providers on Doorstep Hub.";
+
   return (
     <>
+      <meta name="description" content={metaDesc} />
       {breadcrumbSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       )}

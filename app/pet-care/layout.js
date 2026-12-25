@@ -57,9 +57,7 @@ export default function PetCareLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-white pet-care-section">
-      <Header theme={petCareTheme} />
       {children}
-      <Footer theme={footerTheme} />
     </div>
   );
 }

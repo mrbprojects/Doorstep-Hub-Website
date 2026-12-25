@@ -113,7 +113,7 @@ const SALON_MAP = [
 
 const PET_MAP = [
   {
-    match: ['pet salon', 'pet grooming & bath', 'grooming & bath'],
+    match: ['pet salon', 'pets saloon', 'pet saloon', 'pet grooming & bath', 'grooming & bath'],
     slug: 'pet-salon',
     image: '/images/professional-categories/pet-care/pet-salon.webp',
     bg: 'linear-gradient(95deg, #EADBF9 0%, #EFE2FA 42%, #FAF5FE 100%)',
@@ -194,7 +194,8 @@ function isDefaultOrPlaceholderImage(url) {
     lower.includes('default_image') ||
     lower.includes('placeholder') ||
     lower.includes('no-image') ||
-    lower.includes('thumbn_ph_image/default')
+    lower.includes('thumbn_ph_image/default') ||
+    lower.includes('uploads/professional_services/category/')
   );
 }
 

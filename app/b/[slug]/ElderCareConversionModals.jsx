@@ -255,7 +255,7 @@ export default function ElderCareConversionModals({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white w-full sm:max-w-xl sm:rounded-3xl rounded-t-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
+      <div className="bg-white w-full sm:max-w-xl sm:rounded-md rounded-t-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
         <div className="flex items-start justify-between gap-3 border-b border-[#DCE9E6] pb-3">
           <div>
             <h3 className="text-lg font-bold text-[#142D2A]">
@@ -275,7 +275,7 @@ export default function ElderCareConversionModals({
         {/* Success Screens */}
         {result && mode === 'enquiry' && (
           <div className="space-y-4 py-2">
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+            <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 space-y-2">
               <div className="flex items-center gap-2 text-emerald-800 font-bold text-base">
                 <CheckCircle2 className="w-5 h-5" /> Your Enquiry Has Been Submitted
               </div>
@@ -290,13 +290,13 @@ export default function ElderCareConversionModals({
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
-              <Link href="/account/elder-care" onClick={onClose} className="py-2.5 px-3 rounded-xl bg-[#00695C] text-white text-center">
+              <Link href="/account/elder-care" onClick={onClose} className="py-2.5 px-3 rounded-md bg-[#00695C] text-white text-center">
                 View My Enquiries
               </Link>
-              <button type="button" onClick={() => onSwitchMode?.('visit')} className="py-2.5 px-3 rounded-xl bg-[#E9F7F3] text-[#00695C] border border-[#00695C]">
+              <button type="button" onClick={() => onSwitchMode?.('visit')} className="py-2.5 px-3 rounded-md bg-[#E9F7F3] text-[#00695C] border border-[#00695C]">
                 Schedule a Visit
               </button>
-              <Link href="/app" onClick={onClose} className="py-2.5 px-3 rounded-xl border border-[#DCE9E6] text-[#142D2A] text-center">
+              <Link href="/app" onClick={onClose} className="py-2.5 px-3 rounded-md border border-[#DCE9E6] text-[#142D2A] text-center">
                 Get Customer App
               </Link>
             </div>
@@ -305,7 +305,7 @@ export default function ElderCareConversionModals({
 
         {result && mode === 'visit' && (
           <div className="space-y-4 py-2">
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+            <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 space-y-2">
               <div className="flex items-center gap-2 text-emerald-800 font-bold text-base">
                 <Calendar className="w-5 h-5" /> {result.statusLabel || 'Facility Visit Requested'}
               </div>
@@ -318,10 +318,10 @@ export default function ElderCareConversionModals({
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
-              <Link href="/account/elder-care" onClick={onClose} className="py-2.5 px-3 rounded-xl bg-[#00695C] text-white text-center">
+              <Link href="/account/elder-care" onClick={onClose} className="py-2.5 px-3 rounded-md bg-[#00695C] text-white text-center">
                 View My Visits
               </Link>
-              <button type="button" onClick={onClose} className="py-2.5 px-3 rounded-xl border border-[#DCE9E6] text-[#142D2A]">
+              <button type="button" onClick={onClose} className="py-2.5 px-3 rounded-md border border-[#DCE9E6] text-[#142D2A]">
                 Done
               </button>
             </div>
@@ -330,7 +330,7 @@ export default function ElderCareConversionModals({
 
         {result && mode === 'admission' && (
           <div className="space-y-4 py-2">
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+            <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 space-y-2">
               <div className="flex items-center gap-2 text-emerald-800 font-bold text-base">
                 <FileCheck2 className="w-5 h-5" /> Admission Request Submitted
               </div>
@@ -346,10 +346,10 @@ export default function ElderCareConversionModals({
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
-              <Link href="/account/elder-care" onClick={onClose} className="py-2.5 px-3 rounded-xl bg-[#00695C] text-white text-center">
+              <Link href="/account/elder-care" onClick={onClose} className="py-2.5 px-3 rounded-md bg-[#00695C] text-white text-center">
                 Track Request
               </Link>
-              <button type="button" onClick={() => onSwitchMode?.('visit')} className="py-2.5 px-3 rounded-xl bg-[#E9F7F3] text-[#00695C] border border-[#00695C]">
+              <button type="button" onClick={() => onSwitchMode?.('visit')} className="py-2.5 px-3 rounded-md bg-[#E9F7F3] text-[#00695C] border border-[#00695C]">
                 Schedule a Visit
               </button>
             </div>
@@ -360,29 +360,29 @@ export default function ElderCareConversionModals({
         {!result && mode === 'enquiry' && (
           <form onSubmit={handleEnquirySubmit} className="space-y-3 text-xs">
             {preferredRoom && (
-              <div className="px-3 py-2 rounded-xl bg-[#E9F7F3] text-[#00695C] font-semibold">
+              <div className="px-3 py-2 rounded-md bg-[#E9F7F3] text-[#00695C] font-semibold">
                 Selected Room: {preferredRoom}
               </div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" required placeholder="Full Name *" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
-              <input type="tel" required placeholder="Mobile Number *" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
+              <input type="text" required placeholder="Full Name *" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
+              <input type="tel" required placeholder="Mobile Number *" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="tel" placeholder="WhatsApp Number (optional)" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
-              <select aria-label="Looking for" value={relationship} onChange={(e) => setRelationship(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6] bg-white">
+              <input type="tel" placeholder="WhatsApp Number (optional)" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
+              <select aria-label="Looking for" value={relationship} onChange={(e) => setRelationship(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6] bg-white">
                 {['Self', 'Father', 'Mother', 'Parents', 'Spouse', 'Relative', 'Guardian', 'Other'].map((r) => (
                   <option key={r} value={r}>Looking for: {r}</option>
                 ))}
               </select>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <select aria-label="Care Requirement" value={careRequirement} onChange={(e) => setCareRequirement(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6] bg-white">
+              <select aria-label="Care Requirement" value={careRequirement} onChange={(e) => setCareRequirement(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6] bg-white">
                 {['Assisted Living', 'Old Age Home', 'Nursing Care', 'Dementia & Memory Care', 'Post-Hospital Recovery', 'Respite / Short Stay'].map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
-              <select aria-label="Preferred Room" value={preferredRoom} onChange={(e) => setPreferredRoom(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6] bg-white">
+              <select aria-label="Preferred Room" value={preferredRoom} onChange={(e) => setPreferredRoom(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6] bg-white">
                 <option value="">Preferred Room (Any)</option>
                 {(data?.rooms || []).map((rm) => (
                   <option key={rm.roomId || rm.roomName} value={rm.roomName}>{rm.roomName}</option>
@@ -390,16 +390,16 @@ export default function ElderCareConversionModals({
               </select>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" placeholder="Monthly Budget (optional)" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
-              <input type="date" aria-label="Expected Admission Date" value={expectedAdmission} onChange={(e) => setExpectedAdmission(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
+              <input type="text" placeholder="Monthly Budget (optional)" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
+              <input type="date" aria-label="Expected Admission Date" value={expectedAdmission} onChange={(e) => setExpectedAdmission(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
             </div>
-            <textarea rows={2} placeholder="Additional requirements (optional)..." value={message} onChange={(e) => setMessage(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
+            <textarea rows={2} placeholder="Additional requirements (optional)..." value={message} onChange={(e) => setMessage(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
             <label className="flex items-start gap-2 text-[11px] text-[#526663] cursor-pointer">
               <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
               <span>I consent to {data?.businessName} contacting me regarding this enquiry. (₹0 platform fee, 0% commission.)</span>
             </label>
-            {error && <div className="p-2.5 rounded-xl bg-red-50 text-red-700 font-semibold">{error}</div>}
-            <button type="submit" disabled={submitting} className="w-full py-3 rounded-xl bg-[#00695C] hover:bg-[#004D40] text-white font-bold text-sm">
+            {error && <div className="p-2.5 rounded-md bg-red-50 text-red-700 font-semibold">{error}</div>}
+            <button type="submit" disabled={submitting} className="w-full py-3 rounded-md bg-[#00695C] hover:bg-[#004D40] text-white font-bold text-sm">
               {submitting ? 'Sending...' : 'Send Enquiry'}
             </button>
           </form>
@@ -409,23 +409,23 @@ export default function ElderCareConversionModals({
         {!result && mode === 'visit' && (
           <form onSubmit={handleVisitSubmit} className="space-y-3 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" required placeholder="Your Full Name *" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
-              <input type="tel" required placeholder="Mobile Number *" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
+              <input type="text" required placeholder="Your Full Name *" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
+              <input type="tel" required placeholder="Mobile Number *" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold mb-1">Preferred Visit Date *</label>
-                <input type="date" required min={todayStr} value={visitDate} onChange={(e) => { setVisitDate(e.target.value); setSelectedSlot(''); }} className="w-full px-3.5 py-2 rounded-xl border border-[#DCE9E6]" />
+                <input type="date" required min={todayStr} value={visitDate} onChange={(e) => { setVisitDate(e.target.value); setSelectedSlot(''); }} className="w-full px-3.5 py-2 rounded-md border border-[#DCE9E6]" />
               </div>
               <div>
                 <label className="block font-semibold mb-1">Number of Visitors</label>
-                <select value={visitors} onChange={(e) => setVisitors(Number(e.target.value))} className="w-full px-3.5 py-2 rounded-xl border border-[#DCE9E6] bg-white">
+                <select value={visitors} onChange={(e) => setVisitors(Number(e.target.value))} className="w-full px-3.5 py-2 rounded-md border border-[#DCE9E6] bg-white">
                   {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} Visitor(s)</option>)}
                 </select>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FFFCF7] border border-[#DCE9E6] space-y-2.5">
+            <div className="p-3.5 rounded-lg bg-[#FFFCF7] border border-[#DCE9E6] space-y-2.5">
               <div className="font-bold text-[#142D2A] flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-[#00695C]" /> Select Available Time Slot
               </div>
@@ -472,15 +472,15 @@ export default function ElderCareConversionModals({
                 <input type="checkbox" checked={seniorAttending} onChange={(e) => setSeniorAttending(e.target.checked)} />
                 <span>Senior citizen will attend</span>
               </label>
-              <input type="text" placeholder="Accessibility needs (e.g. Wheelchair)" value={accessibilityNeed} onChange={(e) => setAccessibilityNeed(e.target.value)} className="px-3 py-1.5 rounded-xl border border-[#DCE9E6] w-full sm:w-56" />
+              <input type="text" placeholder="Accessibility needs (e.g. Wheelchair)" value={accessibilityNeed} onChange={(e) => setAccessibilityNeed(e.target.value)} className="px-3 py-1.5 rounded-md border border-[#DCE9E6] w-full sm:w-56" />
             </div>
 
             <label className="flex items-start gap-2 text-[11px] text-[#526663] cursor-pointer">
               <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
               <span>I consent to {data?.businessName} confirming this facility visit request.</span>
             </label>
-            {error && <div className="p-2.5 rounded-xl bg-red-50 text-red-700 font-semibold">{error}</div>}
-            <button type="submit" disabled={submitting} className="w-full py-3 rounded-xl bg-[#00695C] hover:bg-[#004D40] text-white font-bold text-sm">
+            {error && <div className="p-2.5 rounded-md bg-red-50 text-red-700 font-semibold">{error}</div>}
+            <button type="submit" disabled={submitting} className="w-full py-3 rounded-md bg-[#00695C] hover:bg-[#004D40] text-white font-bold text-sm">
               {submitting ? 'Requesting...' : 'Request Facility Visit'}
             </button>
           </form>
@@ -500,23 +500,23 @@ export default function ElderCareConversionModals({
             {admStep === 1 && (
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input type="text" required placeholder="Applicant Full Name *" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
-                  <input type="tel" required placeholder="Mobile Number *" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
+                  <input type="text" required placeholder="Applicant Full Name *" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
+                  <input type="tel" required placeholder="Mobile Number *" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <select value={relationship} onChange={(e) => setRelationship(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-[#DCE9E6] bg-white">
+                  <select value={relationship} onChange={(e) => setRelationship(e.target.value)} className="w-full px-3 py-2.5 rounded-md border border-[#DCE9E6] bg-white">
                     {['Father', 'Mother', 'Parents', 'Spouse', 'Self', 'Relative', 'Guardian'].map((r) => <option key={r} value={r}>{r}</option>)}
                   </select>
-                  <input type="number" min="45" max="115" placeholder="Senior Age (approx)" value={seniorAge} onChange={(e) => setSeniorAge(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-[#DCE9E6]" />
-                  <select value={numResidents} onChange={(e) => setNumResidents(Number(e.target.value))} className="w-full px-3 py-2.5 rounded-xl border border-[#DCE9E6] bg-white">
+                  <input type="number" min="45" max="115" placeholder="Senior Age (approx)" value={seniorAge} onChange={(e) => setSeniorAge(e.target.value)} className="w-full px-3 py-2.5 rounded-md border border-[#DCE9E6]" />
+                  <select value={numResidents} onChange={(e) => setNumResidents(Number(e.target.value))} className="w-full px-3 py-2.5 rounded-md border border-[#DCE9E6] bg-white">
                     <option value={1}>1 Resident</option>
                     <option value={2}>2 Residents (Couple)</option>
                   </select>
                 </div>
-                <select value={careRequirement} onChange={(e) => setCareRequirement(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6] bg-white">
+                <select value={careRequirement} onChange={(e) => setCareRequirement(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6] bg-white">
                   {['Assisted Living', 'Old Age Home', 'Nursing Care', 'Dementia & Memory Care', 'Post-Hospital Recovery', 'Palliative Care'].map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
-                <button type="button" onClick={() => setAdmStep(2)} className="w-full py-3 rounded-xl bg-[#00695C] text-white font-bold text-sm inline-flex items-center justify-center gap-1.5">
+                <button type="button" onClick={() => setAdmStep(2)} className="w-full py-3 rounded-md bg-[#00695C] text-white font-bold text-sm inline-flex items-center justify-center gap-1.5">
                   Next: Accommodation <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -524,36 +524,36 @@ export default function ElderCareConversionModals({
 
             {admStep === 2 && (
               <div className="space-y-3">
-                <select value={preferredRoom} onChange={(e) => setPreferredRoom(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6] bg-white">
+                <select value={preferredRoom} onChange={(e) => setPreferredRoom(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6] bg-white">
                   <option value="">Preferred Room (Select or Discuss with Facility)</option>
                   {(data?.rooms || []).map((rm) => <option key={rm.roomId || rm.roomName} value={rm.roomName}>{rm.roomName}</option>)}
                 </select>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold mb-1">Expected Admission Date</label>
-                    <input type="date" min={todayStr} value={expectedAdmission} onChange={(e) => setExpectedAdmission(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-[#DCE9E6]" />
+                    <input type="date" min={todayStr} value={expectedAdmission} onChange={(e) => setExpectedAdmission(e.target.value)} className="w-full px-3 py-2 rounded-md border border-[#DCE9E6]" />
                   </div>
                   <div>
                     <label className="block font-semibold mb-1">Stay Duration</label>
-                    <select value={stayDuration} onChange={(e) => setStayDuration(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-[#DCE9E6] bg-white">
+                    <select value={stayDuration} onChange={(e) => setStayDuration(e.target.value)} className="w-full px-3 py-2 rounded-md border border-[#DCE9E6] bg-white">
                       <option>Long-Term</option>
                       <option>Short-Term (1–3 Months)</option>
                       <option>Respite Care (Under 30 Days)</option>
                     </select>
                   </div>
                 </div>
-                <input type="text" placeholder="Monthly Budget Preference (optional)" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
-                <textarea rows={2} placeholder="Mobility or assistance notes (no medical reports or ID needed now)" value={message} onChange={(e) => setMessage(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE9E6]" />
+                <input type="text" placeholder="Monthly Budget Preference (optional)" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
+                <textarea rows={2} placeholder="Mobility or assistance notes (no medical reports or ID needed now)" value={message} onChange={(e) => setMessage(e.target.value)} className="w-full px-3.5 py-2.5 rounded-md border border-[#DCE9E6]" />
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setAdmStep(1)} className="px-4 py-3 rounded-xl border border-[#DCE9E6] font-bold inline-flex items-center gap-1"><ArrowLeft className="w-4 h-4" /> Back</button>
-                  <button type="button" onClick={() => setAdmStep(3)} className="flex-1 py-3 rounded-xl bg-[#00695C] text-white font-bold text-sm inline-flex items-center justify-center gap-1">Next: Review <ArrowRight className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => setAdmStep(1)} className="px-4 py-3 rounded-md border border-[#DCE9E6] font-bold inline-flex items-center gap-1"><ArrowLeft className="w-4 h-4" /> Back</button>
+                  <button type="button" onClick={() => setAdmStep(3)} className="flex-1 py-3 rounded-md bg-[#00695C] text-white font-bold text-sm inline-flex items-center justify-center gap-1">Next: Review <ArrowRight className="w-4 h-4" /></button>
                 </div>
               </div>
             )}
 
             {admStep === 3 && (
               <div className="space-y-3">
-                <div className="p-3.5 rounded-2xl bg-[#FFFCF7] border border-[#DCE9E6] space-y-1.5">
+                <div className="p-3.5 rounded-lg bg-[#FFFCF7] border border-[#DCE9E6] space-y-1.5">
                   <div><strong>Applicant:</strong> {name} ({phone}) • {relationship}</div>
                   <div><strong>Facility:</strong> {data?.businessName}</div>
                   <div><strong>Care &amp; Room:</strong> {careRequirement} • {preferredRoom || 'To be finalized'}</div>
@@ -565,10 +565,10 @@ export default function ElderCareConversionModals({
                   <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
                   <span>I understand this is an admission interest request awaiting facility review and does not reserve a bed.</span>
                 </label>
-                {error && <div className="p-2.5 rounded-xl bg-red-50 text-red-700 font-semibold">{error}</div>}
+                {error && <div className="p-2.5 rounded-md bg-red-50 text-red-700 font-semibold">{error}</div>}
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setAdmStep(2)} className="px-4 py-3 rounded-xl border border-[#DCE9E6] font-bold inline-flex items-center gap-1"><ArrowLeft className="w-4 h-4" /> Back</button>
-                  <button type="submit" disabled={submitting} className="flex-1 py-3 rounded-xl bg-[#00695C] hover:bg-[#004D40] text-white font-bold text-sm">
+                  <button type="button" onClick={() => setAdmStep(2)} className="px-4 py-3 rounded-md border border-[#DCE9E6] font-bold inline-flex items-center gap-1"><ArrowLeft className="w-4 h-4" /> Back</button>
+                  <button type="submit" disabled={submitting} className="flex-1 py-3 rounded-md bg-[#00695C] hover:bg-[#004D40] text-white font-bold text-sm">
                     {submitting ? 'Submitting...' : 'Submit Admission Request'}
                   </button>
                 </div>

@@ -5,6 +5,16 @@ export const PRO_API_BASE =
   process.env.NEXT_PUBLIC_PRO_API_BASE ||
   'https://api.doorstephub.com/v1/dhubApi/service-provider/unified';
 
+export const API_ORIGIN = PRO_API_BASE.replace(/\/v1\/dhubApi\/service-provider\/unified\/?$/, '');
+
+export function resolveProMediaUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (s.startsWith('http://') || s.startsWith('https://') || s.startsWith('data:')) return s;
+  const origin = PRO_API_BASE.replace(/\/v1\/dhubApi\/service-provider\/unified\/?$/, '');
+  return `${origin}${s.startsWith('/') ? s : `/${s}`}`;
+}
+
 const inFlightGetRequests = new Map();
 
 /**

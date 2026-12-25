@@ -1121,3 +1121,29 @@ h1[class*="text-zinc"] {
 .booking-services-section button {
   margin-left: auto !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PHASE 28F — PROFESSIONAL SERVICES SCOPED DESIGN TOKENS
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --pro-radius-xs: 4px;
+  --pro-radius-sm: 6px;
+  --pro-radius-md: 8px;
+  --pro-radius-lg: 10px;
+  --pro-radius-xl: 12px;
+  --pro-radius-hero: 16px;
+}
+
+.pro-image-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--pro-radius-md);
+}
+
+.pro-image-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}

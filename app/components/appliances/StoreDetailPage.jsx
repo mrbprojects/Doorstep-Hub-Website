@@ -1512,6 +1512,28 @@ export function StoreDetailPage({ storeId, serviceId, onBack, initialData = null
                         <span className="text-slate-700 text-xs sm:text-sm font-medium line-clamp-2">
                           {center.address}
                         </span>
+                        {((Array.isArray(center.serviceLocations) && center.serviceLocations.length > 0) || (Array.isArray(center.pincodes) && center.pincodes.length > 0)) && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {Array.isArray(center.serviceLocations) && center.serviceLocations.map((loc, idx) => (
+                              <span
+                                key={`loc-${idx}`}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#037166]/10 text-[#037166] border border-[#037166]/20"
+                              >
+                                {[loc.cityName || loc.city, loc.pincode].filter(Boolean).join(' - ') || loc.address}
+                              </span>
+                            ))}
+                            {(!center.serviceLocations || center.serviceLocations.length === 0) &&
+                              Array.isArray(center.pincodes) &&
+                              center.pincodes.map((pin, idx) => (
+                                <span
+                                  key={`pin-${idx}`}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#037166]/10 text-[#037166] border border-[#037166]/20"
+                                >
+                                  {pin}
+                                </span>
+                              ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 

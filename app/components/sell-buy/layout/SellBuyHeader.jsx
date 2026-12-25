@@ -186,32 +186,32 @@ export function SellBuyHeader({ categories: propCategories, onPostAdClick, setti
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm font-sans">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3 sm:gap-4 py-2.5 sm:py-3">
+      <div className="container mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-4 py-2.5 sm:py-3">
           {/* Dynamic DoorstepHub Logo from System Settings */}
           <Link href="/" className="flex-shrink-0 flex items-center">
             <Image
               src={logoUrl}
               alt="DoorstepHub Logo"
-              className="h-11 sm:h-13 md:h-14 w-auto max-w-[180px] object-contain object-left block"
+              className="h-10 sm:h-12 md:h-14 w-auto max-w-[140px] sm:max-w-[180px] object-contain object-left block"
              width={500} height={300} />
           </Link>
 
           {/* Search Form & Dynamic Live Search Popover Container */}
-          <div className="relative flex-1 max-w-lg ml-5 lg:max-w-3xl">
-            <form onSubmit={handleSearch} className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white focus-within:ring-2 focus-within:ring-[#037166] shadow-sm">
+          <div className="relative order-3 lg:order-2 w-full lg:w-auto lg:flex-1 max-w-full lg:max-w-3xl ml-0 lg:ml-5 min-w-0">
+            <form onSubmit={handleSearch} className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white focus-within:ring-2 focus-within:ring-[#037166] shadow-sm min-w-0">
               <select
                 value={selectedCat}
                 onChange={(e) => setSelectedCat(e.target.value)}
-                className="bg-gray-50 text-sm font-semibold text-gray-700 px-3 py-2.5 border-r border-gray-300 focus:outline-none cursor-pointer"
+                className="hidden sm:block max-w-[150px] bg-gray-50 text-sm font-semibold text-gray-700 px-3 py-2.5 border-r border-gray-300 focus:outline-none cursor-pointer"
               >
                 <option value="">All Categories</option>
                 {displayCategories.map((c) => (
                   <option key={c._id || c.id || c.slug} value={c.slug}>{c.name}</option>
                 ))}
               </select>
-              <div className="flex-1 flex items-center gap-3.5 px-3.5">
-                <Search className="w-5 h-5 text-gray-400 shrink-0" />
+              <div className="flex-1 min-w-0 flex items-center gap-2 sm:gap-3.5 px-2.5 sm:px-3.5">
+                <Search className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 shrink-0" />
                 <input
                   type="text"
                   placeholder="Search for cars, mobiles, property, electronics..."
@@ -225,7 +225,7 @@ export function SellBuyHeader({ categories: propCategories, onPostAdClick, setti
                     }
                   }}
                   onFocus={() => { if (searchQuery.trim().length >= 2) setSearchPopoverOpen(true); }}
-                  className="flex-1 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none bg-transparent"
+                  className="w-full min-w-0 flex-1 py-2 sm:py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none bg-transparent"
                 />
                 {searchQuery && (
                   <button

@@ -58,9 +58,7 @@ export default function ElderCareLayout({ children }) {
 
   return (
     <>
-      <Header theme={elderCareTheme} />
       {children}
-      <Footer theme={footerTheme} />
     </>
   );
 }

@@ -266,6 +266,32 @@ class LocationManager {
             }
         }
 
+        // Fallback to OpenStreetMap Nominatim reverse geocoding when Google Geocoder fails/is unavailable
+        try {
+            const nomRes = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`
+            );
+            if (nomRes.ok) {
+                const nom = await nomRes.json();
+                const addr = nom?.address || {};
+                const rawCity = addr.city || addr.town || addr.county || addr.state_district || '';
+                const matchedNom = matchCityByName(rawCity) || findClosestSupportedCity(lat, lng);
+                const area = addr.suburb || addr.neighbourhood || addr.road || matchedNom.name;
+                return {
+                    lat,
+                    lng,
+                    city: matchedNom.name,
+                    isServiceable: true,
+                    area,
+                    flat: '',
+                    postalCode: addr.postcode || '',
+                    state: addr.state || matchedNom.state,
+                    address: nom.display_name || `${area}, ${matchedNom.name}, India`,
+                    shortAddress: area !== matchedNom.name ? `${area}, ${matchedNom.name}` : matchedNom.name
+                };
+            }
+        } catch {}
+
         // Guaranteed Fallback: Calculate closest supported operating city
         const closest = findClosestSupportedCity(lat, lng);
         return {
@@ -353,25 +379,6 @@ class LocationManager {
 
         // Multi-provider silent IP detection
         const providers = [
-            async () => {
-                const res = await fetchWithTimeout('https://ipwho.is/', 3500);
-                if (!res.ok) throw new Error('ipwho.is HTTP error');
-                const data = await res.json();
-                if (!data || !data.success) throw new Error('ipwho.is unsuccessful');
-                const matched = matchCityByName(data.city);
-                const city = matched ? matched.name : (data.city || 'Hyderabad');
-                return {
-                    lat: Number(data.latitude) || 17.3850,
-                    lng: Number(data.longitude) || 78.4867,
-                    city,
-                    isServiceable: Boolean(matched),
-                    area: data.region || city,
-                    postalCode: data.postal || '',
-                    state: data.region || '',
-                    address: `${city}, ${data.region || ''}, India`,
-                    shortAddress: city
-                };
-            },
             async () => {
                 const res = await fetchWithTimeout('https://ipinfo.io/json', 3500);
                 if (!res.ok) throw new Error('ipinfo.io HTTP error');

@@ -50,9 +50,7 @@ export default function ReligiousServicesLayout({ children }) {
 
     return (
         <>
-            <Header theme={religiousTheme} />
             {children}
-            <Footer theme={footerTheme} />
         </>
     );
 }

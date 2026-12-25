@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Menu, ChevronDown, ChevronUp } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -8,7 +9,18 @@ import { AccountSidebar } from '@/components/account/AccountSidebar';
 import { AccountAuthGuard } from '@/components/account/AccountAuthGuard';
 
 export default function AccountLayoutClient({ children }) {
+    const pathname = usePathname();
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+    if (
+        pathname?.startsWith('/account/salons') ||
+        pathname?.startsWith('/account/pet-care') ||
+        pathname?.startsWith('/account/religious-services') ||
+        pathname?.startsWith('/account/pg-hostels') ||
+        pathname?.startsWith('/account/elder-care')
+    ) {
+        return <>{children}</>;
+    }
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#037166]/5 via-white to-white">

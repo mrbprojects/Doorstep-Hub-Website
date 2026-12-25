@@ -83,7 +83,7 @@ export default function ProfessionalListingDesktop({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Filter Sidebar */}
-        <aside className="lg:col-span-3 bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-5 h-fit">
+        <aside className="lg:col-span-3 bg-white rounded-lg border border-[#E2E8F0] p-5 space-y-5 h-fit">
           <h3 className="text-base font-extrabold text-[#0F172A]">Refine results</h3>
 
           <div>
@@ -150,11 +150,11 @@ export default function ProfessionalListingDesktop({
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {[1, 2, 3].map((k) => (
-                <div key={k} className="h-80 rounded-2xl bg-slate-200 animate-pulse" />
+                <div key={k} className="h-80 rounded-lg bg-slate-200 animate-pulse" />
               ))}
             </div>
           ) : businesses.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center">
+            <div className="bg-white rounded-lg border border-[#E2E8F0] p-10 text-center">
               <p className="text-base font-bold text-[#0F172A]">
                 No verified businesses found in {city}
               </p>

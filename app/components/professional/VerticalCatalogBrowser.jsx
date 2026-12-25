@@ -29,16 +29,6 @@ export function useVerticalCity(initialCityParam = '', basePath = '') {
   const [city, setCityState] = useState(() => {
     const fromParam = normalizeCityName(initialCityParam);
     if (fromParam) return fromParam;
-    if (typeof window !== 'undefined') {
-      const seg = window.location.pathname.split('/').filter(Boolean).pop() || '';
-      const fromPath = slugToCityName(seg);
-      if (fromPath) return fromPath;
-      const qs = new URLSearchParams(window.location.search);
-      const qCity = normalizeCityName(qs.get('city'));
-      if (qCity) return qCity;
-    }
-    const fromCtx = normalizeCityName(location?.city);
-    if (fromCtx) return fromCtx;
     return 'Hyderabad';
   });
 
@@ -155,7 +145,7 @@ export function VerticalCatalogBrowser({
 
   if (loading && categories.length === 0) {
     return (
-      <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-6 animate-pulse">
+      <div className="bg-white border border-gray-200 rounded-lg p-4 mb-6 animate-pulse">
         <div className="h-4 w-48 bg-gray-200 rounded mb-3" />
         <div className="flex gap-2 flex-wrap">
           <div className="h-8 w-28 bg-gray-100 rounded-full" />
@@ -169,7 +159,7 @@ export function VerticalCatalogBrowser({
   if (categories.length === 0) return null;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-6 shadow-xs">
+    <div className="bg-white border border-gray-200 rounded-lg p-4 mb-6 shadow-xs">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
           <Sparkles className="w-4 h-4 text-[#037166]" />
@@ -296,7 +286,7 @@ export function PartnerGrowthStrip({ city, verticalLabel, segmentKey = '', onLis
   };
 
   return (
-    <div className="mt-6 rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white p-5 sm:p-6 text-left shadow-md">
+    <div className="mt-6 rounded-lg bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white p-5 sm:p-6 text-left shadow-md">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1.5 max-w-xl">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
@@ -397,7 +387,7 @@ export function HonestEmptyState({
 }) {
   if (hasError) {
     return (
-      <div className="bg-white border border-red-200 rounded-3xl p-6 sm:p-8 text-center shadow-sm space-y-3">
+      <div className="bg-white border border-red-200 rounded-lg p-6 sm:p-8 text-center shadow-sm space-y-3">
         <h3 className="text-lg font-extrabold text-gray-900">Unable to load listings right now</h3>
         <p className="text-sm text-gray-600 max-w-md mx-auto">
           We hit a temporary connection issue while loading {verticalLabel} providers in {city || 'your city'}. Please retry or request concierge assistance.
@@ -417,7 +407,7 @@ export function HonestEmptyState({
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+    <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
       <div className="text-center max-w-2xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#008C80] text-xs font-bold mb-3">
           <Rocket className="w-3.5 h-3.5" /> Expanding Network in {city || 'Your City'}

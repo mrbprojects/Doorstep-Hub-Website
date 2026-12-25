@@ -135,16 +135,14 @@ export function LocationProvider({ children }) {
                 if (navigator.permissions?.query) {
                     try {
                         const perm = await navigator.permissions.query({ name: 'geolocation' });
-                        if (perm.state === 'denied') {
-                            // Permission explicitly blocked by user: fallback to IP
-                            return await detectWithIP();
+                        if (perm.state === 'granted') {
+                            return await detectWithGPS();
                         }
                     } catch {
                         // permissions.query not supported in all browsers
                     }
                 }
-                // When permission is 'granted' or 'prompt', request GPS so user can approve and get real location
-                return await detectWithGPS();
+                return await detectWithIP();
             }
 
             // Unset or denied permission: Use silent IP detection

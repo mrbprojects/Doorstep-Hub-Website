@@ -54,6 +54,7 @@ export function isAdSenseEligiblePath(pathname) {
     /^\/account(\/.*)?$/,
     /^\/partner(\/.*)?$/,
     /^\/login(\/.*)?$/,
+    /^\/b(\/.*)?$/,
     /^\/auth(\/.*)?$/,
     /^\/notifications(\/.*)?$/,
     /^\/results(\/.*)?$/,

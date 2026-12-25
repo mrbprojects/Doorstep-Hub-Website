@@ -41,7 +41,7 @@ export default function PartnerKycPage() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [kycStatus, setKycStatus] = useState('not_applied');
-    const [form, setForm] = useState({ aadhar_number: '', pan_number: '' });
+    const [form, setForm] = useState({ aadhar_number: '', pan_number: '', business_registration_number: '' });
     const [files, setFiles] = useState({});
     const [previews, setPreviews] = useState({});
 
@@ -64,12 +64,15 @@ export default function PartnerKycPage() {
             setForm({
                 aadhar_number: data.aadhar_number || '',
                 pan_number: data.pan_number || '',
+                business_registration_number: data.business_registration_number || data.businessRegistrationNumber || '',
             });
             setPreviews({
                 aadhar_card_front: resolveProviderMediaUrl(data.aadhar_card_front),
                 aadhar_card_back: resolveProviderMediaUrl(data.aadhar_card_back),
                 pan_card_front: resolveProviderMediaUrl(data.pan_card_front),
                 pan_card_back: resolveProviderMediaUrl(data.pan_card_back),
+                business_proof_front: resolveProviderMediaUrl(data.business_proof_front || data.businessRegistrationFront),
+                business_proof_back: resolveProviderMediaUrl(data.business_proof_back || data.businessRegistrationBack),
             });
         } finally {
             setLoading(false);
@@ -95,12 +98,15 @@ export default function PartnerKycPage() {
             setForm({
                 aadhar_number: data.aadhar_number || '',
                 pan_number: data.pan_number || '',
+                business_registration_number: data.business_registration_number || data.businessRegistrationNumber || '',
             });
             setPreviews({
                 aadhar_card_front: resolveProviderMediaUrl(data.aadhar_card_front),
                 aadhar_card_back: resolveProviderMediaUrl(data.aadhar_card_back),
                 pan_card_front: resolveProviderMediaUrl(data.pan_card_front),
                 pan_card_back: resolveProviderMediaUrl(data.pan_card_back),
+                business_proof_front: resolveProviderMediaUrl(data.business_proof_front || data.businessRegistrationFront),
+                business_proof_back: resolveProviderMediaUrl(data.business_proof_back || data.businessRegistrationBack),
             });
         }).finally(() => {
             if (active) setLoading(false);
@@ -124,6 +130,10 @@ export default function PartnerKycPage() {
             const formData = new FormData();
             if (form.aadhar_number) formData.append('aadhar_number', form.aadhar_number);
             if (form.pan_number) formData.append('pan_number', form.pan_number);
+            if (form.business_registration_number) {
+                formData.append('business_registration_number', form.business_registration_number);
+                formData.append('businessRegistrationNumber', form.business_registration_number);
+            }
             Object.entries(files).forEach(([key, file]) => formData.append(key, file));
 
             await updateKycDocuments(token, formData);
@@ -164,22 +174,28 @@ export default function PartnerKycPage() {
                 <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-[#037166]" /></div>
             ) : (
                 <motion.form initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-6 shadow-sm">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
-                            <label className={labelCls}>Aadhar Number</label>
-                            <input className={inputCls} value={form.aadhar_number} onChange={(e) => setForm({ ...form, aadhar_number: e.target.value })} placeholder="12-digit Aadhar" />
+                            <label className={labelCls}>Aadhaar Number</label>
+                            <input className={inputCls} value={form.aadhar_number} onChange={(e) => setForm({ ...form, aadhar_number: e.target.value })} placeholder="12-digit Aadhaar" />
                         </div>
                         <div>
                             <label className={labelCls}>PAN Number</label>
                             <input className={inputCls} value={form.pan_number} onChange={(e) => setForm({ ...form, pan_number: e.target.value.toUpperCase() })} placeholder="ABCDE1234F" />
                         </div>
+                        <div>
+                            <label className={labelCls}>Business Registration Number</label>
+                            <input className={inputCls} value={form.business_registration_number} onChange={(e) => setForm({ ...form, business_registration_number: e.target.value.toUpperCase() })} placeholder="GST / Trade Licence / Reg No." />
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <DocUpload label="Aadhar Front" name="aadhar_card_front" preview={previews.aadhar_card_front} onChange={handleFile('aadhar_card_front')} />
-                        <DocUpload label="Aadhar Back" name="aadhar_card_back" preview={previews.aadhar_card_back} onChange={handleFile('aadhar_card_back')} />
+                        <DocUpload label="Aadhaar Front" name="aadhar_card_front" preview={previews.aadhar_card_front} onChange={handleFile('aadhar_card_front')} />
+                        <DocUpload label="Aadhaar Back" name="aadhar_card_back" preview={previews.aadhar_card_back} onChange={handleFile('aadhar_card_back')} />
                         <DocUpload label="PAN Front" name="pan_card_front" preview={previews.pan_card_front} onChange={handleFile('pan_card_front')} />
                         <DocUpload label="PAN Back" name="pan_card_back" preview={previews.pan_card_back} onChange={handleFile('pan_card_back')} />
+                        <DocUpload label="Business Proof Front" name="business_proof_front" preview={previews.business_proof_front} onChange={handleFile('business_proof_front')} />
+                        <DocUpload label="Business Proof Back" name="business_proof_back" preview={previews.business_proof_back} onChange={handleFile('business_proof_back')} />
                     </div>
 
                     <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#037166] text-white font-bold rounded-xl hover:bg-[#025951] disabled:opacity-60">

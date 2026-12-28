@@ -15,11 +15,11 @@ export default function PartnerDashboardLayout({ children }) {
 
     return (
         <ProviderAuthProvider>
-            <div className="min-h-screen bg-gradient-to-b from-[#037166]/5 via-white to-white">
-                <Header />
+            <div className="min-h-screen bg-slate-50">
+                {!isProfessionalPortal && <Header />}
                 <PartnerAuthGuard>
-                    <main className="pt-28 pb-16 px-4 sm:px-6 lg:px-8">
-                        <div className={isProfessionalPortal ? 'max-w-[1440px] mx-auto' : 'max-w-7xl mx-auto'}>
+                    <main className={isProfessionalPortal ? 'min-h-screen' : 'pt-28 pb-16 px-4 sm:px-6 lg:px-8'}>
+                        <div className={isProfessionalPortal ? 'w-full' : 'max-w-7xl mx-auto'}>
                             {!isProfessionalPortal && (
                                 <div className="mb-6 lg:hidden">
                                     <button
@@ -38,7 +38,7 @@ export default function PartnerDashboardLayout({ children }) {
                                 </div>
                             )}
 
-                            <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
+                            <div className={isProfessionalPortal ? 'w-full' : 'flex flex-col lg:flex-row gap-6 lg:gap-8'}>
                                 {!isProfessionalPortal && (
                                     <div className="hidden lg:block">
                                         <PartnerSidebar />
@@ -49,7 +49,7 @@ export default function PartnerDashboardLayout({ children }) {
                         </div>
                     </main>
                 </PartnerAuthGuard>
-                <Footer />
+                {!isProfessionalPortal && <Footer />}
             </div>
         </ProviderAuthProvider>
     );

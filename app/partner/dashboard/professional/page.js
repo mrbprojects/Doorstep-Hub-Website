@@ -2,114 +2,52 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  BedDouble,
-  Bell,
-  Building2,
-  Download,
-  LogOut,
-  PawPrint,
-  Plus,
-  QrCode,
-  RefreshCw,
-  Scissors,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import { Bell, CheckCircle2, QrCode, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useProviderAuth } from '@/context/ProviderAuthContext';
-import { PRO_API_BASE, proFetchJson } from '@/lib/proApiBase';
-
-const API_BASE = PRO_API_BASE;
-
-const VERTICAL_META = {
-  elder_care: {
-    label: 'Old Age Homes & Elder Care',
-    icon: ShieldCheck,
-    nav: ['Overview', 'Rooms & Beds', 'Enquiries', 'Visits', 'Admissions', 'Residents', 'Visitors', 'Complaints & Maintenance', 'Billing & Receipts', 'Grow My Business', 'Subscription'],
-  },
-  pg_hostels: {
-    label: 'PG & Hostels',
-    icon: BedDouble,
-    nav: ['Overview', 'Rooms & Beds', 'Tenants', 'Monthly Rent & Dues', 'Complaints & Notice', 'Grow My Business', 'Subscription'],
-  },
-  unisex_salons: {
-    label: 'Unisex Salons',
-    icon: Scissors,
-    nav: ['Overview', 'Service Catalogue', 'Staff & Shifts', 'Appointments & Walk-ins', 'Billing & Packages', 'Grow My Business', 'Subscription'],
-  },
-  pet_care: {
-    label: 'Pet Care & Salons',
-    icon: PawPrint,
-    nav: ['Overview', 'Grooming & Boarding', 'Pet Profiles', 'Appointments & Check-in', 'Billing & History', 'Grow My Business', 'Subscription'],
-  },
-  religious_services: {
-    label: 'Religious Services',
-    icon: Sparkles,
-    nav: ['Overview', 'Pooja Packages', 'Availability & Travel', 'Ceremony Requests', 'Receipts & Reviews', 'Grow My Business', 'Subscription'],
-  },
-};
+import { getProToken, proFetchJson } from '@/lib/proApiBase';
+import { ProfessionalPortalShell } from '@/components/partner/ProfessionalPortalShell';
+import { SUPPORTED_VERTICALS } from '@/components/partner/professionalNavConfig';
+import {
+  ErrorState,
+  LoadingSkeleton,
+  SectionCard,
+  StatusBadge,
+} from '@/components/partner/PartnerDesignSystem';
+import { ElderCareDashboard } from '@/components/partner/dashboards/ElderCareDashboard';
+import { PgHostelsDashboard } from '@/components/partner/dashboards/PgHostelsDashboard';
+import { UnisexSalonsDashboard } from '@/components/partner/dashboards/UnisexSalonsDashboard';
+import { PetCareDashboard } from '@/components/partner/dashboards/PetCareDashboard';
+import { ReligiousServicesDashboard } from '@/components/partner/dashboards/ReligiousServicesDashboard';
 
 export default function ProfessionalPartnerWebDashboard() {
-  const { provider, token, logout } = useProviderAuth();
-  const [activeToken, setActiveToken] = useState('');
+  const { token } = useProviderAuth();
   const [businesses, setBusinesses] = useState([]);
   const [selectedProviderId, setSelectedProviderId] = useState('');
-  const [activeTab, setActiveTab] = useState('Overview');
   const [loading, setLoading] = useState(false);
   const [bizLoading, setBizLoading] = useState(false);
+  const [apiError, setApiError] = useState('');
   const [dashboardData, setDashboardData] = useState(null);
   const [tasksData, setTasksData] = useState([]);
   const [subscriptionData, setSubscriptionData] = useState(null);
-  const [growthData, setGrowthData] = useState(null);
   const [readinessData, setReadinessData] = useState(null);
   const [actionMsg, setActionMsg] = useState('');
 
-  // PG Form States
-  const [pgRoomNo, setPgRoomNo] = useState('');
-  const [pgBeds, setPgBeds] = useState('2');
-  const [pgActualRent, setPgActualRent] = useState('10000');
-  const [pgOfferRent, setPgOfferRent] = useState('8500');
-  const [pgTenantName, setPgTenantName] = useState('');
-  const [pgTenantPhone, setPgTenantPhone] = useState('');
-  const [pgTenantRoomId, setPgTenantRoomId] = useState('');
-  const [pgTenantDeposit, setPgTenantDeposit] = useState('15000');
-
-  // Shared Vertical Form States
-  const [itemTitle, setItemTitle] = useState('');
-  const [itemPrice, setItemPrice] = useState('500');
-  const [offerPrice, setOfferPrice] = useState('400');
-  const [secondaryName, setSecondaryName] = useState('');
-  const [bookingCustName, setBookingCustName] = useState('');
-
-  const activeBusiness = useMemo(() => {
-    if (!businesses.length) return null;
-    return businesses.find((b) => b.providerId === selectedProviderId) || businesses[0];
-  }, [businesses, selectedProviderId]);
-
-  const verticalKey = activeBusiness?.verticalKey || 'elder_care';
-  const meta = VERTICAL_META[verticalKey] || VERTICAL_META.elder_care;
-  const VerticalIcon = meta.icon;
-
-  const effectiveToken = activeToken || token;
+  const effectiveToken = getProToken(token);
 
   const fetchAuthorizedBusinesses = useCallback(async () => {
-    if (!effectiveToken) {
-      setBusinesses([]);
-      return;
-    }
+    if (!effectiveToken) return;
     setBizLoading(true);
     try {
-      const { json } = await proFetchJson('/my-businesses', {
+      const res = await proFetchJson('/my-businesses', {
         headers: { Authorization: `Bearer ${effectiveToken}` },
       });
-      const list = json?.success && Array.isArray(json?.data?.businesses) ? json.data.businesses : [];
+      const list = res?.json?.success && Array.isArray(res?.json?.data?.businesses)
+        ? res.json.data.businesses
+        : [];
       setBusinesses(list);
-      setSelectedProviderId((prev) => {
-        if (list.length && (!prev || !list.some((b) => b.providerId === prev))) {
-          return list[0].providerId;
-        }
-        return prev;
-      });
+      const storedId = typeof window !== 'undefined' ? sessionStorage.getItem('pro_active_biz_id') : '';
+      const chosen = list.find((b) => b.providerId === storedId) || list[0];
+      if (chosen) setSelectedProviderId(chosen.providerId);
     } catch {
       setBusinesses([]);
     } finally {
@@ -117,677 +55,174 @@ export default function ProfessionalPartnerWebDashboard() {
     }
   }, [effectiveToken]);
 
-  useEffect(() => { fetchAuthorizedBusinesses(); }, [fetchAuthorizedBusinesses]);
+  useEffect(() => {
+    fetchAuthorizedBusinesses();
+  }, [fetchAuthorizedBusinesses]);
 
-  const handleSwitchBusiness = async (providerId) => {
-    if (!effectiveToken || !providerId) return;
-    setDashboardData(null);
-    setTasksData([]);
-    setSubscriptionData(null);
-    setGrowthData(null);
-    try {
-      const res = await fetch(`${API_BASE}/my-businesses/switch`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${effectiveToken}` },
-        body: JSON.stringify({ providerId }),
-      });
-      const json = await res.json().catch(() => null);
-      if (json?.success && json?.data?.token) {
-        setActiveToken(json.data.token);
-        setSelectedProviderId(providerId);
-        setActiveTab('Overview');
-      }
-    } catch {}
-  };
+  const activeBusiness = useMemo(() => {
+    if (!businesses.length) return null;
+    return businesses.find((b) => b.providerId === selectedProviderId) || businesses[0];
+  }, [businesses, selectedProviderId]);
+
+  const verticalKey = activeBusiness?.verticalKey || '';
+  const verticalMeta = SUPPORTED_VERTICALS[verticalKey] || null;
 
   const fetchVerticalData = useCallback(async () => {
-    if (!effectiveToken || !activeBusiness) return;
+    if (!effectiveToken || !activeBusiness || !verticalMeta) return;
     setLoading(true);
+    setApiError('');
     try {
       const headers = { Authorization: `Bearer ${effectiveToken}` };
-      const dashEndpoint =
-        verticalKey === 'pg_hostels' ? `${API_BASE}/pg-hostels/dashboard`
-        : verticalKey === 'elder_care' ? `${API_BASE}/elder-care/dashboard`
-        : verticalKey === 'unisex_salons' ? `${API_BASE}/unisex-salons/dashboard`
-        : verticalKey === 'pet_care' ? `${API_BASE}/pet-care/dashboard`
-        : `${API_BASE}/religious-services/dashboard`;
-
-      const [dashRes, tasksRes, subRes, growthRes, readinessRes] = await Promise.all([
-        proFetchJson(dashEndpoint, { headers }).then((r) => r.json).catch(() => null),
-        proFetchJson('/professional-notifications/tasks/today', { headers }).then((r) => r.json).catch(() => null),
-        proFetchJson('/professional-subscriptions/overview', { headers }).then((r) => r.json).catch(() => null),
-        proFetchJson('/professional-growth/dashboard', { headers }).then((r) => r.json).catch(() => null),
-        proFetchJson(`/professional/readiness?providerId=${encodeURIComponent(activeBusiness.providerId || '')}`, { headers }).then((r) => r.json).catch(() => null),
+      const [dashRes, tasksRes, subRes, readinessRes] = await Promise.all([
+        proFetchJson(verticalMeta.dashboardEndpoint, { headers }),
+        proFetchJson('/professional-notifications/tasks/today', { headers }),
+        proFetchJson('/professional-subscriptions/overview', { headers }),
+        proFetchJson('/professional-growth/readiness', { headers }),
       ]);
-
-      setDashboardData(dashRes?.success ? dashRes.data : null);
-      setTasksData(tasksRes?.success && Array.isArray(tasksRes?.data?.tasks) ? tasksRes.data.tasks : []);
-      setSubscriptionData(subRes?.success ? subRes.data : null);
-      setGrowthData(growthRes?.success ? growthRes.data : null);
-      setReadinessData(readinessRes?.success ? readinessRes.data : null);
+      if (!dashRes?.ok) {
+        setApiError(dashRes?.json?.message || 'Unable to load vertical workspace data.');
+      } else {
+        setDashboardData(dashRes?.json?.data || {});
+      }
+      setTasksData(Array.isArray(tasksRes?.json?.data?.tasks) ? tasksRes.json.data.tasks : []);
+      setSubscriptionData(subRes?.json?.data || null);
+      setReadinessData(readinessRes?.json?.data || null);
     } catch {
-      setDashboardData(null);
+      setApiError('Network error while loading vertical workspace.');
     } finally {
       setLoading(false);
     }
-  }, [effectiveToken, activeBusiness, verticalKey]);
+  }, [effectiveToken, activeBusiness, verticalMeta]);
 
-  useEffect(() => { fetchVerticalData(); }, [fetchVerticalData]);
+  useEffect(() => {
+    fetchVerticalData();
+  }, [fetchVerticalData]);
 
-  const callAction = async (path, body, successLabel, method = 'POST') => {
-    if (!effectiveToken) return;
-    setActionMsg('');
-    const res = await fetch(`${API_BASE}${path}`, {
-      method,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${effectiveToken}` },
-      body: JSON.stringify(body),
-    });
-    const json = await res.json().catch(() => null);
-    if (json?.success) {
-      setActionMsg(successLabel);
-      await fetchVerticalData();
-    } else {
-      setActionMsg(json?.message || 'Action failed');
-    }
-    return json;
-  };
-
-  const rooms = dashboardData?.rooms || [];
-  const tenants = dashboardData?.tenants || [];
-  const salonServices = dashboardData?.services || [];
-  const salonStaff = dashboardData?.staff || [];
-  const salonAppointments = dashboardData?.appointments || [];
-  const petProfiles = dashboardData?.pets || [];
-  const petBookings = dashboardData?.bookings || [];
-  const poojaPackages = dashboardData?.packages || [];
-  const ceremonies = dashboardData?.ceremonies || [];
+  const sub = subscriptionData?.subscription || null;
+  const readinessScore = Number(readinessData?.score ?? readinessData?.readinessScore ?? 0);
+  const publicSlug = readinessData?.publicSlug || activeBusiness?.publicSlug || '';
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
-      <aside className="w-full lg:w-64 lg:shrink-0 bg-white border-r border-slate-200 flex flex-col">
-        <div className="p-4 border-b border-slate-200">
-          <div className="flex items-center gap-2 text-[#037166] font-bold text-lg">
-            <VerticalIcon className="w-5 h-5" />
-            <span>Doorstep Hub Partner</span>
-          </div>
-          <p className="text-xs text-slate-500 mt-1 truncate">
-            {activeBusiness?.businessName || provider?.business_name || 'Professional Business Portal'}
-          </p>
+    <ProfessionalPortalShell
+      title={verticalMeta ? `${verticalMeta.label} Dashboard` : 'Professional Partner Overview'}
+      subtitle={activeBusiness ? `${activeBusiness.businessName} • 0% Booking Commission • Direct Partner Collections` : 'Sign in to access your authorised business workspace'}
+    >
+      {actionMsg && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-[8px] px-4 py-2.5 text-xs font-semibold text-[#15803D] flex items-center justify-between gap-2">
+          <span>{actionMsg}</span>
+          <button type="button" onClick={() => setActionMsg('')} className="underline text-[11px]">Dismiss</button>
+        </div>
+      )}
 
-          <div className="mt-3">
-            <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Authorised Business</label>
-            {!token ? (
-              <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2">
-                Sign in to access your authorised business workspace.
-              </div>
-            ) : bizLoading ? (
-              <div className="text-xs text-slate-500 py-1.5">Loading authorised businesses…</div>
-            ) : businesses.length <= 1 ? (
-              <div className="border border-slate-200 rounded-lg px-2.5 py-2 bg-slate-50">
-                <div className="text-sm font-semibold text-slate-800 truncate">{activeBusiness?.businessName || 'No active business'}</div>
-                <div className="text-[11px] text-[#037166] font-medium">
-                  {activeBusiness ? `${activeBusiness.verticalLabel} • ${activeBusiness.accessRole}` : 'Account not linked'}
-                </div>
-              </div>
-            ) : (
-              <select
-                value={activeBusiness?.providerId || ''}
-                onChange={(e) => handleSwitchBusiness(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 text-slate-800"
+      {apiError && <ErrorState message={apiError} onRetry={fetchVerticalData} />}
+
+      {/* Readiness & Subscription Strip */}
+      {activeBusiness && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <SectionCard
+            title="Profile & Publication Readiness"
+            subtitle={readinessScore >= 80 ? 'Eligible for customer discovery' : 'Complete remaining setup steps'}
+            action={
+              <button
+                type="button"
+                onClick={fetchVerticalData}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-[#E2E8F0] text-xs font-semibold text-[#172B3A] hover:bg-slate-50"
               >
-                {businesses.map((b) => (
-                  <option key={b.providerId} value={b.providerId}>{b.businessName} ({b.verticalLabel})</option>
-                ))}
-              </select>
-            )}
-          </div>
-        </div>
-
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {meta.nav.map((item) => (
-            <button
-              key={item}
-              onClick={() => setActiveTab(item)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition ${
-                activeTab === item ? 'bg-[#037166] text-white' : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
-
-        <div className="p-3 border-t border-slate-200 space-y-2">
-          <Link href="/partner/dashboard" className="block text-center text-xs font-semibold text-[#037166] hover:underline">
-            ← Back to Partner Hub
-          </Link>
-          {logout && (
-            <button onClick={logout} className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-red-600 py-2 rounded-lg hover:bg-red-50">
-              <LogOut className="w-3.5 h-3.5" /> Logout
-            </button>
-          )}
-        </div>
-      </aside>
-
-      <main className="flex-1 min-w-0 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">{meta.label} — {activeTab}</h1>
-            <p className="text-sm text-slate-500">Subscription-only (0% commission • Direct partner payments • Synced with Partner Mobile App)</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {activeBusiness?.publicSlug && (
-              <Link href={`/b/${activeBusiness.publicSlug}`} target="_blank" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50">
-                <QrCode className="w-4 h-4 text-[#037166]" /> Public Profile
-              </Link>
-            )}
-            <button onClick={fetchVerticalData} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#037166] text-white text-sm font-semibold hover:bg-[#025a51]">
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh Data
-            </button>
-          </div>
-        </div>
-
-        {actionMsg && (
-          <div className="mb-4 px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm font-semibold text-[#037166]">
-            {actionMsg}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white p-4 rounded-xl border border-slate-200">
-            <div className="text-xs font-semibold text-slate-500 uppercase">Business Model</div>
-            <div className="text-xl font-bold text-[#037166] mt-1">0% Commission</div>
-            <div className="text-xs text-slate-500 mt-1">Direct Customer Payments</div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-slate-200">
-            <div className="text-xs font-semibold text-slate-500 uppercase">Active Inventory</div>
-            <div className="text-xl font-bold text-slate-900 mt-1">
-              {dashboardData?.totalRooms ?? dashboardData?.totalServices ?? dashboardData?.totalPackages ?? 0} Units
-            </div>
-            <div className="text-xs text-slate-500 mt-1">{dashboardData?.availableBeds ?? dashboardData?.totalStaff ?? 0} Capacity / Staff</div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-slate-200">
-            <div className="text-xs font-semibold text-slate-500 uppercase">Active Operations</div>
-            <div className="text-xl font-bold text-slate-900 mt-1">
-              {dashboardData?.activeTenants ?? dashboardData?.activeResidents ?? dashboardData?.todayAppointments ?? dashboardData?.registeredPets ?? dashboardData?.upcomingCeremonies ?? 0}
-            </div>
-            <div className="text-xs text-slate-500 mt-1">Live MongoDB Sync</div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-slate-200">
-            <div className="text-xs font-semibold text-slate-500 uppercase">Collections / Scans</div>
-            <div className="text-xl font-bold text-slate-900 mt-1">
-              ₹{Number(dashboardData?.dailyCollectionsInr ?? 0).toLocaleString('en-IN')} / {growthData?.metrics?.qrScans ?? 0}
-            </div>
-            <div className="text-xs text-slate-500 mt-1">Trial: {subscriptionData?.currentPlan?.status || '90-Day Eligible'}</div>
-          </div>
-        </div>
-
-        {readinessData && (
-          <div className="bg-white p-5 rounded-xl border border-slate-200 mb-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <RefreshCw className="w-3.5 h-3.5 text-[#037166]" /> Refresh
+              </button>
+            }
+            className="lg:col-span-2"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
-                  Business Readiness: {readinessData.readiness?.score ?? 0}/100 • {readinessData.readiness?.readinessStatus}
-                </h2>
-                <p className="text-xs text-slate-500">
-                  {readinessData.eligible
-                    ? 'All mandatory readiness & verification requirements are satisfied.'
-                    : `Remaining to publish: ${(readinessData.reasons || []).join(' • ')}`}
-                </p>
+                <div className="text-xl font-bold text-[#172B3A]">{readinessScore}/100</div>
+                <div className="text-xs text-[#64748B] mt-0.5">
+                  KYC: <StatusBadge status={activeBusiness.kycStatus || 'pending'} /> &nbsp; Status: <StatusBadge status={activeBusiness.status || 'active'} />
+                </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link href="/partner/dashboard/professional/profile" className="px-3 py-1.5 rounded-lg bg-[#008C80] text-white text-xs font-bold hover:bg-[#006D65]">
-                  Complete Profile
+                <Link href="/partner/dashboard/professional/profile" className="px-3 py-1.5 rounded-[6px] bg-[#037166] text-white text-xs font-semibold hover:bg-[#005A52]">
+                  Edit Profile
                 </Link>
-                <Link href="/partner/dashboard/professional/documents" className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
-                  Upload KYC
+                <Link href="/partner/dashboard/professional/kyc" className="px-3 py-1.5 rounded-[6px] border border-[#E2E8F0] text-xs font-semibold text-[#172B3A] hover:bg-slate-50">
+                  KYC Docs
                 </Link>
-                <Link href="/partner/dashboard/professional/services" className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
-                  Services &amp; Pricing
+                <Link href="/partner/dashboard/professional/services" className="px-3 py-1.5 rounded-[6px] border border-[#E2E8F0] text-xs font-semibold text-[#172B3A] hover:bg-slate-50">
+                  Services &amp; Rates
                 </Link>
-                <Link href="/partner/dashboard/professional/billing-settings" className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
-                  Billing Settings
-                </Link>
-              </div>
-            </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div className="h-full bg-[#008C80] transition-all" style={{ width: `${Math.min(100, readinessData.readiness?.score ?? 0)}%` }} />
-            </div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#037166]" /> {activeTab} Workspace
-              </h2>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-[#037166] font-semibold">
-                {token ? 'Connected to Production' : 'Guest Preview'}
-              </span>
-            </div>
-
-            {/* COMMON CORPORATE READINESS, TRIAL & QUICK ACTIONS (ALL 5 VERTICALS) */}
-            {token && (
-              <div className="mb-5 space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">Profile &amp; Business Readiness</div>
-                    <div className="text-lg font-extrabold text-slate-900 mt-0.5">{dashboardData?.profileCompletion?.percentage ?? 80}% Complete</div>
-                    <div className="text-[11px] text-[#037166] font-semibold mt-0.5">{dashboardData?.businessReadiness?.state || 'Ready for Operations'}</div>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div className="text-sm font-bold text-slate-900">{subscriptionData?.subscription?.planName || 'Professional Business Plan • 90-Day Free Trial'}</div>
-                      <div className="text-xs text-slate-600 mt-0.5">0% Commission • ₹0 Customer Fee • Direct Partner Collections</div>
-                    </div>
-                    <a href="/partner/dashboard/professional/subscription" className="px-3.5 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold hover:bg-[#025a51]">
-                      Manage Subscription
-                    </a>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    ['Add Customer', '/partner/dashboard/professional/customers'],
-                    ['Create Enquiry', '/partner/dashboard/professional/enquiries'],
-                    ['Schedule Booking', '/partner/dashboard/professional/calendar'],
-                    ['Add Service', '/partner/dashboard/professional/services'],
-                    ['Generate Invoice', '/partner/dashboard/professional/invoices'],
-                    ['Record Expense', '/partner/dashboard/professional/expenses'],
-                    ['Grow My Business', '/partner/dashboard/professional/growth'],
-                    ['View Reports', '/partner/dashboard/professional/reports'],
-                  ].map(([label, href]) => (
-                    <a key={label} href={href} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:border-[#037166] hover:text-[#037166]">
-                      {label}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* PG & HOSTELS INTERACTIVE WORKSPACE */}
-            {token && verticalKey === 'pg_hostels' && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                    <div className="text-[11px] font-semibold text-emerald-800">OCCUPANCY</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.propertyOverview?.occupancyPercentage ?? 0}%</div>
-                    <div className="text-[11px] text-slate-600">{data?.occupiedBeds ?? 0}/{data?.totalBeds ?? 0} Beds</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">EXPECTED RENT</div>
-                    <div className="text-lg font-bold text-slate-900">₹{data?.financialOverview?.expectedMonthlyRent ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">{data?.activeTenants ?? 0} Active Tenants</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">RENT COLLECTED</div>
-                    <div className="text-lg font-bold text-[#037166]">₹{data?.financialOverview?.rentCollected ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">Pending ₹{data?.financialOverview?.pendingRent ?? 0}</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">DEPOSITS HELD</div>
-                    <div className="text-lg font-bold text-slate-900">₹{data?.financialOverview?.securityDepositsHeld ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">Direct Owner Custody</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
-                    <div className="text-[11px] font-semibold text-amber-800">OPEN TICKETS</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.openComplaints ?? 0}</div>
-                    <div className="text-[11px] text-slate-600">0% Commission SaaS</div>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="text-sm font-bold text-slate-800 flex items-center gap-1.5"><Plus className="w-4 h-4 text-[#037166]" /> Add PG Room &amp; Beds</div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <input value={pgRoomNo} onChange={(e) => setPgRoomNo(e.target.value)} placeholder="Room No" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={pgBeds} onChange={(e) => setPgBeds(e.target.value)} placeholder="Beds" type="number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={pgActualRent} onChange={(e) => setPgActualRent(e.target.value)} placeholder="Actual Rent ₹" type="number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={pgOfferRent} onChange={(e) => setPgOfferRent(e.target.value)} placeholder="Offer Rent ₹" type="number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                  </div>
-                  <button
-                    onClick={() => callAction('/pg-hostels/rooms', { roomNumber: pgRoomNo || `PG-${Date.now().toString().slice(-3)}`, floor: '1', totalBeds: Number(pgBeds) || 2, ac: true, attachedBathroom: true, actualRent: Number(pgActualRent) || 10000, offerRent: Number(pgOfferRent) || 8500 }, 'PG Room created & synced').then((r) => { if (r?.data?._id) setPgTenantRoomId(r.data._id); })}
-                    className="px-4 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold hover:bg-[#025a51]"
-                  >
-                    Save PG Room
-                  </button>
-                </div>
-
-                {rooms.length > 0 && (
-                  <div className="overflow-x-auto border rounded-lg">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-slate-50 text-slate-600"><tr><th className="p-2">Room</th><th className="p-2">Beds</th><th className="p-2">Rent</th><th className="p-2">Discount</th></tr></thead>
-                      <tbody>
-                        {rooms.map((r, i) => (
-                          <tr key={r._id || i} className="border-t"><td className="p-2 font-semibold">{r.roomNumber}</td><td className="p-2">{r.beds?.length || 0}</td><td className="p-2">₹{r.offerRent || 0}</td><td className="p-2 text-[#037166]">{r.discountPercent || 0}% OFF</td></tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                {publicSlug && (
+                  <Link href={`/b/${publicSlug}`} target="_blank" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[6px] border border-[#E2E8F0] text-xs font-semibold text-[#037166] hover:bg-slate-50">
+                    <QrCode className="w-3.5 h-3.5" /> Public Profile
+                  </Link>
                 )}
-
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="text-sm font-bold text-slate-800">Onboard PG Tenant &amp; Allocate Bed</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input value={pgTenantName} onChange={(e) => setPgTenantName(e.target.value)} placeholder="Tenant Full Name" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={pgTenantPhone} onChange={(e) => setPgTenantPhone(e.target.value)} placeholder="Mobile Number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={pgTenantDeposit} onChange={(e) => setPgTenantDeposit(e.target.value)} placeholder="Deposit ₹" type="number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                  </div>
-                  <button
-                    onClick={() => {
-                      const targetRoom = rooms.find((r) => r._id === pgTenantRoomId) || rooms[0];
-                      const availBed = targetRoom?.beds?.find((b) => b.status === 'available') || targetRoom?.beds?.[0];
-                      return callAction('/pg-hostels/tenants', { tenantName: pgTenantName || 'Test PG Tenant', phone: pgTenantPhone || '9888877771', roomId: targetRoom?._id, bedId: availBed?._id, monthlyRent: targetRoom?.offerRent || 8500, securityDepositHeld: Number(pgTenantDeposit) || 15000 }, 'Tenant onboarded & bed allocated');
-                    }}
-                    className="px-4 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold hover:bg-[#025a51]"
-                  >
-                    Onboard Tenant
-                  </button>
-                </div>
-
-                {tenants.map((t) => (
-                  <div key={t._id} className="p-3 border rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div><div className="font-bold">{t.tenantName} ({t.status})</div><div className="text-slate-500">Rent ₹{t.monthlyRent} • Deposit ₹{t.securityDepositHeld || 0}</div></div>
-                    {t.status !== 'moved_out' && (
-                      <div className="flex gap-2">
-                        <button onClick={() => callAction(`/pg-hostels/tenants/${t._id}/invoices`, { billingMonth: '2026-12', electricityCharges: 800, foodCharges: 2500 }, 'Rent + Electricity invoice generated')} className="px-3 py-1.5 rounded bg-emerald-50 text-[#037166] font-semibold border border-emerald-200">Generate Invoice</button>
-                        <button onClick={() => callAction(`/pg-hostels/tenants/${t._id}/move-out`, { deductions: 1500 }, 'Move-out & deposit settled')} className="px-3 py-1.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">Move-Out &amp; Settle</button>
-                      </div>
-                    )}
-                  </div>
-                ))}
               </div>
-            )}
+            </div>
+          </SectionCard>
 
-            {/* UNISEX SALONS INTERACTIVE WORKSPACE */}
-            {token && verticalKey === 'unisex_salons' && (
-              <div className="space-y-5">
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                    <div className="text-[11px] font-semibold text-emerald-800">APPOINTMENTS</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.todaysOverview?.totalAppointments ?? salonAppointments.length}</div>
-                    <div className="text-[11px] text-slate-600">{data?.todaysOverview?.confirmedAppointments ?? 0} Confirmed</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">WALK-IN QUEUE</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.todaysOverview?.waitingCustomers ?? 0} Waiting</div>
-                    <div className="text-[11px] text-slate-500">{data?.todaysOverview?.walkInCustomers ?? 0} Total Walk-Ins</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">COLLECTIONS</div>
-                    <div className="text-lg font-bold text-[#037166]">₹{data?.financialOverview?.totalCollections ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">0% Commission</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">STYLISTS / CHAIRS</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.todaysOverview?.availableStylists ?? salonStaff.length} / {data?.todaysOverview?.availableChairs ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">Active Resources</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
-                    <div className="text-[11px] font-semibold text-amber-800">OPERATING SURPLUS</div>
-                    <div className="text-lg font-bold text-slate-900">₹{data?.financialOverview?.estimatedOperatingSurplus ?? 0}</div>
-                    <div className="text-[11px] text-slate-600">Expenses ₹{data?.financialOverview?.dailyExpenses ?? 0}</div>
-                  </div>
+          <SectionCard title="Subscription & Plan" subtitle="0% commission SaaS workspace">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="text-sm font-bold text-[#172B3A] flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#037166]" />
+                  {sub?.planName || '90-Day Introductory Free Trial'}
                 </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="text-sm font-bold text-slate-800">Add Salon Service &amp; Register Stylist</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input value={itemTitle} onChange={(e) => setItemTitle(e.target.value)} placeholder="Service (e.g. Premium Haircut)" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={itemPrice} onChange={(e) => setItemPrice(e.target.value)} placeholder="Actual ₹" type="number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={offerPrice} onChange={(e) => setOfferPrice(e.target.value)} placeholder="Offer ₹" type="number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button onClick={() => callAction('/unisex-salons/services', { name: itemTitle || 'Premium Haircut', actualPrice: Number(itemPrice) || 500, offerPrice: Number(offerPrice) || 400, durationMinutes: 30 }, 'Salon service created')} className="px-4 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold">Save Salon Service</button>
-                    <button onClick={() => callAction('/unisex-salons/staff', { name: secondaryName || 'Synthetic Stylist 01', skills: ['Haircut', 'Styling'] }, 'Salon staff registered')} className="px-4 py-2 rounded-lg border border-[#037166] text-[#037166] text-xs font-semibold bg-white">Add Stylist</button>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="text-sm font-bold text-slate-800">Create Appointment / Walk-In</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input value={bookingCustName} onChange={(e) => setBookingCustName(e.target.value)} placeholder="Customer Name" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button onClick={() => callAction('/unisex-salons/appointments', { customerName: bookingCustName || 'QA Salon Guest', serviceName: salonServices[0]?.name || 'Premium Haircut', staffId: salonStaff[0]?._id, staffName: salonStaff[0]?.name || 'Synthetic Stylist 01', slotIso: '2026-12-22T11:00:00.000Z', amountInr: salonServices[0]?.offerPrice || 400 }, 'Salon appointment scheduled')} className="px-4 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold">Book Appointment</button>
-                    <button onClick={() => callAction('/unisex-salons/appointments', { customerName: 'Walk-In Guest', mode: 'walk_in', serviceName: 'Premium Haircut', amountInr: 400 }, 'Walk-in added to queue')} className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold bg-white">Add Walk-In</button>
-                  </div>
-                </div>
-
-                {salonAppointments.map((a) => (
-                  <div key={a._id} className="p-3 border rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div><div className="font-bold">{a.customerName} • {a.serviceName} ({a.status})</div><div className="text-slate-500">Staff: {a.staffName} • ₹{a.amountInr}</div></div>
-                    {a.status !== 'completed' && (
-                      <div className="flex gap-2">
-                        <button onClick={() => callAction(`/unisex-salons/appointments/${a._id}/status`, { status: 'in_progress' }, 'Service started', 'PATCH')} className="px-3 py-1.5 rounded bg-amber-50 text-amber-800 font-semibold border border-amber-200">Start</button>
-                        <button onClick={() => callAction(`/unisex-salons/appointments/${a._id}/invoice`, { paymentMode: 'cash', amountInr: a.amountInr }, 'Salon invoice generated & cash recorded')} className="px-3 py-1.5 rounded bg-emerald-50 text-[#037166] font-semibold border border-emerald-200">Complete &amp; Invoice</button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* PET CARE INTERACTIVE WORKSPACE (STRICTLY ISOLATED) */}
-            {token && verticalKey === 'pet_care' && (
-              <div className="space-y-5">
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                    <div className="text-[11px] font-semibold text-emerald-800">APPOINTMENTS</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.todaysAppointments ?? 0}</div>
-                    <div className="text-[11px] text-slate-600">{data?.operationalKpis?.readyForPickup ?? 0} Ready Pickup</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">BOARDING</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.boardingOccupancy ?? 0}%</div>
-                    <div className="text-[11px] text-slate-500">{data?.operationalKpis?.availableKennels ?? 0} Kennels Free</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">DAYCARE</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.daycareAttendance ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">Active Today</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">COLLECTIONS</div>
-                    <div className="text-lg font-bold text-[#037166]">₹{data?.operationalKpis?.todaysCollections ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">0% Commission</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
-                    <div className="text-[11px] font-semibold text-amber-800">DEPOSITS HELD</div>
-                    <div className="text-lg font-bold text-slate-900">₹{data?.operationalKpis?.depositsHeldSeparately ?? 0}</div>
-                    <div className="text-[11px] text-slate-600">Separate Custody</div>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="text-sm font-bold text-slate-800">Pet Care Profile &amp; Grooming Service (Isolated)</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input value={itemTitle} onChange={(e) => setItemTitle(e.target.value)} placeholder="Pet Name (e.g. Bruno)" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={secondaryName} onChange={(e) => setSecondaryName(e.target.value)} placeholder="Owner Name" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={itemPrice} onChange={(e) => setItemPrice(e.target.value)} placeholder="Grooming ₹" type="number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button onClick={() => callAction('/pet-care/profiles', { petName: itemTitle || 'Bruno', ownerName: secondaryName || 'QA Pet Owner', species: 'Dog', breed: 'Labrador', sizeCategory: 'Large', vaccinated: true }, 'Pet profile registered')} className="px-4 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold">Register Pet</button>
-                    <button onClick={() => callAction('/pet-care/services', { name: 'Full Grooming', species: 'Dog', sizeCategory: 'Large', actualPrice: 1500, offerPrice: 1200 }, 'Pet grooming service added')} className="px-4 py-2 rounded-lg border border-[#037166] text-[#037166] text-xs font-semibold bg-white">Add Grooming Package</button>
-                    <button onClick={() => callAction('/pet-care/bookings', { petName: petProfiles[0]?.petName || itemTitle || 'Bruno', serviceType: 'grooming', breedSizePriceInr: 1200 }, 'Pet checked in')} className="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold">Check-In Pet</button>
-                  </div>
-                </div>
-
-                {petBookings.map((b) => (
-                  <div key={b._id} className="p-3 border rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div><div className="font-bold">{b.petName} • {b.serviceName} ({b.status})</div><div className="text-slate-500">₹{b.breedSizePriceInr} • Checklist: {(b.groomingChecklist || []).join(', ')}</div></div>
-                    {b.status !== 'checked_out' && (
-                      <button onClick={() => callAction(`/pet-care/bookings/${b._id}/checkout`, {}, 'Pet checked out & receipt generated')} className="px-3 py-1.5 rounded bg-emerald-50 text-[#037166] font-semibold border border-emerald-200">Checkout &amp; Receipt</button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* RELIGIOUS SERVICES INTERACTIVE WORKSPACE */}
-            {token && verticalKey === 'religious_services' && (
-              <div className="space-y-5">
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
-                    <div className="text-[11px] font-semibold text-amber-900">UPCOMING CEREMONIES</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.upcomingCeremonies ?? 0}</div>
-                    <div className="text-[11px] text-slate-600">{data?.operationalKpis?.todaysCeremonies ?? 0} Confirmed</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">ENQUIRIES</div>
-                    <div className="text-lg font-bold text-slate-900">{data?.operationalKpis?.pendingEnquiries ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">{data?.operationalKpis?.newQuotationRequests ?? 0} Quotations Sent</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">COLLECTIONS</div>
-                    <div className="text-lg font-bold text-[#037166]">₹{data?.operationalKpis?.monthlyCollections ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">0% Commission</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-[11px] font-semibold text-slate-500">ADVANCE RECEIVED</div>
-                    <div className="text-lg font-bold text-slate-900">₹{data?.operationalKpis?.advanceReceived ?? 0}</div>
-                    <div className="text-[11px] text-slate-500">Direct to Priest</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
-                    <div className="text-[11px] font-semibold text-rose-900">OPERATING SURPLUS</div>
-                    <div className="text-lg font-bold text-slate-900">₹{data?.operationalKpis?.estimatedOperatingSurplus ?? 0}</div>
-                    <div className="text-[11px] text-slate-600">Expenses ₹{data?.operationalKpis?.totalExpenses ?? 0}</div>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="text-sm font-bold text-slate-800">Pooja Package &amp; Ceremony Booking</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input value={itemTitle} onChange={(e) => setItemTitle(e.target.value)} placeholder="Pooja (e.g. Gruhapravesam)" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={bookingCustName} onChange={(e) => setBookingCustName(e.target.value)} placeholder="Devotee Name" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                    <input value={itemPrice} onChange={(e) => setItemPrice(e.target.value)} placeholder="Dakshina ₹" type="number" className="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button onClick={() => callAction('/religious-services/packages', { poojaName: itemTitle || 'Gruhapravesam', dakshinaInr: 3500, samagriCostInr: 1500, travelChargeInr: 500, languages: ['Telugu'] }, 'Pooja package saved')} className="px-4 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold">Save Pooja Package</button>
-                    <button onClick={() => callAction('/religious-services/ceremonies', { devoteeName: bookingCustName || 'QA Devotee', poojaName: poojaPackages[0]?.poojaName || itemTitle || 'Gruhapravesam', language: 'Telugu', totalDakshinaInr: 5500 }, 'Ceremony confirmed')} className="px-4 py-2 rounded-lg border border-[#037166] text-[#037166] text-xs font-semibold bg-white">Confirm Ceremony</button>
-                  </div>
-                </div>
-
-                {ceremonies.map((c) => (
-                  <div key={c._id} className="p-3 border rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div><div className="font-bold">{c.poojaName} — {c.devoteeName} ({c.status})</div><div className="text-slate-500">{c.muhuratDate} • {c.language} • ₹{c.totalDakshinaInr}</div></div>
-                    {c.status !== 'completed' && (
-                      <button onClick={() => callAction(`/religious-services/ceremonies/${c._id}/complete`, {}, 'Ceremony completed & receipt generated')} className="px-3 py-1.5 rounded bg-emerald-50 text-[#037166] font-semibold border border-emerald-200">Complete &amp; Receipt</button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* ELDER CARE INTERACTIVE WORKSPACE */}
-            {token && verticalKey === 'elder_care' && (
-              <div className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-xs font-semibold text-slate-500">Profile Completion</div>
-                    <div className="text-xl font-bold text-slate-900 mt-1">
-                      {dashboardData?.profileCompletion?.percentage ?? 80}%
-                    </div>
-                    <div className="text-[11px] text-[#037166] mt-1">
-                      {dashboardData?.businessReadiness?.state || 'Verification / Setup'}
-                    </div>
-                  </div>
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-xs font-semibold text-slate-500">Rooms &amp; Beds</div>
-                    <div className="text-xl font-bold text-slate-900 mt-1">
-                      {dashboardData?.roomsCount ?? dashboardData?.kpis?.totalRooms ?? 0} Rooms • {dashboardData?.kpis?.availableBeds ?? 0} Avail Beds
-                    </div>
-                    <div className="text-[11px] text-slate-500 mt-1">
-                      Occupancy: {dashboardData?.kpis?.occupancyPercent ?? 0}%
-                    </div>
-                  </div>
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-xs font-semibold text-slate-500">Enquiries, Visits &amp; Residents</div>
-                    <div className="text-xl font-bold text-slate-900 mt-1">
-                      {dashboardData?.kpis?.newEnquiries ?? 0} Enq • {dashboardData?.kpis?.activeResidents ?? 0} Residents
-                    </div>
-                    <div className="text-[11px] text-slate-500 mt-1">
-                      Pending Visits: {dashboardData?.kpis?.todayVisits ?? 0}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="text-sm font-bold text-slate-900">
-                      {subscriptionData?.subscription?.planName || 'Professional Business Plan • 90-Day Free Trial'}
-                    </div>
-                    <div className="text-xs text-slate-600 mt-0.5">
-                      0% Booking Commission • Direct Partner Billing • ₹0 Customer Platform Fee
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab('Subscription')}
-                    className="px-3.5 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold hover:bg-[#025a51]"
-                  >
-                    Manage Subscription
-                  </button>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="text-sm font-bold text-slate-800">Quick Operations</div>
-                  <div className="flex flex-wrap gap-2">
-                    {['Rooms & Beds', 'Enquiries', 'Visits', 'Admissions', 'Residents', 'Visitors', 'Complaints & Maintenance', 'Billing & Receipts', 'Grow My Business'].map((t) => (
-                      <button
-                        key={t}
-                        onClick={() => setActiveTab(t)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:border-[#037166] hover:text-[#037166]"
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <div className="text-xs font-bold text-slate-800">Resident Visitor Check-In</div>
-                    <input value={secondaryName} onChange={(e) => setSecondaryName(e.target.value)} placeholder="Visitor Name" className="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-                    <button
-                      onClick={() => callAction('/elder-care/visitors/check-in', { visitorName: secondaryName || 'Family Visitor', relationship: 'Son/Daughter', purpose: 'Routine Visit' }, 'Visitor checked in')}
-                      className="px-3 py-1.5 rounded-lg bg-[#037166] text-white text-xs font-semibold"
-                    >
-                      Check-In Visitor
-                    </button>
-                  </div>
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <div className="text-xs font-bold text-slate-800">Complaint / Facility Maintenance</div>
-                    <input value={itemTitle} onChange={(e) => setItemTitle(e.target.value)} placeholder="Issue / Maintenance Title" className="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-                    <button
-                      onClick={() => callAction('/elder-care/complaints', { type: 'room_maintenance', title: itemTitle || 'AC / Plumbing Check', priority: 'high' }, 'Maintenance ticket logged')}
-                      className="px-3 py-1.5 rounded-lg border border-[#037166] text-[#037166] bg-white text-xs font-semibold"
-                    >
-                      Log Ticket
-                    </button>
-                  </div>
+                <div className="text-xs text-[#64748B] mt-1">
+                  {sub?.daysRemaining != null ? `${sub.daysRemaining} days remaining` : 'Trial eligible on activation'}
                 </div>
               </div>
-            )}
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-6">
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-              <Bell className="w-4 h-4 text-[#037166]" /> Today&apos;s Tasks &amp; Alerts
-            </h2>
-            {tasksData.length === 0 ? (
-              <p className="text-sm text-slate-500">No pending follow-ups or overdue alerts for today.</p>
-            ) : (
-              <ul className="space-y-2.5">
-                {tasksData.slice(0, 5).map((t, i) => (
-                  <li key={t._id || i} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-                    <div className="font-semibold text-slate-800">{t.title || t.message}</div>
-                    <div className="text-slate-500 mt-0.5">{t.category || 'Action Item'}</div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+              <StatusBadge status={sub?.status || 'free_trial'} />
+            </div>
+            <div className="mt-3">
+              <Link href="/partner/dashboard/professional/subscription" className="inline-flex items-center px-3 py-1.5 rounded-[6px] bg-[#102E2C] text-white text-xs font-semibold hover:bg-[#005A52]">
+                Manage Subscription &amp; Branches
+              </Link>
+            </div>
+          </SectionCard>
         </div>
-      </main>
-    </div>
+      )}
+
+      {/* Vertical-Specific Enterprise Dashboard */}
+      {bizLoading || loading ? (
+        <LoadingSkeleton rows={6} />
+      ) : verticalKey === 'elder_care' ? (
+        <ElderCareDashboard token={effectiveToken} dashboardData={dashboardData} onRefresh={fetchVerticalData} onNotify={setActionMsg} />
+      ) : verticalKey === 'pg_hostels' ? (
+        <PgHostelsDashboard token={effectiveToken} dashboardData={dashboardData} onRefresh={fetchVerticalData} onNotify={setActionMsg} />
+      ) : verticalKey === 'unisex_salons' ? (
+        <UnisexSalonsDashboard token={effectiveToken} dashboardData={dashboardData} onRefresh={fetchVerticalData} onNotify={setActionMsg} />
+      ) : verticalKey === 'pet_care' ? (
+        <PetCareDashboard token={effectiveToken} dashboardData={dashboardData} onRefresh={fetchVerticalData} onNotify={setActionMsg} />
+      ) : verticalKey === 'religious_services' ? (
+        <ReligiousServicesDashboard token={effectiveToken} dashboardData={dashboardData} onRefresh={fetchVerticalData} onNotify={setActionMsg} />
+      ) : (
+        <SectionCard title="No Professional Business Active" subtitle="Register or switch to an authorised professional business">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/partner/dashboard/professional/onboarding" className="px-4 py-2 rounded-[6px] bg-[#037166] text-white text-xs font-semibold">
+              Start Onboarding Wizard
+            </Link>
+            <Link href="/partner/dashboard/professional/businesses" className="px-4 py-2 rounded-[6px] border border-[#E2E8F0] text-xs font-semibold text-[#172B3A]">
+              My Businesses
+            </Link>
+          </div>
+        </SectionCard>
+      )}
+
+      {/* Today's Tasks & Alerts */}
+      {tasksData.length > 0 && (
+        <SectionCard title="Today's Tasks & Operational Alerts" action={<Bell className="w-4 h-4 text-[#037166]" />}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {tasksData.slice(0, 6).map((t, i) => (
+              <div key={t._id || i} className="flex items-center justify-between gap-2 p-2.5 rounded-[8px] border border-[#E2E8F0] bg-white text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <CheckCircle2 className="w-4 h-4 text-[#037166] shrink-0" />
+                  <span className="font-medium text-[#172B3A] truncate">{t.title || t.message}</span>
+                </div>
+                <StatusBadge status={t.priority || t.status || 'pending'} />
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+      )}
+    </ProfessionalPortalShell>
   );
 }

@@ -1,91 +1,131 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ProfessionalPortalShell } from '@/components/partner/ProfessionalPortalShell';
+import { Plus, RefreshCw } from 'lucide-react';
 import { useProviderAuth } from '@/context/ProviderAuthContext';
-
-import { PRO_API_BASE } from '@/lib/proApiBase';
-
-const API_BASE = PRO_API_BASE;
-const ROLES = ['Business Manager', 'Receptionist', 'Accountant', 'Operations Staff', 'Stylist', 'Groomer', 'Facility Manager', 'Pandit'];
+import { getProToken, PRO_API_BASE, proFetchJson } from '@/lib/proApiBase';
+import { ProfessionalPortalShell } from '@/components/partner/ProfessionalPortalShell';
+import {
+  EmptyState,
+  LoadingSkeleton,
+  SearchInput,
+  SectionCard,
+  StatusBadge,
+} from '@/components/partner/PartnerDesignSystem';
 
 export default function PartnerStaffPage() {
   const { token } = useProviderAuth();
   const [staff, setStaff] = useState([]);
-  const [attendance, setAttendance] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [role, setRole] = useState('Operations Staff');
+  const [role, setRole] = useState('Staff');
+  const [msg, setMsg] = useState('');
 
-  const getTok = () => (typeof window !== 'undefined' ? sessionStorage.getItem('pro_scoped_token') : '') || token;
+  const effectiveToken = getProToken(token);
 
   const load = useCallback(async () => {
-    const t = getTok();
-    if (!t) return;
-    const res = await fetch(`${API_BASE}/staff-ops`, { headers: { Authorization: `Bearer ${t}` } })
-      .then((r) => r.json())
-      .catch(() => null);
-    setStaff(res?.data?.staff || []);
-    setAttendance(res?.data?.attendance || []);
-  }, [token]);
+    if (!effectiveToken) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const r = await proFetchJson('/staff-ops', {
+        headers: { Authorization: `Bearer ${effectiveToken}` },
+      });
+      setStaff(Array.isArray(r?.json?.data?.staff) ? r.json.data.staff : []);
+    } finally {
+      setLoading(false);
+    }
+  }, [effectiveToken]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const handleAdd = async (e) => {
     e.preventDefault();
-    const t = getTok();
-    if (!t) return;
-    await fetch(`${API_BASE}/staff-ops`, {
+    if (!name.trim() || !phone.trim() || !effectiveToken) return;
+    const r = await fetch(`${PRO_API_BASE}/staff-ops`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
-      body: JSON.stringify({ name, phone, role }),
-    });
-    setName(''); setPhone('');
-    load();
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${effectiveToken}` },
+      body: JSON.stringify({ name: name.trim(), phone: phone.trim(), role }),
+    }).then((x) => x.json()).catch(() => null);
+    setMsg(r?.message || (r?.success ? 'Staff member added.' : 'Failed to add staff.'));
+    if (r?.success) {
+      setName('');
+      setPhone('');
+      load();
+    }
   };
 
-  const markPresent = async (s) => {
-    const t = getTok();
-    if (!t) return;
-    await fetch(`${API_BASE}/staff-ops/attendance`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
-      body: JSON.stringify({ staffId: s._id, staffName: s.name, status: 'present' }),
-    });
-    load();
-  };
+  const filtered = staff.filter((s) => {
+    const q = search.trim().toLowerCase();
+    return !q || JSON.stringify(s).toLowerCase().includes(q);
+  });
 
   return (
-    <ProfessionalPortalShell title="Staff, Roles & Attendance" subtitle="Manage team roles, shifts, permissions & daily attendance">
-      <form onSubmit={handleAdd} className="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Staff Name *" className="border rounded-xl px-3 py-2 text-xs" />
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile Number" className="border rounded-xl px-3 py-2 text-xs" />
-        <select value={role} onChange={(e) => setRole(e.target.value)} className="border rounded-xl px-3 py-2 text-xs bg-white">
-          {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
-        </select>
-        <button type="submit" className="bg-[#037166] text-white font-semibold rounded-xl py-2 text-xs">+ Add Staff</button>
-      </form>
+    <ProfessionalPortalShell title="Staff, Stylists & Team Operations" subtitle="Manage team directory, designations, branch assignment & status">
+      {msg && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-[8px] px-4 py-2.5 text-xs font-semibold text-[#15803D] flex items-center justify-between">
+          <span>{msg}</span>
+          <button type="button" onClick={() => setMsg('')} className="underline">Close</button>
+        </div>
+      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-2">
-          <h2 className="text-sm font-bold text-slate-900">Team Members ({staff.length})</h2>
-          {staff.map((s) => (
-            <div key={s._id} className="p-3 border rounded-xl flex items-center justify-between text-xs">
-              <div><div className="font-bold">{s.name} ({s.role})</div><div className="text-slate-500">{s.shift}</div></div>
-              <button type="button" onClick={() => markPresent(s)} className="px-3 py-1 rounded-lg bg-emerald-50 text-[#037166] font-semibold border border-emerald-200">Mark Present</button>
-            </div>
-          ))}
-        </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-2">
-          <h2 className="text-sm font-bold text-slate-900">Recent Attendance ({attendance.length})</h2>
-          {attendance.slice(0, 10).map((a) => (
-            <div key={a._id} className="p-2.5 border rounded-xl flex items-center justify-between text-xs">
-              <span className="font-semibold">{a.staffName}</span>
-              <span className="text-slate-500">{a.date} • {a.status}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <SectionCard title="Add Team Member">
+        <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Staff Name *" required className="border border-[#E2E8F0] rounded-[6px] px-3 py-2 text-xs" />
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone *" required className="border border-[#E2E8F0] rounded-[6px] px-3 py-2 text-xs" />
+          <input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Designation / Role" className="border border-[#E2E8F0] rounded-[6px] px-3 py-2 text-xs" />
+          <button type="submit" className="inline-flex items-center justify-center gap-1.5 rounded-[6px] bg-[#037166] text-white text-xs font-semibold px-3 py-2 hover:bg-[#005A52]">
+            <Plus className="w-3.5 h-3.5" /> Add Staff
+          </button>
+        </form>
+      </SectionCard>
+
+      <SectionCard
+        title={`Team Directory (${filtered.length})`}
+        action={
+          <div className="flex items-center gap-2">
+            <SearchInput value={search} onChange={setSearch} placeholder="Search staff..." className="w-44" />
+            <button type="button" onClick={load} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-[#E2E8F0] text-xs font-semibold">
+              <RefreshCw className="w-3.5 h-3.5 text-[#037166]" />
+            </button>
+          </div>
+        }
+      >
+        {loading ? (
+          <LoadingSkeleton rows={4} />
+        ) : filtered.length === 0 ? (
+          <EmptyState title="No staff added yet" description="Add stylists, caregivers, caretakers, or pandit assistants above." />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-[#F5F7FA] text-[#64748B] border-b border-[#E2E8F0]">
+                <tr>
+                  <th className="p-2.5">Name</th>
+                  <th className="p-2.5">Phone</th>
+                  <th className="p-2.5">Designation</th>
+                  <th className="p-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {filtered.map((s, i) => (
+                  <tr key={s._id || i} className="hover:bg-slate-50">
+                    <td className="p-2.5 font-semibold text-[#172B3A]">{s.name || s.staffName}</td>
+                    <td className="p-2.5 text-[#64748B]">{s.phone || '—'}</td>
+                    <td className="p-2.5 text-[#172B3A]">{s.role || s.designation || 'Staff'}</td>
+                    <td className="p-2.5"><StatusBadge status={s.status || 'active'} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </SectionCard>
     </ProfessionalPortalShell>
   );
 }

@@ -30,8 +30,11 @@ export function AppInstallBanner() {
   const [showQrModal, setShowQrModal] = useState(false);
   const mounted = useMounted();
 
-  // 1. Resolve promotion configuration based on route
-  const promotion = useMemo(() => getAppPromotionForRoute(pathname), [pathname]);
+  // 1. Resolve promotion configuration based on route (never show inside Professional Partner workspace)
+  const promotion = useMemo(() => {
+    if (pathname?.startsWith('/partner/dashboard/professional')) return null;
+    return getAppPromotionForRoute(pathname);
+  }, [pathname]);
 
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (prevPathname !== pathname) {

@@ -14,6 +14,7 @@ import { trackBookingCompleted, trackPaymentStarted } from '@/lib/leadTracking';
 import { useAmcEligibility } from '@/hooks/useAmcEligibility';
 import { AmcCoverageBanner } from '@/components/amc/AmcCoverageBanner';
 import { useMounted } from '@/hooks/useMounted';
+import ServiceAssistanceCard from '@/components/booking-recovery/ServiceAssistanceCard';
 
 // Service window: 9 AM to 9 PM (9:00 to 21:00)
 const SERVICE_END_HOUR = 21;
@@ -969,6 +970,19 @@ export function BookingConfirmationPage({
               <p className="text-white/60 text-xs text-center mt-4">
                 You&apos;ll receive a confirmation email and SMS
               </p>
+
+              <ServiceAssistanceCard
+                defaultName={address?.name || ''}
+                defaultMobile={address?.phone || address?.mobile || ''}
+                serviceName={
+                  contextCartItems?.[0]?.name ||
+                  contextCartItems?.[0]?.serviceName ||
+                  contextCartItems?.[0]?.title ||
+                  'Appliance Repair'
+                }
+                city={address?.cityName || address?.city || ''}
+                source="website_booking"
+              />
             </motion.div>
           </div>
         </div>

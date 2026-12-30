@@ -969,9 +969,10 @@ export function BookingConfirmationPage({
                 defaultName={address?.name || ''}
                 defaultMobile={address?.phone || address?.mobile || ''}
                 serviceName={
-                  contextCartItems?.[0]?.name ||
-                  contextCartItems?.[0]?.serviceName ||
-                  contextCartItems?.[0]?.title ||
+                  cartItems?.[0]?.serviceName ||
+                  cartItems?.[0]?.name ||
+                  cartItems?.[0]?.packageName ||
+                  cartItems?.[0]?.title ||
                   'Appliance Repair'
                 }
                 city={address?.cityName || address?.city || ''}

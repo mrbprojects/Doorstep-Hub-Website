@@ -147,8 +147,9 @@ export default function ServiceAssistanceCard({
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Your name (optional)"
-                  aria-label="Your name"
+                  placeholder="Your full name"
+                  aria-label="Your full name"
+                  required
                   className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#037166]"
                 />
                 <input

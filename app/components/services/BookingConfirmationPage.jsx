@@ -968,13 +968,19 @@ export function BookingConfirmationPage({
               <ServiceAssistanceCard
                 defaultName={address?.name || ''}
                 defaultMobile={address?.phone || address?.mobile || ''}
-                serviceName={
-                  cartItems?.[0]?.serviceName ||
-                  cartItems?.[0]?.name ||
-                  cartItems?.[0]?.packageName ||
-                  cartItems?.[0]?.title ||
-                  'Appliance Repair'
-                }
+                serviceName={(() => {
+                  const isGeneric = (s) => /^(appliance repair|appliance service|service|standard package)$/i.test(String(s || '').trim());
+                  const names = (cartItems || [])
+                    .map((item) => {
+                      const candidates = [item?.serviceName, item?.packageName, item?.title, item?.name, item?.categoryName]
+                        .map((v) => String(v || '').trim())
+                        .filter(Boolean);
+                      return candidates.find((c) => !isGeneric(c)) || candidates[0] || '';
+                    })
+                    .filter(Boolean);
+                  const unique = [...new Set(names)];
+                  return (unique.length > 0 ? unique.join(', ') : 'Appliance Repair').slice(0, 120);
+                })()}
                 city={address?.cityName || address?.city || ''}
                 source="website_booking"
               />

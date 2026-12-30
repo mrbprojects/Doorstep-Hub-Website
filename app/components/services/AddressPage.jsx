@@ -27,6 +27,18 @@ function areCitiesMatching(cityA, cityB) {
 }
 
 
+function pickPreferredAddress(list = [], currentCity = '') {
+  if (!Array.isArray(list) || list.length === 0) return null;
+  const cleanCity = String(typeof currentCity === 'object' ? (currentCity?.name || '') : currentCity || '').trim();
+  if (cleanCity) {
+    const cityMatches = list.filter((a) => areCitiesMatching(a.cityName || a.city, cleanCity));
+    if (cityMatches.length > 0) {
+      return cityMatches.find((a) => a.defaultAddress) || cityMatches[0];
+    }
+  }
+  return list.find((a) => a.defaultAddress) || list[0];
+}
+
 const MAP_CONTAINER_STYLE = { width: '100%', height: '100%' };
 const MAP_OPTIONS = {
   disableDefaultUI: true,
@@ -84,18 +96,18 @@ export function AddressPage({
     name: user?.name || '',
     phone: user?.mobile || user?.phone || '',
     type: 'Home',
-    area: '',
-    flat: '',
-    postalCode: '',
-    addressLineOne: '',
+    area: contextLocation?.area || '',
+    flat: contextLocation?.flat || '',
+    postalCode: contextLocation?.postalCode || '',
+    addressLineOne: contextLocation?.address || '',
     addressLineTwo: '',
-    stateName: 'Telangana',
-    cityName: 'Hyderabad',
+    stateName: contextLocation?.state || '',
+    cityName: contextLocation?.city || '',
     defaultAddress: false,
-    latitude: contextLocation?.lat || "17.450123",
-    longitude: contextLocation?.lng || "78.390456",
-    stateId: "680cbb3d2d42e474f451ace3",
-    cityId: "684d704faa93650a05d5ff47"
+    latitude: contextLocation?.lat ? String(contextLocation.lat) : '',
+    longitude: contextLocation?.lng ? String(contextLocation.lng) : '',
+    stateId: '',
+    cityId: ''
   }));
   const [hasAutoDetected, setHasAutoDetected] = useState(false);
   const [mapCenter, setMapCenter] = useState({
@@ -155,11 +167,11 @@ export function AddressPage({
       });
       const data = await response.json();
       if (data.success) {
-        setAddresses(data.data || []);
-        // Auto-select default address if none selected
-        if (!selectedAddress && data.data?.length > 0) {
-          const def = data.data.find(a => a.defaultAddress) || data.data[0];
-          onSelectAddress(def);
+        const list = data.data || [];
+        setAddresses(list);
+        if (list.length > 0 && (!selectedAddress || (contextLocation?.city && !areCitiesMatching(selectedAddress.cityName || selectedAddress.city, contextLocation.city)))) {
+          const preferred = pickPreferredAddress(list, contextLocation?.city || '');
+          if (preferred) onSelectAddress(preferred);
         }
       }
     } catch (error) {
@@ -168,7 +180,7 @@ export function AddressPage({
     } finally {
       setLoading(false);
     }
-  }, [token, selectedAddress, onSelectAddress]);
+  }, [token, selectedAddress, onSelectAddress, contextLocation?.city]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -184,10 +196,11 @@ export function AddressPage({
         .then(data => {
           if (isCancelled) return;
           if (data.success) {
-            setAddresses(data.data || []);
-            if (!selectedAddress && data.data?.length > 0) {
-              const defaultAddr = data.data.find(addr => addr.defaultAddress) || data.data[0];
-              onSelectAddress(defaultAddr);
+            const list = data.data || [];
+            setAddresses(list);
+            if (list.length > 0 && (!selectedAddress || (contextLocation?.city && !areCitiesMatching(selectedAddress.cityName || selectedAddress.city, contextLocation.city)))) {
+              const preferred = pickPreferredAddress(list, contextLocation?.city || '');
+              if (preferred) onSelectAddress(preferred);
             }
           }
         })
@@ -204,28 +217,58 @@ export function AddressPage({
       return () => { isCancelled = true; clearTimeout(timer); };
     }
     return () => { isCancelled = true; };
-  }, [isAuthenticated, token, selectedAddress, onSelectAddress]);
+  }, [isAuthenticated, token, selectedAddress, onSelectAddress, contextLocation?.city]);
 
   const handleAutoDetect = async () => {
     setIsLocating(true);
     try {
-      const locationData = await detectWithGPS();
+      let locationData = null;
+      try {
+        locationData = await detectWithGPS();
+      } catch {
+        locationData = null;
+      }
+
+      // Direct browser GPS + reverseGeocode fallback when context detector misses fields
+      if (!locationData || !locationData.lat || (!locationData.city && !locationData.area && !locationData.postalCode)) {
+        const coords = await new Promise((resolve, reject) => {
+          if (typeof navigator === 'undefined' || !navigator.geolocation) {
+            return reject(new Error('Geolocation not supported'));
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            (err) => reject(err),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+          );
+        });
+        const rev = await locationManager.reverseGeocode(coords.lat, coords.lng).catch(() => ({}));
+        locationData = {
+          lat: coords.lat,
+          lng: coords.lng,
+          area: rev?.area || locationData?.area || '',
+          city: rev?.city || rev?.cityName || locationData?.city || '',
+          state: rev?.state || rev?.stateName || locationData?.state || '',
+          postalCode: rev?.postalCode || locationData?.postalCode || '',
+          address: rev?.address || locationData?.address || '',
+          flat: rev?.flat || locationData?.flat || '',
+        };
+      }
 
       if (!locationData || !locationData.lat) {
-        toast.error('Precise location unavailable. Please enable GPS or drag map.');
+        toast.error('Precise location unavailable. Please enable GPS or enter manually.');
         return;
       }
 
       setNewAddress(prev => ({
         ...prev,
-        area: locationData.area || '',
-        cityName: locationData.city || locationData.cityName || '',
-        postalCode: locationData.postalCode || '',
-        stateName: locationData.state || locationData.stateName || 'Telangana',
-        addressLineOne: locationData.address || '',
+        area: locationData.area || prev.area,
+        cityName: locationData.city || locationData.cityName || prev.cityName,
+        postalCode: locationData.postalCode || prev.postalCode,
+        stateName: locationData.state || locationData.stateName || prev.stateName,
+        addressLineOne: locationData.address || prev.addressLineOne,
         flat: locationData.flat || prev.flat,
-        latitude: locationData.lat.toString(),
-        longitude: locationData.lng.toString()
+        latitude: String(locationData.lat),
+        longitude: String(locationData.lng)
       }));
 
       const lat = Number(locationData.lat);
@@ -648,31 +691,31 @@ export function AddressPage({
                     transition={{ delay: index * 0.1 }}
                     layout
                     onClick={() => onSelectAddress(address)}
-                    className={`relative cursor-pointer rounded-2xl p-5 transition-all duration-300 group ${isSelected
-                      ? 'bg-gradient-to-br from-[#037166]/20 to-[#04a99d]/10 border-2 border-[#037166] shadow-lg shadow-[#037166]/10'
-                      : 'bg-[#1a1a1a] border border-white/5 hover:border-white/20'
+                    className={`relative cursor-pointer rounded-lg p-5 transition-all duration-200 group h-full ${isSelected
+                      ? 'bg-[#F0FAF8] border-2 border-[#037166] shadow-sm'
+                      : 'bg-white border border-slate-200 hover:border-[#037166] shadow-sm'
                       }`}
                   >
                     <div className="flex flex-col h-full">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${isSelected
-                          ? 'bg-gradient-to-br from-[#037166] to-[#04a99d]'
-                          : 'bg-white/5'
+                      <div className="flex items-start justify-between mb-3.5">
+                        <div className={`w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0 ${isSelected
+                          ? 'bg-[#037166]'
+                          : 'bg-[#E6F4F1]'
                           }`}>
-                          <Icon className={`w-6 h-6 ${isSelected ? 'text-white' : 'text-[#04a99d]'}`} />
+                          <Icon className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-[#037166]'}`} />
                         </div>
                         
                         <div className="flex items-center gap-1.5">
                           <button
                             onClick={(e) => { e.stopPropagation(); handleEditClick(address); }}
-                            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/40 hover:text-[#04a99d] transition-all"
+                            className="p-1.5 rounded bg-slate-100 hover:bg-[#E6F4F1] text-slate-600 hover:text-[#037166] transition-all"
                             title="Edit"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={(e) => { e.stopPropagation(); handleDeleteAddress(address._id); }}
-                            className="p-2 rounded-lg bg-white/5 hover:bg-red-500/10 text-white/40 hover:text-red-500 transition-all"
+                            className="p-1.5 rounded bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 transition-all"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -682,19 +725,19 @@ export function AddressPage({
 
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1.5">
-                          <h4 className="text-lg font-bold text-white capitalize">
+                          <h4 className="text-base font-bold text-slate-900 capitalize">
                             {address.type || 'Other'}
                           </h4>
                           {address.defaultAddress && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#037166]/20 text-[#04a99d] text-[10px] font-bold tracking-wider">
+                            <span className="px-2 py-0.5 rounded bg-[#E6F4F1] text-[#037166] text-[10px] font-bold tracking-wider">
                               DEFAULT
                             </span>
                           )}
                         </div>
                         {/* Name + Phone */}
-                        <p className="font-semibold text-white/90 text-sm mb-1">
+                        <p className="font-semibold text-slate-900 text-sm mb-1">
                           {address.name || address.userName || ''}
-                          {address.phone ? <span className="font-normal text-white/60"> &bull; {address.phone}</span> : null}
+                          {address.phone ? <span className="font-normal text-slate-600"> &bull; {address.phone}</span> : null}
                         </p>
                         {/* Street: flat, area, addressLineOne, addressLineTwo — strip N/A */}
                         {(() => {
@@ -703,7 +746,7 @@ export function AddressPage({
                           const seen = new Set();
                           const unique = street.filter(s => { const k = s.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
                           return unique.length > 0 ? (
-                            <p className="text-white/60 text-xs leading-relaxed mb-1 line-clamp-2">{unique.join(', ')}</p>
+                            <p className="text-slate-600 text-xs leading-relaxed mb-1.5 line-clamp-2">{unique.join(', ')}</p>
                           ) : null;
                         })()}
                         {/* City, State, Pincode */}
@@ -711,7 +754,7 @@ export function AddressPage({
                           const clean = (v) => (!v || String(v).trim().toUpperCase() === 'N/A' ? null : String(v).trim());
                           const city = [clean(address.cityName), clean(address.stateName), clean(address.postalCode)].filter(Boolean);
                           return city.length > 0 ? (
-                            <p className="text-white/40 text-[11px] font-medium uppercase tracking-tight">{city.join(', ')}</p>
+                            <p className="text-slate-500 text-[11px] font-semibold uppercase tracking-wide">{city.join(', ')}</p>
                           ) : null;
                         })()}
                       </div>
@@ -720,7 +763,7 @@ export function AddressPage({
                         <motion.div
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
-                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-gradient-to-r from-[#037166] to-[#04a99d] flex items-center justify-center border-2 border-black z-10"
+                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#037166] flex items-center justify-center border-2 border-white shadow-sm z-10"
                         >
                           <Check className="w-3.5 h-3.5 text-white" />
                         </motion.div>
@@ -735,39 +778,35 @@ export function AddressPage({
           {/* Add New Address Button */}
           {!showAddForm && (
             <motion.button
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 0.15 }}
               onClick={() => {
                 setEditingAddress(null);
                 setNewAddress({
                   name: user?.name || '',
                   phone: user?.mobile || user?.phone || '',
                   type: 'Home',
-                  area: '',
-                  flat: '',
-                  postalCode: '',
-                  addressLineOne: '',
-                  addressLineTwo: '',
-                  stateName: 'Telangana',
-                  cityName: contextLocation?.city || 'Hyderabad',
-                  defaultAddress: false,
-                  latitude: contextLocation?.lat || "17.450123",
-                  longitude: contextLocation?.lng || "78.390456",
                   area: contextLocation?.area || '',
-                  postalCode: contextLocation?.postalCode || '',
                   flat: contextLocation?.flat || '',
-                  addressLineOne: contextLocation?.address || ''
+                  postalCode: contextLocation?.postalCode || '',
+                  addressLineOne: contextLocation?.address || '',
+                  addressLineTwo: '',
+                  stateName: contextLocation?.state || '',
+                  cityName: contextLocation?.city || '',
+                  defaultAddress: false,
+                  latitude: contextLocation?.lat ? String(contextLocation.lat) : '',
+                  longitude: contextLocation?.lng ? String(contextLocation.lng) : '',
                 });
                 setShowAddForm(true);
-                setTimeout(() => handleAutoDetect(), 100);
+                setTimeout(() => handleAutoDetect(), 150);
               }}
-              className="flex flex-col items-center justify-center gap-3 p-8 rounded-2xl border-2 border-dashed border-white/10 hover:border-[#037166]/50 bg-white/5 hover:bg-[#037166]/5 transition-all group min-h-[200px]"
+              className="flex flex-col items-center justify-center gap-3 p-6 rounded-lg border-2 border-dashed border-slate-300 hover:border-[#037166] bg-slate-50 hover:bg-[#F0FAF8] transition-all group min-h-[180px]"
             >
-              <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-[#037166] group-hover:border-[#037166] transition-all">
-                <Plus className="w-6 h-6 text-white/40 group-hover:text-white" />
+              <div className="w-11 h-11 rounded-md bg-white border border-slate-300 flex items-center justify-center group-hover:bg-[#037166] group-hover:border-[#037166] transition-all">
+                <Plus className="w-5 h-5 text-slate-600 group-hover:text-white" />
               </div>
-              <span className="text-white/60 group-hover:text-white font-medium text-base">Add New Address</span>
+              <span className="text-slate-700 group-hover:text-[#037166] font-semibold text-sm">Add New Address</span>
             </motion.button>
           )}
 
@@ -775,38 +814,39 @@ export function AddressPage({
           <AnimatePresence>
             {showAddForm && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="col-span-1 sm:col-span-2 lg:col-span-2"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10 }}
+                className="col-span-1 sm:col-span-2 lg:col-span-3"
               >
-                <div className="p-8 rounded-2xl bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] border border-white/10 shadow-2xl">
-                  <div className="flex items-center justify-between mb-8">
+                <div className="p-6 rounded-lg bg-white border border-slate-200 shadow-sm">
+                  <div className="flex items-center justify-between mb-6">
                     <div>
-                      <h4 className="text-2xl font-bold text-white">
+                      <h4 className="text-xl font-bold text-slate-900">
                         {editingAddress ? 'Edit Service Address' : 'New Service Address'}
                       </h4>
-                      <p className="text-white/40 text-sm mt-1">Please provide accurate details for seamless service delivery</p>
+                      <p className="text-slate-600 text-xs mt-1">Please provide accurate details for seamless service delivery</p>
                     </div>
                     <button
                       onClick={() => setShowAddForm(false)}
-                      className="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/60 hover:text-red-500 transition-all"
+                      className="p-1.5 rounded bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 transition-all"
                     >
-                      <X className="w-6 h-6" />
+                      <X className="w-5 h-5" />
                     </button>
                   </div>
 
-                  <div className="space-y-6">
+                  <div className="space-y-5">
                     <div>
-                      <label className="block text-white/60 text-xs font-bold uppercase tracking-wider mb-3 px-1">Address Type</label>
-                      <div className="flex flex-wrap gap-3">
+                      <label className="block text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">Address Type</label>
+                      <div className="flex flex-wrap gap-2.5">
                         {['Home', 'Office', 'Other'].map((type) => (
                           <button
                             key={type}
+                            type="button"
                             onClick={() => setNewAddress({ ...newAddress, type })}
-                            className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all border ${newAddress.type === type
-                              ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white border-transparent shadow-lg shadow-[#037166]/20'
-                              : 'bg-white/5 text-white/40 border-white/5 hover:border-white/20'
+                            className={`px-5 py-2 rounded-md text-sm font-semibold transition-all border ${newAddress.type === type
+                              ? 'bg-[#037166] text-white border-[#037166]'
+                              : 'bg-slate-50 text-slate-700 border-slate-300 hover:border-[#037166]'
                               }`}
                           >
                             {type}
@@ -815,107 +855,112 @@ export function AddressPage({
                       </div>
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="space-y-1.5">
-                        <label className="block text-white/40 text-[10px] font-bold uppercase tracking-widest px-1">Contact Person</label>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider">Contact Person</label>
                         <input
                           placeholder="Receiver Name"
                           value={newAddress.name}
                           onChange={(e) => setNewAddress({ ...newAddress, name: e.target.value })}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/5 text-white focus:border-[#037166] focus:bg-white/10 transition-all outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#037166] transition-all outline-none text-sm"
                         />
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="block text-white/40 text-[10px] font-bold uppercase tracking-widest px-1">Phone Number</label>
+                      <div className="space-y-1">
+                        <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider">Phone Number</label>
                         <input
                           placeholder="Contact Number"
                           value={newAddress.phone}
                           onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/5 text-white focus:border-[#037166] focus:bg-white/10 transition-all outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#037166] transition-all outline-none text-sm"
                         />
                       </div>
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="space-y-1.5 relative">
-                        <label className="block text-white/40 text-[10px] font-bold uppercase tracking-widest px-1">Flat / House / Office No.</label>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-1 relative">
+                        <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider">Flat / House / Office No.</label>
                         <input
                           placeholder="e.g. Flat 101, Plot 42"
                           value={newAddress.flat}
                           onChange={(e) => setNewAddress({ ...newAddress, flat: e.target.value })}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/5 text-white focus:border-[#037166] focus:bg-white/10 transition-all outline-none pr-24"
+                          className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#037166] transition-all outline-none pr-24 text-sm"
                         />
                         <button
+                          type="button"
                           onClick={handleAutoDetect}
-                          disabled={locationLoading}
-                          className="absolute right-2 bottom-1.5 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#037166]/20 text-[#04a99d] text-[10px] font-bold border border-[#037166]/30 hover:bg-[#037166]/40 transition-all disabled:opacity-50"
+                          disabled={isLocating}
+                          className="absolute right-1.5 bottom-1.5 flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#E6F4F1] text-[#037166] text-[11px] font-bold border border-[#037166]/30 hover:bg-[#037166] hover:text-white transition-all disabled:opacity-50"
                         >
-                          {locationLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <MapPin className="w-3 h-3" />}
-                          Detect
+                          {isLocating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Crosshair className="w-3 h-3" />}
+                          {isLocating ? 'Detecting' : 'Detect'}
                         </button>
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="block text-white/40 text-[10px] font-bold uppercase tracking-widest px-1">Area / Locality / Landmark</label>
+                      <div className="space-y-1">
+                        <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider">Area / Locality / Landmark</label>
                         <input
-                          placeholder="e.g. Jubilee Hills, Near Metro"
+                          placeholder="e.g. Indiranagar, Near Metro"
                           value={newAddress.area}
                           onChange={(e) => setNewAddress({ ...newAddress, area: e.target.value })}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/5 text-white focus:border-[#037166] focus:bg-white/10 transition-all outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#037166] transition-all outline-none text-sm"
                         />
                       </div>
                     </div>
 
-                    <div className="grid md:grid-cols-3 gap-6">
-                      <div className="space-y-1.5">
-                        <label className="block text-white/40 text-[10px] font-bold uppercase tracking-widest px-1">City</label>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <div className="space-y-1">
+                        <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider">City</label>
                         <input
                           placeholder="City Name"
                           value={newAddress.cityName}
                           onChange={(e) => setNewAddress({ ...newAddress, cityName: e.target.value })}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/5 text-white focus:border-[#037166] focus:bg-white/10 transition-all outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#037166] transition-all outline-none text-sm"
                         />
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="block text-white/40 text-[10px] font-bold uppercase tracking-widest px-1">State</label>
+                      <div className="space-y-1">
+                        <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider">State</label>
                         <input
                           placeholder="State Name"
                           value={newAddress.stateName}
                           onChange={(e) => setNewAddress({ ...newAddress, stateName: e.target.value })}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/5 text-white focus:border-[#037166] focus:bg-white/10 transition-all outline-none"
+                          className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#037166] transition-all outline-none text-sm"
                         />
                       </div>
-                      <div className="space-y-1.5">
-                        <label className="block text-white/40 text-[10px] font-bold uppercase tracking-widest px-1">Pincode</label>
+                      <div className="space-y-1">
+                        <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider">Pincode</label>
                         <input
                           placeholder="6-digit code"
                           value={newAddress.postalCode}
-                          onChange={(e) => setNewAddress({ ...newAddress, postalCode: e.target.value })}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/5 text-white focus:border-[#037166] focus:bg-white/10 transition-all outline-none"
+                          onChange={(e) => setNewAddress({ ...newAddress, postalCode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
+                          className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#037166] transition-all outline-none text-sm"
                         />
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 pt-2">
-                      <div
+                    <div className="flex items-center gap-3 pt-1">
+                      <button
+                        type="button"
                         onClick={() => setNewAddress({ ...newAddress, defaultAddress: !newAddress.defaultAddress })}
-                        className={`w-10 h-5 rounded-full relative cursor-pointer transition-all ${newAddress.defaultAddress ? 'bg-[#037166]' : 'bg-white/10'}`}
+                        className={`w-10 h-5 rounded-full relative cursor-pointer transition-all ${newAddress.defaultAddress ? 'bg-[#037166]' : 'bg-slate-300'}`}
+                        aria-label="Set as default service address"
                       >
                         <div className={`absolute top-1 w-3 h-3 rounded-full bg-white transition-all ${newAddress.defaultAddress ? 'left-6' : 'left-1'}`} />
-                      </div>
-                      <span className="text-sm text-white/60 font-medium">Set as default service address</span>
+                      </button>
+                      <span className="text-sm text-slate-700 font-medium">Set as default service address</span>
                     </div>
 
-                    <div className="flex gap-4 pt-6">
+                    <div className="flex gap-3 pt-4">
                       <button
+                        type="button"
                         onClick={() => setShowAddForm(false)}
-                        className="flex-1 px-8 py-4 rounded-xl border border-white/10 text-white font-bold hover:bg-white/5 transition-all"
+                        className="flex-1 px-6 py-3 rounded-md border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition-all"
                       >
                         Cancel
                       </button>
                       <button
+                        type="button"
                         onClick={handleAddOrUpdateAddress}
                         disabled={loading}
-                        className="flex-[2] px-8 py-4 rounded-xl bg-gradient-to-r from-[#037166] to-[#04a99d] text-white font-bold hover:shadow-xl hover:shadow-[#037166]/20 transition-all disabled:opacity-50"
+                        className="flex-[2] px-6 py-3 rounded-md bg-[#037166] text-white font-semibold hover:bg-[#025a52] transition-all disabled:opacity-50"
                       >
                         {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : editingAddress ? 'Update Address' : 'Save Address'}
                       </button>

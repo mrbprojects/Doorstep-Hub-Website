@@ -2,12 +2,14 @@
 
 import React, { useState, useRef } from 'react';
 import { PhoneCall, CheckCircle2, MessageSquare, HelpCircle } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 
-const API_BASE = (
+const RAW_API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   'https://api.doorstephub.com'
-).replace(/\/$/, '');
+).replace(/\/+$/, '');
+const API_ORIGIN = RAW_API_BASE.replace(/\/v1\/dhubApi$/i, '');
 
 export default function ServiceAssistanceCard({
   defaultName = '',
@@ -17,6 +19,7 @@ export default function ServiceAssistanceCard({
   source = 'website_booking',
   onContinueBooking,
 }) {
+  const { token } = useAuth();
   const [whatsappPermission, setWhatsappPermission] = useState(false); // Unchecked by default
   const [mobile, setMobile] = useState(defaultMobile);
   const [customerName, setCustomerName] = useState(defaultName);
@@ -43,9 +46,11 @@ export default function ServiceAssistanceCard({
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${API_BASE}/v1/dhubApi/web/leads/service-assistance`, {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${API_ORIGIN}/v1/dhubApi/web/leads/service-assistance`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           customerName: String(customerName || defaultName || 'Customer').trim(),
           mobile: effectiveMobile,

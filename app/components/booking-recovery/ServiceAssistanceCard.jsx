@@ -75,7 +75,7 @@ export default function ServiceAssistanceCard({
       <div
         role="status"
         aria-live="polite"
-        className="mt-4 rounded-xl border border-[#037166]/30 bg-[#E7F6F3] p-4 text-[#102E2C] shadow-sm"
+        className="mt-4 rounded-md border border-teal-200 bg-[#F0FAF8] p-4 text-slate-900"
       >
         <div className="flex items-start gap-2.5">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#037166]" />
@@ -103,14 +103,14 @@ export default function ServiceAssistanceCard({
                 <button
                   type="button"
                   onClick={onContinueBooking}
-                  className="rounded-lg bg-[#037166] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#025a52]"
+                  className="rounded bg-[#037166] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#025a52]"
                 >
                   Continue Booking
                 </button>
               ) : null}
               <a
                 href="tel:8886688666"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#037166] bg-white px-3 py-1.5 text-xs font-medium text-[#037166] hover:bg-[#F0FAF8]"
+                className="inline-flex items-center gap-1.5 rounded border border-[#037166] bg-white px-3 py-1.5 text-xs font-semibold text-[#037166] hover:bg-[#F0FAF8]"
               >
                 <PhoneCall className="h-3.5 w-3.5" />
                 Call Support
@@ -125,26 +125,26 @@ export default function ServiceAssistanceCard({
   return (
     <section
       aria-label="Optional service assistance"
-      className="mt-4 rounded-xl border border-[#DDE4EC] bg-[#F8FAFC] p-4 text-[#102E2C]"
+      className="mt-4 rounded-md border border-slate-200 bg-slate-50 p-3.5 text-slate-900"
     >
       <div className="flex items-start gap-2">
         <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#037166]" />
         <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-semibold text-[#102E2C]">Need help with your booking?</h4>
-          <p className="mt-0.5 text-xs text-[#475569]">
+          <h4 className="text-sm font-bold text-slate-900">Need help with your booking?</h4>
+          <p className="mt-0.5 text-xs text-slate-600">
             Our support team can assist you with your service request.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
             {!defaultMobile ? (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2">
                 <input
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Your name (optional)"
                   aria-label="Your name"
-                  className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#102E2C] outline-none focus:border-[#037166]"
+                  className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#037166]"
                 />
                 <input
                   type="tel"
@@ -155,17 +155,17 @@ export default function ServiceAssistanceCard({
                   placeholder="10-digit mobile number"
                   aria-label="10-digit mobile number"
                   required
-                  className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#102E2C] outline-none focus:border-[#037166]"
+                  className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#037166]"
                 />
               </div>
             ) : null}
 
-            <label className="flex cursor-pointer items-start gap-2 text-xs leading-snug text-[#334155]">
+            <label className="flex cursor-pointer items-start gap-2 text-xs leading-snug text-slate-700">
               <input
                 type="checkbox"
                 checked={whatsappPermission}
                 onChange={(e) => setWhatsappPermission(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#94A3B8] text-[#037166] accent-[#037166]"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-400 text-[#037166] accent-[#037166]"
               />
               <span>
                 Send my service request confirmation and any callback I request on WhatsApp.
@@ -181,7 +181,7 @@ export default function ServiceAssistanceCard({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#037166] bg-white px-3.5 py-2 text-xs font-semibold text-[#037166] transition hover:bg-[#037166] hover:text-white disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded border border-[#037166] bg-white px-3.5 py-2 text-xs font-semibold text-[#037166] transition hover:bg-[#037166] hover:text-white disabled:opacity-60"
             >
               <MessageSquare className="h-3.5 w-3.5" />
               {submitting ? 'Submitting...' : 'Request Assistance'}

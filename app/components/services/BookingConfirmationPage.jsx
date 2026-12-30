@@ -600,30 +600,30 @@ export function BookingConfirmationPage({
       </section>
 
       <div className="max-w-[1200px] mx-auto px-6 lg:px-8 py-8">
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-6">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-5">
             {/* Date Selection */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-6 rounded-2xl bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] border border-white/10"
+              className="p-5 rounded-lg bg-white border border-slate-200 shadow-sm"
             >
-              <h4 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-[#04a99d]" />
+              <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-[#037166]" />
                 Select Date
               </h4>
               {availableDates.length === 0 ? (
-                <p className="text-white/70 text-sm">No dates available at this time</p>
+                <p className="text-slate-600 text-sm">No dates available at this time</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
                   {availableDates.map((date) => (
                     <button
                       key={date.value}
                       onClick={() => setSelectedDate(date.value)}
-                      className={`p-4 rounded-xl font-medium transition-all ${selectedDate === date.value
-                        ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white shadow-lg shadow-[#037166]/30'
-                        : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
+                      className={`p-3 rounded-md text-sm font-semibold transition-all border ${selectedDate === date.value
+                        ? 'bg-[#037166] text-white border-[#037166] shadow-sm'
+                        : 'bg-slate-50 text-slate-800 border-slate-300 hover:border-[#037166] hover:bg-[#F0FAF8]'
                         }`}
                     >
                       {date.label}
@@ -635,31 +635,31 @@ export function BookingConfirmationPage({
 
             {/* Time Selection */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="p-6 rounded-2xl bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] border border-white/10"
+              transition={{ delay: 0.05 }}
+              className="p-5 rounded-lg bg-white border border-slate-200 shadow-sm"
             >
-              <h4 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-[#04a99d]" />
+              <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <Clock className="w-5 h-5 text-[#037166]" />
                 Select Time Slot
               </h4>
               {availableTimesForSelectedDate.length === 0 ? (
-                <p className="text-white/70 text-sm">
+                <p className="text-slate-600 text-sm">
                   {selectedDate
                     ? 'No time slots available for selected date'
                     : 'Please select a date first'
                   }
                 </p>
               ) : (
-                <div className="grid md:grid-cols-2 gap-3">
+                <div className="grid md:grid-cols-2 gap-2.5">
                   {availableTimesForSelectedDate.map((time) => (
                     <button
                       key={time.value}
                       onClick={() => setSelectedTime(time.value)}
-                      className={`p-4 rounded-xl font-medium transition-all ${selectedTime === time.value
-                        ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white shadow-lg shadow-[#037166]/30'
-                        : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
+                      className={`p-3 rounded-md text-sm font-semibold transition-all border ${selectedTime === time.value
+                        ? 'bg-[#037166] text-white border-[#037166] shadow-sm'
+                        : 'bg-slate-50 text-slate-800 border-slate-300 hover:border-[#037166] hover:bg-[#F0FAF8]'
                         }`}
                     >
                       {time.label}
@@ -669,19 +669,18 @@ export function BookingConfirmationPage({
               )}
             </motion.div>
 
-            {/* Rest of the sections remain the same */}
             {/* Technician Preference */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="p-6 rounded-2xl bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] border border-white/10"
+              transition={{ delay: 0.1 }}
+              className="p-5 rounded-lg bg-white border border-slate-200 shadow-sm"
             >
-              <h4 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <User className="w-5 h-5 text-[#04a99d]" />
+              <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <User className="w-5 h-5 text-[#037166]" />
                 Technician Preference (Optional)
               </h4>
-              <div className="grid md:grid-cols-3 gap-3">
+              <div className="grid md:grid-cols-3 gap-2.5">
                 {[
                   { value: 'any', label: 'Any Available' },
                   { value: 'senior', label: 'Senior Technician' },
@@ -690,9 +689,9 @@ export function BookingConfirmationPage({
                   <button
                     key={option.value}
                     onClick={() => setTechnicianPreference(option.value)}
-                    className={`p-4 rounded-xl font-medium transition-all ${technicianPreference === option.value
-                      ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white'
-                      : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
+                    className={`p-3 rounded-md text-sm font-semibold transition-all border ${technicianPreference === option.value
+                      ? 'bg-[#037166] text-white border-[#037166] shadow-sm'
+                      : 'bg-slate-50 text-slate-800 border-slate-300 hover:border-[#037166] hover:bg-[#F0FAF8]'
                       }`}
                   >
                     {option.label}
@@ -701,17 +700,18 @@ export function BookingConfirmationPage({
               </div>
             </motion.div>
 
+            {/* Payment Method */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="p-6 rounded-2xl bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] border border-white/10"
+              transition={{ delay: 0.15 }}
+              className="p-5 rounded-lg bg-white border border-slate-200 shadow-sm"
             >
-              <h4 className="text-xl font-bold text-white mb-1 flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-[#04a99d]" />
+              <h4 className="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-[#037166]" />
                 Payment Method
               </h4>
-              <p className="text-xs text-white/40 mb-4">Select your preferred payment method</p>
+              <p className="text-xs text-slate-600 mb-4">Select your preferred payment method</p>
 
               {(amcApplicable || amcEligibility?.limitExhausted) && (
                 <div className="mb-4">
@@ -719,110 +719,110 @@ export function BookingConfirmationPage({
                 </div>
               )}
 
-              <div className="grid gap-3">
+              <div className="grid gap-2.5">
                 {amcApplicable && (
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('amc')}
-                    className={`p-4 rounded-xl border transition-all flex items-center gap-4 ${paymentMethod === 'amc'
-                      ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white border-transparent'
-                      : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
+                    className={`p-4 rounded-md border transition-all flex items-center gap-3.5 ${paymentMethod === 'amc'
+                      ? 'bg-[#037166] text-white border-[#037166] shadow-sm'
+                      : 'bg-slate-50 text-slate-900 border-slate-300 hover:border-[#037166] hover:bg-[#F0FAF8]'
                       }`}
                   >
-                    <Shield className={`w-6 h-6 ${paymentMethod === 'amc' ? 'text-white' : 'text-[#04a99d]'}`} />
+                    <Shield className={`w-5 h-5 shrink-0 ${paymentMethod === 'amc' ? 'text-white' : 'text-[#037166]'}`} />
                     <div className="text-left flex-1">
-                      <p className={`font-semibold ${paymentMethod === 'amc' ? 'text-white' : 'text-white'}`}>Use AMC cover</p>
-                      <p className={`text-xs ${paymentMethod === 'amc' ? 'text-white/80' : 'text-white/40'}`}>
+                      <p className={`font-semibold text-sm ${paymentMethod === 'amc' ? 'text-white' : 'text-slate-900'}`}>Use AMC cover</p>
+                      <p className={`text-xs ${paymentMethod === 'amc' ? 'text-white/90' : 'text-slate-600'}`}>
                         {amcEligibility?.benefitTitle
                           ? `${amcEligibility.benefitTitle} · ₹0 · no payment gateway`
                           : '₹0 booking · no payment gateway'}
                       </p>
                     </div>
-                    {paymentMethod === 'amc' && <CheckCircle className="w-5 h-5 ml-auto" />}
+                    {paymentMethod === 'amc' && <CheckCircle className="w-5 h-5 ml-auto text-white" />}
                   </button>
                 )}
 
                 {/* Online Payment */}
                 <button
                   onClick={() => setPaymentMethod('online')}
-                  className={`p-4 rounded-xl border transition-all flex items-center gap-4 ${paymentMethod === 'online'
-                      ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white border-transparent'
-                      : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
+                  className={`p-4 rounded-md border transition-all flex items-center gap-3.5 ${paymentMethod === 'online'
+                      ? 'bg-[#037166] text-white border-[#037166] shadow-sm'
+                      : 'bg-slate-50 text-slate-900 border-slate-300 hover:border-[#037166] hover:bg-[#F0FAF8]'
                     }`}
                 >
-                  <CreditCard className="w-6 h-6" />
+                  <CreditCard className={`w-5 h-5 shrink-0 ${paymentMethod === 'online' ? 'text-white' : 'text-[#037166]'}`} />
                   <div className="text-left flex-1">
-                    <p className="font-semibold">Online Payment</p>
-                    <p className={`text-xs ${paymentMethod === 'online' ? 'text-white/70' : 'text-white/40'}`}>
+                    <p className={`font-semibold text-sm ${paymentMethod === 'online' ? 'text-white' : 'text-slate-900'}`}>Online Payment</p>
+                    <p className={`text-xs ${paymentMethod === 'online' ? 'text-white/90' : 'text-slate-600'}`}>
                       Secure payment via UPI, Cards, or Net Banking
                     </p>
                   </div>
-                  {paymentMethod === 'online' && <CheckCircle className="w-5 h-5 ml-auto" />}
+                  {paymentMethod === 'online' && <CheckCircle className="w-5 h-5 ml-auto text-white" />}
                 </button>
 
                 {/* Wallet Payment */}
                 <button
                   onClick={() => setPaymentMethod('wallet')}
-                  className={`p-4 rounded-xl border transition-all flex items-center gap-4 ${paymentMethod === 'wallet'
-                      ? 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white border-transparent'
-                      : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
+                  className={`p-4 rounded-md border transition-all flex items-center gap-3.5 ${paymentMethod === 'wallet'
+                      ? 'bg-[#037166] text-white border-[#037166] shadow-sm'
+                      : 'bg-slate-50 text-slate-900 border-slate-300 hover:border-[#037166] hover:bg-[#F0FAF8]'
                     }`}
                 >
-                  <div className="w-6 h-6 flex items-center justify-center">
-                    <Wallet className={`w-6 h-6 ${paymentMethod === 'wallet' ? 'text-white' : 'text-[#04a99d]'}`} />
+                  <div className="w-5 h-5 flex items-center justify-center shrink-0">
+                    <Wallet className={`w-5 h-5 ${paymentMethod === 'wallet' ? 'text-white' : 'text-[#037166]'}`} />
                   </div>
                   <div className="text-left flex-1">
-                    <div className="flex items-center justify-between">
-                      <p className="font-semibold">D-Hub Wallet</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className={`font-semibold text-sm ${paymentMethod === 'wallet' ? 'text-white' : 'text-slate-900'}`}>D-Hub Wallet</p>
                       {!walletLoading && (
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${paymentMethod === 'wallet' ? 'bg-white/20' : 'bg-[#037166]/20 text-[#04a99d]'
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${paymentMethod === 'wallet' ? 'bg-white/20 text-white' : 'bg-[#E6F4F1] text-[#037166]'
                           }`}>
-                          Available: ₹{walletBalance}
+                          Available: ₹{Number(walletBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       )}
                     </div>
-                    <p className={`text-xs ${paymentMethod === 'wallet' ? 'text-white/70' : 'text-white/40'}`}>
+                    <p className={`text-xs ${paymentMethod === 'wallet' ? 'text-white/90' : 'text-slate-600'}`}>
                       Pay using your Doorstep Hub wallet balance
                     </p>
                   </div>
-                  {paymentMethod === 'wallet' && <CheckCircle className="w-5 h-5 ml-auto" />}
+                  {paymentMethod === 'wallet' && <CheckCircle className="w-5 h-5 ml-auto text-white" />}
                 </button>
               </div>
             </motion.div>
 
             {/* Service Address */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="p-6 rounded-2xl bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] border border-white/10"
+              transition={{ delay: 0.2 }}
+              className="p-5 rounded-lg bg-white border border-slate-200 shadow-sm"
             >
-              <h4 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-[#04a99d]" />
+              <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-[#037166]" />
                 Service Address
               </h4>
               {address ? (
-                <div className="p-4 rounded-lg bg-white/5 flex items-start justify-between">
+                <div className="p-4 rounded-md bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
                   <div>
-                    <h6 className="text-white font-medium mb-1">{address.name}</h6>
-                    <p className="text-white/80">{address.flat}, {address.area}</p>
-                    <p className="text-white/60">{address.cityName || address.city}, {address.postalCode}</p>
+                    <h6 className="text-slate-900 font-semibold text-sm mb-1">{address.name}</h6>
+                    <p className="text-slate-700 text-sm">{address.flat}, {address.area}</p>
+                    <p className="text-slate-600 text-xs mt-0.5">{address.cityName || address.city}, {address.postalCode}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => router.push('/services/address')}
-                    className="text-xs font-semibold text-[#04a99d] hover:underline"
+                    className="text-xs font-semibold text-[#037166] hover:underline shrink-0"
                   >
                     Change
                   </button>
                 </div>
               ) : (
-                <div className="p-4 rounded-lg bg-white/5 flex items-center justify-between">
-                  <p className="text-white/60 text-sm">No address selected</p>
+                <div className="p-4 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                  <p className="text-slate-700 text-sm">No address selected</p>
                   <button
                     type="button"
                     onClick={() => router.push('/services/address')}
-                    className="px-3 py-1.5 rounded-lg bg-[#04a99d] text-white text-xs font-semibold hover:bg-[#038b81] transition-all"
+                    className="px-3.5 py-2 rounded-md bg-[#037166] text-white text-xs font-semibold hover:bg-[#025a52] transition-all shrink-0"
                   >
                     Select Address
                   </button>
@@ -831,54 +831,50 @@ export function BookingConfirmationPage({
             </motion.div>
           </div>
 
-          {/* Summary Sidebar - SAME AS BEFORE */}
+          {/* Summary Sidebar */}
           <div className="lg:col-span-1">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="sticky top-48 p-6 rounded-2xl bg-gradient-to-br from-[#1a1a1a] to-[#0f1614] border border-white/10"
+              transition={{ delay: 0.2 }}
+              className="sticky top-48 p-5 rounded-lg bg-white border border-slate-200 shadow-sm"
             >
-              <h4 className="text-xl font-bold text-white mb-4">Order Summary</h4>
+              <h4 className="text-lg font-bold text-slate-900 mb-4">Order Summary</h4>
 
               {/* Services */}
               <div className="space-y-3 mb-4">
                 {cartItems.map((item, idx) => (
                   <div key={item.id || item._id || idx} className="flex justify-between text-sm">
                     <div className="flex-1">
-                      <h6 className="text-white/90 font-bold">{item.serviceName || 'Service'}</h6>
-                      <p className="text-[#04a99d] text-xs font-semibold uppercase tracking-wider mb-1">
+                      <h6 className="text-slate-900 font-semibold">{item.serviceName || 'Service'}</h6>
+                      <p className="text-[#037166] text-xs font-semibold uppercase tracking-wide mt-0.5 mb-0.5">
                         {item.packageName || item.title || 'Standard Package'}
                       </p>
-                      <p className="text-white/40 text-[10px]">
+                      <p className="text-slate-500 text-xs">
                         Qty: {item.quantity || 1}
                       </p>
                     </div>
-                    {/* Item cost is effectively 0 for immediate payment */}
-                    {/* <span className="text-white/90 font-medium">
-                      ₹0
-                    </span> */}
                   </div>
                 ))}
               </div>
 
-              <div className="h-px bg-white/10 mb-4" />
+              <div className="h-px bg-slate-200 mb-4" />
 
               {/* Price Breakdown */}
-              <div className="space-y-2 mb-2">
+              <div className="space-y-3 mb-2">
                 {(rawBookingCost > 0 || amcApplies) && (
-                  <div className="flex justify-between items-start text-white/80">
+                  <div className="flex justify-between items-start text-slate-800 text-sm">
                     <div className="flex flex-col">
-                      <span>Platform Fee</span>
-                      <div className="flex items-center gap-1 text-[#04a99d] text-xs font-normal">
+                      <span className="font-medium">Platform Fee</span>
+                      <div className="flex items-center gap-1 text-[#037166] text-xs font-medium mt-0.5">
                         <Info className="w-3 h-3" />
                         <span>{amcApplies ? 'covered by AMC' : 'pay online'}</span>
                       </div>
                     </div>
-                    <span>
+                    <span className="font-semibold text-slate-900">
                       {amcApplies ? (
                         <>
-                          <span className="line-through text-white/40 mr-1">₹{rawBookingCost}</span>
+                          <span className="line-through text-slate-400 mr-1">₹{rawBookingCost}</span>
                           ₹0
                         </>
                       ) : (
@@ -888,19 +884,19 @@ export function BookingConfirmationPage({
                   </div>
                 )}
                 {inspectionCost > 0 && (
-                  <div className="flex flex-col gap-1">
-                    <div className="flex justify-between items-start text-white/80">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex justify-between items-start text-slate-800 text-sm">
                       <div className="flex flex-col">
-                        <span>Doorstep Inspection Fee</span>
-                        <div className="flex items-center gap-1 text-[#04a99d] text-xs font-normal">
+                        <span className="font-medium">Doorstep Inspection Fee</span>
+                        <div className="flex items-center gap-1 text-[#037166] text-xs font-medium mt-0.5">
                           <Info className="w-3 h-3" />
                           <span>{amcApplies ? 'covered by AMC' : 'pay at Doorstep'}</span>
                         </div>
                       </div>
-                      <span>
+                      <span className="font-semibold text-slate-900">
                         {amcApplies ? (
                           <>
-                            <span className="line-through text-white/40 mr-1">₹{inspectionCost}</span>
+                            <span className="line-through text-slate-400 mr-1">₹{inspectionCost}</span>
                             ₹0
                           </>
                         ) : (
@@ -908,8 +904,8 @@ export function BookingConfirmationPage({
                         )}
                       </span>
                     </div>
-                    <div className="flex items-start gap-2 text-[10px] text-white/50 bg-white/5 p-2 rounded">
-                      <Info className="w-3 h-3 mt-0.5 flex-shrink-0 text-[#04a99d]" />
+                    <div className="flex items-start gap-2 text-xs text-teal-900 bg-[#F0FAF8] border border-teal-200 p-2.5 rounded">
+                      <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-[#037166]" />
                       <p>
                         {amcApplies
                           ? 'AMC cover selected — booking fee ₹0 (no payment gateway). Spare parts may be extra.'
@@ -922,23 +918,21 @@ export function BookingConfirmationPage({
                 )}
               </div>
 
-              <div className="h-px bg-white/10 mb-4" />
+              <div className="h-px bg-slate-200 my-4" />
 
-              <div className="flex justify-between text-xl font-bold text-white mb-6">
+              <div className="flex justify-between text-lg font-bold text-slate-900 mb-5">
                 <span>Total</span>
                 <span>₹{total}</span>
               </div>
 
-
-
               {/* Selected Date/Time Preview */}
               {selectedDate && selectedTime && (
-                <div className="p-4 rounded-lg bg-[#037166]/10 border border-[#037166]/20 mb-6">
-                  <p className="text-white/80 text-sm mb-2">Scheduled for:</p>
-                  <p className="text-white font-medium">
+                <div className="p-3 rounded-md bg-[#F0FAF8] border border-teal-200 mb-4">
+                  <p className="text-slate-600 text-xs font-medium mb-1">Scheduled for:</p>
+                  <p className="text-slate-900 text-sm font-semibold">
                     {availableDates.find(d => d.value === selectedDate)?.label}
                   </p>
-                  <p className="text-white font-medium">
+                  <p className="text-slate-900 text-sm font-semibold">
                     {availableTimesForSelectedDate.find(t => t.value === selectedTime)?.label}
                   </p>
                 </div>
@@ -946,18 +940,18 @@ export function BookingConfirmationPage({
 
               {/* Confirm Button */}
               <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.99 }}
                 onClick={handleConfirm}
                 disabled={isConfirming || !selectedDate || !selectedTime}
-                className={`w-full px-6 py-4 rounded-xl font-medium text-lg transition-all ${isConfirming || !selectedDate || !selectedTime
-                  ? 'bg-white/20 text-white/60 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-[#037166] to-[#04a99d] text-white hover:shadow-lg hover:shadow-[#037166]/40'
+                className={`w-full px-5 py-3 rounded-md font-semibold text-base transition-all ${isConfirming || !selectedDate || !selectedTime
+                  ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                  : 'bg-[#037166] text-white hover:bg-[#025a52] shadow-sm'
                   }`}
               >
                 {isConfirming ? (
                   <div className="flex items-center justify-center gap-2">
-                    <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                     Confirming...
                   </div>
                 ) : amcApplies ? (
@@ -967,7 +961,7 @@ export function BookingConfirmationPage({
                 )}
               </motion.button>
 
-              <p className="text-white/60 text-xs text-center mt-4">
+              <p className="text-slate-500 text-xs text-center mt-3">
                 You&apos;ll receive a confirmation email and SMS
               </p>
 

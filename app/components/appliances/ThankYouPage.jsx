@@ -115,7 +115,7 @@ export function ThankYouPage({ bookingDetails }) {
     };
 
     return (
-        <div className="thank-you-page-root min-h-screen bg-[#F4F7F8] pt-24 sm:pt-28 pb-6 px-3 sm:px-5">
+        <div className="thank-you-page-root min-h-screen bg-[#F4F7F8] pb-6 px-3 sm:px-5" style={{ paddingTop: '124px' }}>
             <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}

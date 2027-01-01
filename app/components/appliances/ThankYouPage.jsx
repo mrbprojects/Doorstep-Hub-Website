@@ -50,19 +50,26 @@ export function ThankYouPage({ bookingDetails }) {
     const { user } = useAuth();
     const [copied, setCopied] = useState(false);
     const [idCopied, setIdCopied] = useState(false);
-    const [referAndEarnAmount, setReferAndEarnAmount] = useState('49');
-    const [registrationBonus, setRegistrationBonus] = useState('99');
+    const [referAndEarnAmount, setReferAndEarnAmount] = useState(null);
+    const [registrationBonus, setRegistrationBonus] = useState(null);
+    const [referralProgramActive, setReferralProgramActive] = useState(true);
 
     React.useEffect(() => {
         const fetchGlobalSettings = async () => {
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/get_global_settings`);
+                const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/app/get_global_settings`, { cache: 'no-store' });
                 const data = await res.json();
                 if (data.success && data.policy) {
-                    if (data.policy.customerReferedAmount) setReferAndEarnAmount(data.policy.customerReferedAmount);
-                    if (data.policy.referedAmount) setRegistrationBonus(data.policy.referedAmount);
+                    const p = data.policy;
+                    if (typeof p.customerReferralProgramActive === 'boolean') {
+                        setReferralProgramActive(p.customerReferralProgramActive);
+                    }
+                    const referrerVal = p.customerReferrerReward ?? (p.customerReferedAmount !== '' ? p.customerReferedAmount : null);
+                    const refereeVal = p.customerRefereeReward ?? (p.referedAmount !== '' ? p.referedAmount : null);
+                    if (referrerVal !== null && referrerVal !== undefined) setReferAndEarnAmount(String(referrerVal));
+                    if (refereeVal !== null && refereeVal !== undefined) setRegistrationBonus(String(refereeVal));
                 }
-            } catch { /* use defaults */ }
+            } catch { /* non-blocking */ }
         };
         fetchGlobalSettings();
     }, []);
@@ -72,7 +79,7 @@ export function ThankYouPage({ bookingDetails }) {
     const isMongoId = /^[a-f\d]{24}$/i.test(rawId);
     const displayBookingId = isMongoId ? `DH-${rawId.slice(-8).toUpperCase()}` : (rawId || 'DH-CONFIRMED');
 
-    const referralCode = bookingDetails?.referalCode || user?.phone || `DH${referAndEarnAmount}`;
+    const referralCode = bookingDetails?.referalCode || user?.phone || 'DH';
     const inviteLink = `https://doorstephub.com?ref=${referralCode}`;
 
     const handleCopyId = () => {
@@ -264,6 +271,7 @@ export function ThankYouPage({ bookingDetails }) {
                     </div>
 
                     {/* Right Column (5 cols): Refer & Earn Card */}
+                    {referralProgramActive && (
                     <div className="lg:col-span-5 flex flex-col justify-between">
                         <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#003831] via-[#004D43] to-[#00594F] text-white p-5 shadow-md flex flex-col justify-between h-full space-y-4">
                             <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
@@ -284,7 +292,7 @@ export function ThankYouPage({ bookingDetails }) {
                                     </div>
                                     <span className="flex items-center gap-1 bg-yellow-400 text-black px-2.5 py-1 rounded-full text-[10px] font-black shadow-sm">
                                         <Sparkles className="w-3 h-3 text-black" />
-                                        ₹{registrationBonus} Bonus
+                                        {registrationBonus !== null ? `₹${registrationBonus} Bonus` : 'Bonus'}
                                     </span>
                                 </div>
 
@@ -292,12 +300,12 @@ export function ThankYouPage({ bookingDetails }) {
                                 <div className="grid grid-cols-2 gap-2.5">
                                     <div className="bg-white/15 backdrop-blur-md rounded-xl p-3 border border-white/25 shadow-sm">
                                         <p style={{ color: '#ffffff' }} className="text-[10px] uppercase tracking-wider font-extrabold !text-white">You Earn</p>
-                                        <p style={{ color: '#ffffff' }} className="text-2xl sm:text-3xl font-black mt-0.5 drop-shadow-sm !text-white">₹{referAndEarnAmount}</p>
+                                        <p style={{ color: '#ffffff' }} className="text-2xl sm:text-3xl font-black mt-0.5 drop-shadow-sm !text-white">{referAndEarnAmount !== null ? `₹${referAndEarnAmount}` : '—'}</p>
                                         <p style={{ color: '#ffffff' }} className="text-[10px] font-medium mt-0.5 !text-white">after friend&apos;s 1st service</p>
                                     </div>
                                     <div className="bg-white/15 backdrop-blur-md rounded-xl p-3 border border-white/25 shadow-sm">
                                         <p style={{ color: '#ffffff' }} className="text-[10px] uppercase tracking-wider font-extrabold !text-white">Friend Gets</p>
-                                        <p style={{ color: '#ffffff' }} className="text-2xl sm:text-3xl font-black mt-0.5 drop-shadow-sm !text-white">₹{registrationBonus}</p>
+                                        <p style={{ color: '#ffffff' }} className="text-2xl sm:text-3xl font-black mt-0.5 drop-shadow-sm !text-white">{registrationBonus !== null ? `₹${registrationBonus}` : '—'}</p>
                                         <p style={{ color: '#ffffff' }} className="text-[10px] font-medium mt-0.5 !text-white">on first registration</p>
                                     </div>
                                 </div>
@@ -365,6 +373,7 @@ export function ThankYouPage({ bookingDetails }) {
                             </div>
                         </div>
                     </div>
+                    )}
                 </div>
 
                 {/* ── HIGHLIGHTED APP DOWNLOAD SECTION (Android & iOS) ── */}

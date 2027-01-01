@@ -66,11 +66,11 @@ export function AccountSidebar({ onNavigate }) {
     };
 
     return (
-        <aside className="w-full lg:w-72 shrink-0">
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden sticky top-28">
-                <div className="p-5 border-b border-gray-100 bg-gradient-to-br from-[#037166]/5 to-white">
-                    <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#037166] to-[#04a99d] flex items-center justify-center overflow-hidden shrink-0">
+        <aside className="w-full lg:w-64 shrink-0">
+            <div className="bg-white border border-[#C6D8DA] rounded-[7px] shadow-xs overflow-hidden sticky top-28">
+                <div className="p-3.5 border-b border-[#C6D8DA] bg-[#EAF6F4]">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-10 h-10 rounded-[6px] bg-gradient-to-br from-[#064846] to-[#00796B] flex items-center justify-center overflow-hidden shrink-0">
                             {user?.image ? (
                                 <Image
                                     src={user.image.startsWith('http') ? user.image : `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${user.image}`}
@@ -78,17 +78,17 @@ export function AccountSidebar({ onNavigate }) {
                                     className="w-full h-full object-cover"
                                  width={500} height={300} />
                             ) : (
-                                <User className="w-5 h-5 text-white" />
+                                <User className="w-4.5 h-4.5 text-white" />
                             )}
                         </div>
                         <div className="min-w-0">
-                            <p className="font-bold text-gray-900 truncate">{user?.name || 'Customer'}</p>
-                            <p className="text-xs text-gray-500 truncate">{user?.phone || user?.mobile || user?.email}</p>
+                            <p className="font-bold text-sm text-[#0F172A] truncate">{user?.name || 'Customer'}</p>
+                            <p className="text-[11px] font-medium text-[#475569] truncate">{user?.phone || user?.mobile || user?.email}</p>
                         </div>
                     </div>
                 </div>
 
-                <nav className="p-3 space-y-1">
+                <nav className="p-2 space-y-0.5">
                     {NAV_ITEMS.map((item) => {
                         const Icon = item.icon;
                         const active = isActive(item);
@@ -97,38 +97,38 @@ export function AccountSidebar({ onNavigate }) {
                                 key={item.href}
                                 href={item.href}
                                 onClick={onNavigate}
-                                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${active
-                                        ? 'bg-[#037166] text-white shadow-md shadow-[#037166]/20'
-                                        : 'text-gray-700 hover:bg-[#037166]/5 hover:text-[#037166]'
+                                className={`flex items-center gap-2.5 px-3 py-2 rounded-[5px] text-[13px] transition-all ${active
+                                        ? 'bg-[#064846] text-white font-bold border-l-4 border-[#14B8A6] pl-2.5 shadow-xs'
+                                        : 'text-[#334155] font-medium hover:bg-[#EAF6F4] hover:text-[#064846]'
                                     }`}
                             >
-                                <Icon className="w-4 h-4 shrink-0" />
-                                <span className="flex-1">{item.label}</span>
+                                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#5EEAD4]' : 'text-[#64748B]'}`} />
+                                <span className="flex-1 truncate">{item.label}</span>
                                 {item.href === '/account/support' && pendingTicketsCount > 0 && (
                                     <span
-                                        className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                                        className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-[4px] ${
                                             active
-                                                ? 'bg-white text-[#037166]'
+                                                ? 'bg-white text-[#064846]'
                                                 : 'bg-amber-100 text-amber-800 border border-amber-200'
                                         }`}
                                     >
                                         {pendingTicketsCount}
                                     </span>
                                 )}
-                                {active && <ChevronRight className="w-4 h-4 opacity-70" />}
+                                {active && <ChevronRight className="w-3.5 h-3.5 text-[#5EEAD4]" />}
                             </Link>
                         );
                     })}
                 </nav>
 
-                <div className="p-3 border-t border-gray-100">
+                <div className="p-2 border-t border-[#E2E8F0]">
                     <button
                         type="button"
                         onClick={() => {
                             logout();
                             onNavigate?.();
                         }}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[5px] text-[13px] font-semibold text-red-600 hover:bg-red-50 transition-all"
                     >
                         <LogOut className="w-4 h-4" />
                         Logout

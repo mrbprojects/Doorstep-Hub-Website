@@ -272,27 +272,28 @@ function OrderTrackingTimeline({
     const cleanPhone = String(providerPhone || '').replace(/\D/g, '').slice(-10);
 
     return (
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-xs">
-            {/* ── Section Title: Order Tracking ── */}
-            <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                <h2 className="font-extrabold text-sm sm:text-base text-gray-900 flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#007367]" />
+        <div className="bg-white border border-[#C6D8DA] rounded-[7px] overflow-hidden shadow-xs">
+            {/* ── Section Header: Order Tracking ── */}
+            <div className="flex items-center justify-between bg-[#EAF6F4] border-b border-[#C6D8DA] px-4 py-2.5">
+                <h2 className="font-bold text-sm text-[#064846] flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-[#00796B]" />
                     Order Tracking
                 </h2>
-                <span className={`text-[10px] sm:text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full ${getStatusStyle(status)}`}>
+                <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px] ${getStatusStyle(status)}`}>
                     {getStatusLabel(status)}
                 </span>
             </div>
 
+            <div className="p-3.5 sm:p-4 space-y-3">
             {/* Current Status Row */}
-            <div className="flex items-start justify-between gap-3 pt-0.5">
+            <div className="flex items-center justify-between gap-3">
                 <div>
-                    <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gray-400">Current Status</p>
-                    <h3 className="text-base sm:text-lg font-black text-gray-900 mt-0.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Current Status</p>
+                    <h3 className="text-base font-extrabold text-gray-900">
                         {getStatusLabel(status)}
                     </h3>
                     {latestTime && (
-                        <p className="text-[10px] sm:text-[11px] text-gray-400 mt-0.5">
+                        <p className="text-[10px] text-gray-500">
                             {fmtDateTime(latestTime)}
                         </p>
                     )}
@@ -300,7 +301,7 @@ function OrderTrackingTimeline({
                 <button
                     type="button"
                     onClick={() => setShowFullTracking(v => !v)}
-                    className="text-[10px] sm:text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-teal-50 text-[#007367] border border-teal-200 hover:bg-teal-100 transition-colors"
+                    className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-[4px] bg-[#EAF6F4] text-[#064846] border border-[#BFD5D7] hover:bg-[#D5ECE8] transition-colors"
                 >
                     {showFullTracking ? 'HIDE' : 'LIVE'}
                 </button>
@@ -308,7 +309,7 @@ function OrderTrackingTimeline({
 
             {/* ── SERVICE START OTP CARD (Exact Match to Mobile App) ── */}
             {showOTP && (
-                <div className="bg-[#007367] rounded-xl p-3 sm:p-3.5 text-white shadow-xs flex items-center justify-between gap-3">
+                <div className="bg-[#064846] rounded-[6px] p-3 text-white shadow-xs flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                             <span className="text-sm">🔐</span>
@@ -321,11 +322,11 @@ function OrderTrackingTimeline({
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                         {otpDigits.map((digit, idx) => (
                             <div
                                 key={idx}
-                                className="w-7 h-8 sm:w-8 sm:h-9 bg-white rounded-md flex items-center justify-center font-extrabold text-sm sm:text-base text-[#007367] shadow-xs select-all"
+                                className="w-7 h-8 bg-white rounded-[4px] flex items-center justify-center font-extrabold text-sm text-[#064846] shadow-xs select-all"
                             >
                                 {digit}
                             </div>
@@ -334,57 +335,11 @@ function OrderTrackingTimeline({
                 </div>
             )}
 
-            {/* ── ASSIGNED PARTNER CARD (Exact Match to Mobile App) ── */}
-            {isProviderAssigned && (providerName || providerPhone) && (
-                <div className="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#166534]">
-                            Assigned Partner
-                        </p>
-                        <p className="text-sm sm:text-base font-bold text-[#15803D] truncate mt-0.5">
-                            {providerName || 'Service Partner'}
-                        </p>
-                        {providerPhone && (
-                            <a
-                                href={`tel:${cleanPhone || providerPhone}`}
-                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#166534] hover:underline mt-1"
-                            >
-                                <Phone className="w-3.5 h-3.5" />
-                                <span>{providerPhone}</span>
-                            </a>
-                        )}
-                    </div>
-
-                    <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                        {providerPhone && (
-                            <a
-                                href={`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(`Hello ${providerName || 'Partner'}, regarding my Doorstep Hub booking #${orderId || ''}`)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-white text-xs sm:text-sm font-bold shadow-xs active:scale-95 transition-all"
-                            >
-                                <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                <span>WhatsApp</span>
-                            </a>
-                        )}
-                        {providerPhone && (
-                            <a
-                                href={`tel:${cleanPhone || providerPhone}`}
-                                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#007367] hover:bg-[#005f54] text-white text-xs sm:text-sm font-bold shadow-xs active:scale-95 transition-all"
-                            >
-                                <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                <span>Call</span>
-                            </a>
-                        )}
-                    </div>
-                </div>
-            )}
-
             {/* Toggle Full Tracking Button */}
             <button
                 type="button"
                 onClick={() => setShowFullTracking(v => !v)}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#007367] hover:bg-[#005f54] active:scale-[0.99] text-white font-bold text-xs sm:text-sm text-center shadow-xs transition-all"
+                className="w-full py-2 px-3 rounded-[5px] bg-[#064846] hover:bg-[#00796B] active:scale-[0.99] text-white font-bold text-xs text-center shadow-xs transition-all"
             >
                 {showFullTracking ? 'Hide Full Tracking' : 'View Full Tracking'}
             </button>
@@ -476,6 +431,7 @@ function OrderTrackingTimeline({
                     )}
                 </div>
             )}
+            </div>
         </div>
     );
 }
@@ -714,10 +670,19 @@ export default function BookingDetailPage() {
     const activeEstimations = rawEstimations.filter(e => !['rejected', 'quotationrejected'].includes(String(e?.status || '').toLowerCase()));
     const hasEstimations = activeEstimations.length > 0;
 
-    // Services Subtotal (Sum of all accepted quotation base amounts, or initial services fallback)
-    const servicesSubtotal = hasEstimations
+    // Services Subtotal vs Spare Parts separation (accurate GST-on-services display)
+    const sparePartsSubtotal = hasEstimations
+        ? activeEstimations.reduce((acc, e) => {
+            const parts = Array.isArray(e.spareParts) ? e.spareParts : [];
+            return acc + parts.reduce((s, sp) => s + Number(sp.customer_price || sp.price || 0) * (sp.quantity || 1), 0);
+        }, 0)
+        : 0;
+    const rawBaseSubtotal = hasEstimations
         ? activeEstimations.reduce((acc, e) => acc + Number(e.baseAmount || e.totalAmount || 0), 0)
         : (services.reduce((acc, s) => acc + (s.price != null ? Number(s.price) * (s.quantity || 1) : 0), 0) || null);
+    const servicesSubtotal = hasEstimations
+        ? Math.max(0, Number((Number(rawBaseSubtotal || 0) - sparePartsSubtotal).toFixed(2)))
+        : rawBaseSubtotal;
 
     // GST Amount (Sum of all accepted quotation GSTs, or order.gstAmount fallback)
     const gstAmount = hasEstimations
@@ -758,7 +723,7 @@ export default function BookingDetailPage() {
         if (order?.totalAmount && Number(order.totalAmount) > 0) {
             grandTotal = Number(order.totalAmount);
         } else {
-            const rawSum = Number(servicesSubtotal || 0) + Number(gstAmount || 0);
+            const rawSum = Number(servicesSubtotal || 0) + Number(sparePartsSubtotal || 0) + Number(gstAmount || 0);
             grandTotal = Math.max(0, rawSum - couponDiscount);
         }
     } else {
@@ -834,7 +799,7 @@ export default function BookingDetailPage() {
                     type="button"
                     onClick={loadOrder}
                     disabled={loading}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#037166] hover:text-[#025c53] px-3 py-1.5 rounded-xl bg-white border border-[#037166]/20 shadow-xs hover:bg-[#037166]/5 active:scale-95 transition-all"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#064846] hover:text-[#00796B] px-3 py-1.5 rounded-[5px] bg-white border border-[#C6D8DA] shadow-xs hover:bg-[#EAF6F4] active:scale-95 transition-all"
                     title="Refresh booking details"
                 >
                     <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -898,104 +863,91 @@ export default function BookingDetailPage() {
                         </div>
                     )}
 
-                    {/* ── Header Card ─────────────────────────────────────── */}
-                    <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-xs">
-                        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                            <div>
-                                <h1 className="text-lg sm:text-xl font-extrabold text-gray-900">
-                                    {order?.serviceName || order?.firstServiceName || order?.subcategoryName || 'Booking Details'}
-                                </h1>
-                                {orderId && (
-                                    <div className="flex items-center gap-1.5 mt-1">
-                                        <Hash className="w-3.5 h-3.5 text-[#037166]" />
-                                        <span className="text-xs font-mono font-bold text-[#037166]">{orderId}</span>
+                    {/* ── Header Card (4-Column Single Row, Top Teal Accent) ── */}
+                    {(() => {
+                        const isFullyPaidOrder = isPaymentCompleted || isWorkCompleted || (grandTotal != null && grandTotal > 0 && pendingAmount <= 0.01);
+                        const paymentLabel = isFullyPaidOrder ? 'Paid in Full' : (paymentStatus || 'Pending');
+                        const methodLabel = (advancePaid > 0 && remainingPaid > 0)
+                            ? `${PAYMENT_METHOD_LABELS[paymentMethod] || paymentMethod || 'Online'} + Cash`
+                            : (PAYMENT_METHOD_LABELS[paymentMethod] || paymentMethod || 'Online');
+                        return (
+                            <div className="bg-white border border-[#C6D8DA] border-t-[3px] border-t-[#064846] rounded-[7px] p-4 shadow-xs">
+                                <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                                    <div>
+                                        <h1 className="text-lg font-extrabold text-[#0F172A] leading-tight">
+                                            {order?.serviceName || order?.firstServiceName || order?.subcategoryName || 'Booking Details'}
+                                        </h1>
+                                        {orderId && (
+                                            <div className="flex items-center gap-1 mt-0.5">
+                                                <Hash className="w-3.5 h-3.5 text-[#00796B]" />
+                                                <span className="text-xs font-mono font-bold text-[#064846]">{orderId}</span>
+                                            </div>
+                                        )}
+                                        {createdAt && (
+                                            <p className="text-[11px] text-[#64748B] mt-0.5">
+                                                Booked on {fmtDateTime(createdAt) || new Date(createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
+                                            </p>
+                                        )}
                                     </div>
-                                )}
-                                {createdAt && (
-                                    <p className="text-[11px] text-gray-400 mt-0.5">
-                                        Booked on {fmtDateTime(createdAt) || new Date(createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
-                                    </p>
-                                )}
-                            </div>
-                            <span className={`text-[10px] sm:text-[11px] font-bold uppercase px-3 py-1 rounded-full ${getStatusStyle(status)} shrink-0`}>
-                                {getStatusLabel(status)}
-                            </span>
-                        </div>
+                                    <span className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-[4px] ${getStatusStyle(status)} shrink-0`}>
+                                        {getStatusLabel(status)}
+                                    </span>
+                                </div>
 
-                        {/* Key Info Grid */}
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-3">
-                            {bookedDate && (
-                                <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#037166]/10 flex items-center justify-center text-[#037166] shrink-0">
-                                        <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-400">Date</p>
-                                        <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">{bookedDate}</p>
-                                    </div>
+                                {/* Key Info Grid — 4 equal columns in one row */}
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                                    {bookedDate && (
+                                        <div className="flex items-center gap-2.5 p-2.5 rounded-[5px] bg-[#F8FAFB] border border-[#DCE6E8]">
+                                            <div className="w-7 h-7 rounded-[4px] bg-[#EAF6F4] flex items-center justify-center text-[#064846] shrink-0">
+                                                <Calendar className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-[9px] font-bold uppercase tracking-wider text-[#64748B]">Date</p>
+                                                <p className="text-xs font-bold text-[#0F172A] truncate">{bookedDate}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {bookedTime && (
+                                        <div className="flex items-center gap-2.5 p-2.5 rounded-[5px] bg-[#F8FAFB] border border-[#DCE6E8]">
+                                            <div className="w-7 h-7 rounded-[4px] bg-[#EAF6F4] flex items-center justify-center text-[#064846] shrink-0">
+                                                <Clock className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-[9px] font-bold uppercase tracking-wider text-[#64748B]">Time Slot</p>
+                                                <p className="text-xs font-bold text-[#0F172A] truncate">{bookedTime}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {paymentMethod && (
+                                        <div className="flex items-center gap-2.5 p-2.5 rounded-[5px] bg-[#F8FAFB] border border-[#DCE6E8]">
+                                            <div className="w-7 h-7 rounded-[4px] bg-[#EAF6F4] flex items-center justify-center text-[#064846] shrink-0">
+                                                <CreditCard className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-[9px] font-bold uppercase tracking-wider text-[#64748B]">Method</p>
+                                                <p className="text-xs font-bold text-[#0F172A] truncate">{methodLabel}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {paymentStatus && (
+                                        <div className="flex items-center gap-2.5 p-2.5 rounded-[5px] bg-[#F8FAFB] border border-[#DCE6E8]">
+                                            <div className={`w-7 h-7 rounded-[4px] flex items-center justify-center shrink-0 ${
+                                                isFullyPaidOrder ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                                            }`}>
+                                                <CheckCircle className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-[9px] font-bold uppercase tracking-wider text-[#64748B]">Payment</p>
+                                                <p className={`text-xs font-bold capitalize truncate ${
+                                                    isFullyPaidOrder ? 'text-emerald-700' : 'text-amber-700'
+                                                }`}>{paymentLabel}</p>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
-                            )}
-                            {bookedTime && (
-                                <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#037166]/10 flex items-center justify-center text-[#037166] shrink-0">
-                                        <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-400">Time Slot</p>
-                                        <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">{bookedTime}</p>
-                                    </div>
-                                </div>
-                            )}
-                            {customerPhone && (
-                                <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#037166]/10 flex items-center justify-center text-[#037166] shrink-0">
-                                        <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-400">Contact</p>
-                                        <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">{customerPhone}</p>
-                                    </div>
-                                </div>
-                            )}
-                            {categoryName && (
-                                <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#037166]/10 flex items-center justify-center text-[#037166] shrink-0">
-                                        <Tag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-400">Category</p>
-                                        <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">{categoryName}</p>
-                                    </div>
-                                </div>
-                            )}
-                            {paymentMethod && (
-                                <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#037166]/10 flex items-center justify-center text-[#037166] shrink-0">
-                                        <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-400">Method</p>
-                                        <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">{PAYMENT_METHOD_LABELS[paymentMethod] || paymentMethod}</p>
-                                    </div>
-                                </div>
-                            )}
-                            {paymentStatus && (
-                                <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                    <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                                        ['paid', 'completed'].includes(paymentStatus) ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600'
-                                    }`}>
-                                        <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-400">Payment</p>
-                                        <p className={`text-xs sm:text-sm font-bold capitalize truncate ${
-                                            ['paid', 'completed'].includes(paymentStatus) ? 'text-green-700' : 'text-amber-700'
-                                        }`}>{paymentStatus}</p>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                            </div>
+                        );
+                    })()}
 
                     {/* ── Booking Fee Paid Banner (Online / Completed) ─────────────────── */}
                     {!isPlatformFeePending && (isPaidOnline || ['paid', 'completed'].includes(String(paymentStatus || '').toLowerCase())) && (
@@ -1045,25 +997,28 @@ export default function BookingDetailPage() {
                                 const estGrand = Number(est.grandTotal || (estBase + estGst));
 
                                 return (
-                                    <div key={est._id || eIdx} className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3 shadow-sm">
-                                        <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-gray-100">
-                                            <h2 className="font-bold text-gray-900 flex items-center gap-2">
-                                                <Wrench className="w-4 h-4 text-[#037166]" />
+                                    <div key={est._id || eIdx} className="bg-white border border-[#C6D8DA] rounded-[7px] overflow-hidden shadow-xs">
+                                        <div className="flex items-center justify-between flex-wrap gap-2 bg-[#064846] px-4 py-2.5">
+                                            <h2 className="font-bold text-sm text-white flex items-center gap-2">
+                                                <Wrench className="w-4 h-4 text-[#5EEAD4]" />
                                                 {quoteTitle}
                                             </h2>
-                                            <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-green-100 text-green-700">
+                                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px] bg-emerald-500 text-white">
                                                 Accepted
                                             </span>
                                         </div>
 
-                                        <div className="divide-y divide-gray-100 text-sm">
+                                        <div className="px-4 py-2 divide-y divide-gray-100 text-xs sm:text-sm">
                                             {ratedCards.map((rc, rIdx) => (
                                                 <div key={rc.id || rIdx} className="flex items-center justify-between py-2">
-                                                    <div className="flex-1 pr-3">
-                                                        <p className="font-semibold text-gray-900">{rc.title || rc.name || 'Service Item'}</p>
-                                                        {rc.quantity > 1 && <p className="text-xs text-gray-400">Qty: {rc.quantity}</p>}
+                                                    <div className="flex-1 pr-3 flex items-center gap-2 flex-wrap">
+                                                        <p className="font-semibold text-[#0F172A]">{rc.title || rc.name || 'Service Item'}</p>
+                                                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] bg-[#EAF6F4] text-[#064846] border border-[#BFD5D7]">
+                                                            Service
+                                                        </span>
+                                                        {rc.quantity > 1 && <span className="text-[11px] text-gray-500">×{rc.quantity}</span>}
                                                     </div>
-                                                    <span className="font-bold text-gray-900 shrink-0">{fmtAmount(Number(rc.price || 0) * (rc.quantity || 1))}</span>
+                                                    <span className="font-bold text-[#0F172A] shrink-0">{fmtAmount(Number(rc.price || 0) * (rc.quantity || 1))}</span>
                                                 </div>
                                             ))}
 
@@ -1071,8 +1026,8 @@ export default function BookingDetailPage() {
                                                 <div key={sp.sparePartId || sIdx} className="flex items-center justify-between py-2">
                                                     <div className="flex-1 pr-3">
                                                         <div className="flex items-center gap-1.5 flex-wrap">
-                                                            <p className="font-semibold text-gray-900">{sp.name || 'Spare Part'}</p>
-                                                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                                                            <p className="font-semibold text-[#0F172A]">{sp.name || 'Spare Part'}</p>
+                                                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] bg-amber-50 text-amber-800 border border-amber-200">
                                                                 Spare Part
                                                             </span>
                                                             {sp.warrantyDays > 0 && (
@@ -1081,26 +1036,33 @@ export default function BookingDetailPage() {
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        {sp.quantity > 1 && <p className="text-xs text-gray-400">Qty: {sp.quantity}</p>}
+                                                        {sp.quantity > 1 && <p className="text-[11px] text-gray-500">Qty: {sp.quantity}</p>}
                                                     </div>
-                                                    <span className="font-bold text-gray-900 shrink-0">{fmtAmount(Number(sp.customer_price || sp.price || 0) * (sp.quantity || 1))}</span>
+                                                    <span className="font-bold text-[#0F172A] shrink-0">{fmtAmount(Number(sp.customer_price || sp.price || 0) * (sp.quantity || 1))}</span>
                                                 </div>
                                             ))}
 
                                             {serviceCards.map((sc, scIdx) => (
                                                 <div key={scIdx} className="flex items-center justify-between py-2">
-                                                    <div className="flex-1 pr-3">
-                                                        <p className="font-semibold text-gray-900">{sc.name || 'Service'}</p>
-                                                        {sc.quantity > 1 && <p className="text-xs text-gray-400">Qty: {sc.quantity}</p>}
+                                                    <div className="flex-1 pr-3 flex items-center gap-2 flex-wrap">
+                                                        <p className="font-semibold text-[#0F172A]">{sc.name || 'Service'}</p>
+                                                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] bg-[#EAF6F4] text-[#064846] border border-[#BFD5D7]">
+                                                            Service
+                                                        </span>
+                                                        {sc.quantity > 1 && <span className="text-[11px] text-gray-500">×{sc.quantity}</span>}
                                                     </div>
-                                                    <span className="font-bold text-gray-900 shrink-0">{fmtAmount(Number(sc.price || 0) * (sc.quantity || 1))}</span>
+                                                    <span className="font-bold text-[#0F172A] shrink-0">{fmtAmount(Number(sc.price || 0) * (sc.quantity || 1))}</span>
                                                 </div>
                                             ))}
                                         </div>
 
-                                        <div className="pt-2 border-t border-dashed border-gray-200 flex items-center justify-between text-xs text-gray-500 flex-wrap gap-2">
-                                            <span>Base: {fmtAmount(estBase)} + GST (18%): {fmtAmount(estGst)}</span>
-                                            <span className="font-bold text-gray-900 text-sm">Quote Total: {fmtAmount(estGrand)}</span>
+                                        <div className="px-4 py-2.5 bg-[#F8FAFB] border-t border-[#DCE6E8] flex items-center justify-between text-xs text-[#475569] flex-wrap gap-2">
+                                            <span>
+                                                Services: {fmtAmount(Math.max(0, estBase - spareParts.reduce((s, sp) => s + Number(sp.customer_price || sp.price || 0) * (sp.quantity || 1), 0)))}
+                                                {spareParts.length > 0 ? ` • Spare Parts: ${fmtAmount(spareParts.reduce((s, sp) => s + Number(sp.customer_price || sp.price || 0) * (sp.quantity || 1), 0))}` : ''}
+                                                {` • GST (18%): ${fmtAmount(estGst)}`}
+                                            </span>
+                                            <span className="font-extrabold text-[#064846] text-sm">Quote Total: {fmtAmount(estGrand)}</span>
                                         </div>
                                     </div>
                                 );
@@ -1148,147 +1110,75 @@ export default function BookingDetailPage() {
                                 </div>
                             )}
 
-                            {/* Bill / Rate Breakdown */}
-                            {(servicesSubtotal != null || gstAmount != null || platformFee != null || grandTotal != null) && (
-                                <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3 shadow-sm">
-                                    <div className="flex items-center justify-between">
-                                        <h2 className="font-bold text-gray-900 flex items-center gap-2">
-                                            <Receipt className="w-4 h-4 text-[#037166]" />
-                                            Bill Summary
-                                        </h2>
-                                        {activeEstimations.length > 1 && (
-                                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#037166]/10 text-[#037166]">
-                                                Combined Total
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    <div className="space-y-2 text-sm">
-                                        {servicesSubtotal != null && servicesSubtotal > 0 && (
-                                            <div className="flex items-center justify-between py-1.5 border-b border-gray-100">
-                                                <span className="text-gray-600">Services Subtotal</span>
-                                                <span className="font-semibold text-gray-900">{fmtAmount(servicesSubtotal)}</span>
-                                            </div>
-                                        )}
-                                        {gstAmount != null && Number(gstAmount) > 0 && (
-                                            <div className="flex items-center justify-between py-1.5 border-b border-gray-100">
-                                                <span className="text-gray-600">GST (18%)</span>
-                                                <span className="font-semibold text-gray-900">{fmtAmount(gstAmount)}</span>
-                                            </div>
-                                        )}
-                                        {platformFee != null && Number(platformFee) > 0 && (
-                                            <div className="flex items-center justify-between py-1.5 border-b border-gray-100">
-                                                <div>
-                                                    <span className="text-gray-600">Platform Fee</span>
-                                                    {isPaidOnline && (
-                                                        <span className="ml-1.5 text-[10px] text-green-700 bg-green-100 px-1.5 py-0.5 rounded-full font-semibold">Paid at booking</span>
-                                                    )}
-                                                </div>
-                                                <span className="font-semibold text-gray-900">{fmtAmount(platformFee)}</span>
-                                            </div>
-                                        )}
-                                        {consultationFee != null && Number(consultationFee) > 0 && (
-                                            <div className="flex items-center justify-between py-1.5 border-b border-gray-100">
-                                                <div>
-                                                    <span className="text-gray-600">Doorstep Inspection Fee</span>
-                                                    <span className="ml-1.5 text-[10px] text-[#037166] bg-[#037166]/10 px-1.5 py-0.5 rounded-full">Pay at doorstep</span>
-                                                </div>
-                                                <span className="font-semibold text-gray-900">{fmtAmount(consultationFee)}</span>
-                                            </div>
-                                        )}
-                                        {couponDiscount != null && Number(couponDiscount) > 0 && (
-                                            <div className="flex items-center justify-between py-1.5 border-b border-gray-100">
-                                                <div className="flex items-center gap-1.5">
-                                                    <Tag className="w-3.5 h-3.5 text-green-600" />
-                                                    <span className="text-green-600 font-semibold">Coupon Discount</span>
-                                                </div>
-                                                <span className="font-bold text-green-600">-{fmtAmount(couponDiscount)}</span>
-                                            </div>
-                                        )}
-
-                                        {/* Grand Total */}
-                                        {grandTotal != null && (
-                                            <div className="flex items-center justify-between pt-2.5 mt-1 border-t border-gray-200">
-                                                <span className="font-extrabold text-gray-900">Grand Total</span>
-                                                <span className="text-lg font-extrabold text-[#037166]">{fmtAmount(grandTotal)}</span>
-                                            </div>
-                                        )}
-
-                                        {/* Payment Breakdown */}
-                                        {(advancePaid != null || totalPaid != null) && (
-                                            <div className="mt-3 pt-3 border-t border-dashed border-gray-200 space-y-2">
-                                                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Payment Breakdown</p>
-                                                {advancePaid != null && Number(advancePaid) > 0 && (
-                                                    <div className="flex items-center justify-between text-sm">
-                                                        <span className="text-gray-600">Advance Paid</span>
-                                                        <span className="font-semibold text-green-700">{fmtAmount(advancePaid)}</span>
-                                                    </div>
-                                                )}
-                                                {remainingPaid != null && Number(remainingPaid) > 0 && (
-                                                    <div className="flex items-center justify-between text-sm">
-                                                        <span className="text-gray-600">Remaining Balance Paid</span>
-                                                        <span className="font-semibold text-green-700">{fmtAmount(remainingPaid)}</span>
-                                                    </div>
-                                                )}
-                                                {totalPaid != null && Number(totalPaid) > 0 && (
-                                                    <div className="flex items-center justify-between text-sm pt-1 border-t border-gray-100">
-                                                        <span className="text-gray-900 font-bold">Total Paid</span>
-                                                        <span className="font-extrabold text-green-700 flex items-center gap-1">
-                                                            {fmtAmount(totalPaid)}
-                                                            {(isPaymentCompleted || isWorkCompleted) && (
-                                                                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-green-100 text-green-800">
-                                                                    Paid
-                                                                </span>
-                                                            )}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                {pendingAmount != null && Number(pendingAmount) > 0.5 && (
-                                                    <div className="flex items-center justify-between text-sm">
-                                                        <span className="text-gray-600 font-medium">Pending Amount</span>
-                                                        <span className="font-bold text-amber-700">{fmtAmount(pendingAmount)}</span>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
+                            {/* Compact Need Help? Bar at bottom of Left Column */}
+                            <div className="bg-white border border-[#C6D8DA] rounded-[7px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs">
+                                <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0F172A]">
+                                    <Headphones className="w-4 h-4 text-[#00796B] shrink-0" />
+                                    <span>Need help with this booking?</span>
                                 </div>
-                            )}
-
-                            {/* Note: Order Tracking Timeline is rendered at the top of the column for immediate visibility */}
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    {isPlatformFeePending && (
+                                        <button
+                                            onClick={handleOpenPayFeeModal}
+                                            disabled={payFeeLoading}
+                                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[5px] bg-[#00796B] text-white font-bold text-xs hover:bg-[#064846] transition-all disabled:opacity-60"
+                                        >
+                                            {payFeeLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CreditCard className="w-3.5 h-3.5" />}
+                                            Pay Fee (₹{platformFeePendingAmount})
+                                        </button>
+                                    )}
+                                    <a
+                                        href={`/account/support/new?bookingId=${encodeURIComponent(orderId || '')}&bookingDbId=${encodeURIComponent(bookingId || '')}&category=booking`}
+                                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[5px] bg-[#064846] hover:bg-[#00796B] text-white font-bold text-xs transition-all"
+                                    >
+                                        <Headphones className="w-3.5 h-3.5" />
+                                        Contact Customer Support
+                                    </a>
+                                    {canCancel && (
+                                        <button
+                                            onClick={openCancelModal}
+                                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[5px] border border-red-300 text-red-600 font-bold text-xs hover:bg-red-50 transition-all"
+                                        >
+                                            Cancel Booking
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
 
-                        {/* Right Column: Service Address + Provider Info */}
-                        <div className="lg:col-span-5 space-y-4">
+                        {/* Right Column: Service Address + Provider Info + Bill Summary + Tax Invoice + Booking Ref */}
+                        <div className="lg:col-span-5 space-y-3.5">
 
                             {/* Service Address */}
                             {addressObj && (
-                                <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
-                                    <h2 className="font-bold text-gray-900 flex items-center gap-2">
-                                        <Home className="w-4 h-4 text-[#037166]" />
-                                        Service Address
-                                    </h2>
-                                    <div className="bg-gray-50 border border-gray-100 rounded-xl p-3.5 space-y-2">
+                                <div className="bg-white border border-[#C6D8DA] rounded-[7px] overflow-hidden shadow-xs">
+                                    <div className="bg-[#EAF6F4] border-b border-[#C6D8DA] px-4 py-2">
+                                        <h2 className="font-bold text-sm text-[#064846] flex items-center gap-2">
+                                            <Home className="w-4 h-4 text-[#00796B]" />
+                                            Service Address
+                                        </h2>
+                                    </div>
+                                    <div className="p-3.5 space-y-1.5">
                                         {(addressObj.name || addressObj.type) && (
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 {addressObj.name && (
-                                                    <p className="text-sm font-bold text-gray-900">{addressObj.name}</p>
+                                                    <p className="text-sm font-bold text-[#0F172A]">{addressObj.name}</p>
                                                 )}
                                                 {addressObj.type && (
-                                                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#037166]/10 text-[#037166]">
+                                                    <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-[4px] bg-[#EAF6F4] text-[#064846] border border-[#BFD5D7]">
                                                         {addressObj.type}
                                                     </span>
                                                 )}
                                             </div>
                                         )}
                                         {addressObj.phone && (
-                                            <div className="flex items-center gap-1.5 text-xs text-gray-600">
-                                                <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                                            <div className="flex items-center gap-1.5 text-xs text-[#475569]">
+                                                <Phone className="w-3.5 h-3.5 text-[#00796B] shrink-0" />
                                                 {addressObj.phone}
                                             </div>
                                         )}
-                                        <div className="flex items-start gap-1.5 text-xs text-gray-700 leading-relaxed">
-                                            <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
+                                        <div className="flex items-start gap-1.5 text-xs text-[#334155] leading-relaxed">
+                                            <MapPin className="w-3.5 h-3.5 text-[#00796B] shrink-0 mt-0.5" />
                                             <span>
                                                 {[
                                                     addressObj.flat,
@@ -1305,88 +1195,180 @@ export default function BookingDetailPage() {
 
                             {/* Provider Info */}
                             {(providerName || providerPhone || providerType) && (
-                                <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
-                                    <h2 className="font-bold text-gray-900 flex items-center gap-2">
-                                        <Building2 className="w-4 h-4 text-[#037166]" />
-                                        Service Provider
-                                    </h2>
-                                    <div className="flex items-start gap-3">
-                                        <div className="w-10 h-10 rounded-xl bg-[#037166]/10 flex items-center justify-center text-[#037166] shrink-0">
-                                            <User className="w-5 h-5" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            {providerName && (
-                                                <p className="text-sm font-bold text-gray-900 truncate">{providerName}</p>
-                                            )}
-                                            {providerType && (
-                                                <span className="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#037166]/10 text-[#037166] mt-0.5">
-                                                    {providerType}
-                                                </span>
-                                            )}
-                                            {providerPhone && (
-                                                <div className="flex items-center gap-1.5 text-xs text-gray-600 mt-1.5">
-                                                    <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                                                    <a href={`tel:${String(providerPhone).replace(/\D/g, '').slice(-10)}`} className="hover:underline">
+                                <div className="bg-white border border-[#C6D8DA] rounded-[7px] overflow-hidden shadow-xs">
+                                    <div className="bg-[#EAF6F4] border-b border-[#C6D8DA] px-4 py-2">
+                                        <h2 className="font-bold text-sm text-[#064846] flex items-center gap-2">
+                                            <Building2 className="w-4 h-4 text-[#00796B]" />
+                                            Service Provider
+                                        </h2>
+                                    </div>
+                                    <div className="p-3.5 space-y-2.5">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-[6px] bg-[#EAF6F4] border border-[#BFD5D7] flex items-center justify-center text-[#064846] shrink-0">
+                                                <User className="w-5 h-5" />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    {providerName && (
+                                                        <p className="text-sm font-bold text-[#0F172A] truncate">{providerName}</p>
+                                                    )}
+                                                    {providerType && (
+                                                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-[4px] bg-[#EAF6F4] text-[#064846] border border-[#BFD5D7]">
+                                                            {providerType}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                {providerPhone && (
+                                                    <a href={`tel:${String(providerPhone).replace(/\D/g, '').slice(-10)}`} className="inline-flex items-center gap-1 text-xs text-[#475569] hover:underline mt-0.5">
+                                                        <Phone className="w-3 h-3 text-[#00796B]" />
                                                         {providerPhone}
                                                     </a>
-                                                </div>
-                                            )}
+                                                )}
+                                            </div>
                                         </div>
+                                        {providerPhone && (
+                                            <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+                                                <a
+                                                    href={`https://wa.me/91${String(providerPhone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${providerName || 'Partner'}, regarding my Doorstep Hub booking #${orderId || ''}`)}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[5px] bg-[#22c55e] hover:bg-[#16a34a] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
+                                                >
+                                                    <MessageCircle className="w-3.5 h-3.5" />
+                                                    <span>WhatsApp</span>
+                                                </a>
+                                                <a
+                                                    href={`tel:${String(providerPhone).replace(/\D/g, '').slice(-10)}`}
+                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[5px] bg-[#064846] hover:bg-[#00796B] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
+                                                >
+                                                    <Phone className="w-3.5 h-3.5" />
+                                                    <span>Call</span>
+                                                </a>
+                                            </div>
+                                        )}
                                     </div>
-                                    {providerPhone && (
-                                        <div className="flex items-center gap-2 pt-2 border-t border-gray-100 mt-2">
-                                            <a
-                                                href={`https://wa.me/91${String(providerPhone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${providerName || 'Partner'}, regarding my Doorstep Hub booking #${orderId || ''}`)}`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
-                                            >
-                                                <MessageCircle className="w-3.5 h-3.5" />
-                                                <span>WhatsApp</span>
-                                            </a>
-                                            <a
-                                                href={`tel:${String(providerPhone).replace(/\D/g, '').slice(-10)}`}
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#037166] hover:bg-[#025c53] text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
-                                            >
-                                                <Phone className="w-3.5 h-3.5" />
-                                                <span>Call</span>
-                                            </a>
-                                        </div>
-                                    )}
                                 </div>
                             )}
 
-                            {/* Tax Invoice Download Card */}
-                            {(order.invoice || order.customerInvoice || ['workiscompleted', 'completed'].includes(String(order.status || '').toLowerCase())) && (
-                                <div className="bg-white border border-emerald-200 rounded-2xl p-4 shadow-xs space-y-2.5">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Receipt className="w-5 h-5 text-emerald-600" />
-                                            <div>
-                                                <h3 className="text-sm font-bold text-gray-900">Tax Invoice</h3>
-                                                <p className="text-[11px] text-gray-500">Official GST invoice copy</p>
+                            {/* Bill Summary Card (Moved to Right Column for Balanced Layout) */}
+                            {(servicesSubtotal != null || gstAmount != null || platformFee != null || grandTotal != null) && (
+                                <div className="bg-white border border-[#C6D8DA] rounded-[7px] overflow-hidden shadow-xs">
+                                    <div className="flex items-center justify-between bg-[#064846] px-4 py-2.5">
+                                        <h2 className="font-bold text-sm text-white flex items-center gap-2">
+                                            <Receipt className="w-4 h-4 text-[#5EEAD4]" />
+                                            Bill Summary
+                                        </h2>
+                                        {(isPaymentCompleted || isWorkCompleted) && (
+                                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px] bg-emerald-500 text-white">
+                                                Paid
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="p-3.5 space-y-1.5 text-xs sm:text-[13px]">
+                                        {servicesSubtotal != null && servicesSubtotal > 0 && (
+                                            <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                                                <span className="text-[#475569]">Services Subtotal</span>
+                                                <span className="font-semibold text-[#0F172A]">{fmtAmount(servicesSubtotal)}</span>
                                             </div>
-                                        </div>
-                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        )}
+                                        {sparePartsSubtotal > 0 && (
+                                            <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                                                <span className="text-[#475569]">Spare Parts</span>
+                                                <span className="font-semibold text-[#0F172A]">{fmtAmount(sparePartsSubtotal)}</span>
+                                            </div>
+                                        )}
+                                        {gstAmount != null && Number(gstAmount) > 0 && (
+                                            <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                                                <span className="text-[#475569]">GST on Services (18%)</span>
+                                                <span className="font-semibold text-[#0F172A]">{fmtAmount(gstAmount)}</span>
+                                            </div>
+                                        )}
+                                        {platformFee != null && Number(platformFee) > 0 && (
+                                            <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                                                <span className="text-[#475569]">Booking Fee</span>
+                                                <span className="font-semibold text-[#64748B]">{fmtAmount(platformFee)} (Excluded)</span>
+                                            </div>
+                                        )}
+                                        {couponDiscount != null && Number(couponDiscount) > 0 && (
+                                            <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                                                <span className="text-emerald-700 font-semibold">Coupon Discount</span>
+                                                <span className="font-bold text-emerald-700">-{fmtAmount(couponDiscount)}</span>
+                                            </div>
+                                        )}
+                                        {grandTotal != null && (
+                                            <div className="flex items-center justify-between pt-2 mt-1 border-t border-[#C6D8DA]">
+                                                <span className="font-extrabold text-[#0F172A]">Grand Total</span>
+                                                <span className="text-base font-extrabold text-[#064846]">{fmtAmount(grandTotal)}</span>
+                                            </div>
+                                        )}
+                                        {advancePaid != null && Number(advancePaid) > 0 && (
+                                            <div className="flex items-center justify-between text-xs pt-1">
+                                                <span className="text-[#475569]">Advance Paid</span>
+                                                <span className="font-semibold text-emerald-700">{fmtAmount(advancePaid)}</span>
+                                            </div>
+                                        )}
+                                        {remainingPaid != null && Number(remainingPaid) > 0 && (
+                                            <div className="flex items-center justify-between text-xs">
+                                                <span className="text-[#475569]">Balance Paid</span>
+                                                <span className="font-semibold text-emerald-700">{fmtAmount(remainingPaid)}</span>
+                                            </div>
+                                        )}
+                                        {totalPaid != null && Number(totalPaid) > 0 && (
+                                            <div className="flex items-center justify-between bg-[#EAF6F4] border border-[#BFD5D7] rounded-[5px] px-2.5 py-2 mt-2">
+                                                <span className="font-bold text-[#064846]">Total Paid</span>
+                                                <span className="font-extrabold text-[#064846] flex items-center gap-1.5">
+                                                    {fmtAmount(totalPaid)}
+                                                    {(isPaymentCompleted || isWorkCompleted) && (
+                                                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-[4px] bg-emerald-600 text-white">
+                                                            Paid
+                                                        </span>
+                                                    )}
+                                                </span>
+                                            </div>
+                                        )}
+                                        {pendingAmount != null && Number(pendingAmount) > 0.5 && (
+                                            <div className="flex items-center justify-between text-xs pt-1">
+                                                <span className="text-[#475569] font-medium">Pending Amount</span>
+                                                <span className="font-bold text-amber-700">{fmtAmount(pendingAmount)}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Tax Invoice & High-Contrast Booking Reference Card */}
+                            {(order.invoice || order.customerInvoice || orderId || ['workiscompleted', 'completed'].includes(String(order.status || '').toLowerCase())) && (
+                                <div className="bg-white border border-[#C6D8DA] rounded-[7px] overflow-hidden shadow-xs">
+                                    <div className="bg-[#EAF6F4] border-b border-[#C6D8DA] px-4 py-2 flex items-center justify-between">
+                                        <h3 className="text-sm font-bold text-[#064846]">Tax Invoice & Reference</h3>
+                                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-[4px] bg-white text-[#064846] border border-[#BFD5D7]">
                                             {order.invoice ? 'Available' : 'Processing'}
                                         </span>
                                     </div>
-                                    {order.invoice ? (
-                                        <a
-                                            href={resolveMediaUrl(order.invoice)}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            download={`DoorstepHub-Invoice-${orderId || 'booking'}.pdf`}
-                                            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-xs"
-                                        >
-                                            <Download className="w-4 h-4" />
-                                            Download Tax Invoice (PDF)
-                                        </a>
-                                    ) : (
-                                        <p className="text-[11px] text-gray-500 italic">
-                                            Invoice will be downloadable here once service billing is finalized.
-                                        </p>
-                                    )}
+                                    <div className="p-3.5 space-y-2.5">
+                                        {order.invoice ? (
+                                            <a
+                                                href={resolveMediaUrl(order.invoice)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                download={`DoorstepHub-Invoice-${orderId || 'booking'}.pdf`}
+                                                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-[5px] bg-[#00796B] hover:bg-[#064846] text-white font-bold text-xs transition-colors shadow-xs"
+                                            >
+                                                <Download className="w-4 h-4" />
+                                                Download Tax Invoice (PDF)
+                                            </a>
+                                        ) : (
+                                            <p className="text-[11px] text-[#64748B] italic">
+                                                Invoice will be downloadable here once service billing is finalized.
+                                            </p>
+                                        )}
+                                        {orderId && (
+                                            <div className="bg-[#064846] rounded-[5px] px-3.5 py-2.5 text-center">
+                                                <p className="text-[9px] font-bold uppercase tracking-widest text-[#99F6E4]">Booking Reference</p>
+                                                <p className="text-sm font-mono font-extrabold tracking-wide text-white mt-0.5">{orderId}</p>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             )}
 
@@ -1449,61 +1431,6 @@ export default function BookingDetailPage() {
                                 );
                             })()}
 
-                            {/* Quick Booking ID Card */}
-                            {orderId && (
-                                <div className="bg-gradient-to-br from-[#037166] to-[#04a99d] rounded-2xl p-4 text-white shadow-xs">
-                                    <p className="text-xs font-bold uppercase tracking-wider text-white/70 mb-1">Booking Reference</p>
-                                    <p className="text-base font-mono font-extrabold tracking-wide">{orderId}</p>
-                                    <p className="text-[10px] text-white/70 mt-1">Share this ID with our support team for faster assistance.</p>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* ── Action Buttons ─────────────────────────────────── */}
-                    <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-                        <h2 className="font-bold text-gray-900 text-sm">Need Help?</h2>
-                        <div className="flex flex-col sm:flex-row gap-3">
-                            {/* Pay Platform Fee (if pending) */}
-                            {isPlatformFeePending && (
-                                <button
-                                    onClick={handleOpenPayFeeModal}
-                                    disabled={payFeeLoading}
-                                    className="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl bg-[#037166] text-white font-bold text-sm hover:bg-[#025c53] shadow-sm transition-all disabled:opacity-60"
-                                >
-                                    {payFeeLoading ? (
-                                        <>
-                                            <Loader2 className="w-4 h-4 animate-spin" />
-                                            Processing...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <CreditCard className="w-4 h-4" />
-                                            Pay Platform Fee (₹{platformFeePendingAmount})
-                                        </>
-                                    )}
-                                </button>
-                            )}
-
-                            {/* Contact Support */}
-                            <a
-                                href={`/account/support/new?bookingId=${encodeURIComponent(orderId || '')}&bookingDbId=${encodeURIComponent(bookingId || '')}&category=booking`}
-                                className="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl border-2 border-[#037166] text-[#037166] font-bold text-sm hover:bg-[#037166]/5 transition-all"
-                            >
-                                <Headphones className="w-4 h-4" />
-                                Contact Customer Support
-                            </a>
-
-                            {/* Cancel Service */}
-                            {canCancel && (
-                                <button
-                                    onClick={openCancelModal}
-                                    className="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl border-2 border-red-400 text-red-600 font-bold text-sm hover:bg-red-50 transition-all"
-                                >
-                                    <XCircle className="w-4 h-4" />
-                                    Cancel My Service
-                                </button>
-                            )}
                         </div>
                     </div>
                 </div>

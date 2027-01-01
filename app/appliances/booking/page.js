@@ -36,7 +36,29 @@ function BookingContent() {
             }}
             onChangeAddress={() => router.push('/appliances/address')}
             onConfirmBooking={(data) => {
-                router.push(`/appliances/thank-you?date=${data?.bookedDate || ''}&time=${data?.bookedTime || ''}`);
+                const params = new URLSearchParams();
+                const orderId = data?.bookingId || data?.orderId || '';
+                const date = data?.bookedDate || data?.date || '';
+                const time = data?.bookedTime || data?.time || '';
+                const serviceName = data?.serviceName || data?.serviceTitle || data?.subcategoryName || data?.categoryName || '';
+                const addrObj = data?.address || address || {};
+                const fullAddress = typeof addrObj === 'string'
+                    ? addrObj
+                    : [addrObj.flat, addrObj.houseNo, addrObj.street, addrObj.area, addrObj.landmark, addrObj.cityName || addrObj.city, addrObj.stateName || addrObj.state, addrObj.postalCode || addrObj.pincode]
+                        .filter(Boolean)
+                        .join(', ');
+
+                if (orderId) params.set('orderId', orderId);
+                if (date) params.set('date', date);
+                if (time) params.set('time', time);
+                if (serviceName) params.set('serviceName', serviceName);
+                if (fullAddress) params.set('address', fullAddress);
+                try {
+                    if (orderId) sessionStorage.setItem('last_booking_order_id', orderId);
+                    if (serviceName) sessionStorage.setItem('last_booking_service', serviceName);
+                    if (fullAddress) sessionStorage.setItem('last_booking_address', fullAddress);
+                } catch {}
+                router.push(`/appliances/thank-you?${params.toString()}`);
             }}
         />
     );

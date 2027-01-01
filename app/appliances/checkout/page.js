@@ -43,19 +43,26 @@ function CheckoutContent() {
             const date = bookingDetails.bookedDate || '';
             const time = bookingDetails.bookedTime || '';
 
-            // Format address string (exclude recipient name - that's a person, not address data)
-            let addressStr = '';
-            if (bookingDetails.address) {
-                const addr = bookingDetails.address;
-                const parts = [addr.flat, addr.area, addr.cityName].filter(Boolean);
-                addressStr = parts.join(', ');
-            }
+            // Format complete address string (exclude recipient name)
+            const addr = bookingDetails.address || selectedAddress || {};
+            const addressStr = typeof addr === 'string'
+                ? addr
+                : [addr.flat, addr.houseNo, addr.street, addr.area, addr.landmark, addr.cityName || addr.city, addr.stateName || addr.state, addr.postalCode || addr.pincode]
+                    .filter(Boolean)
+                    .join(', ');
+            const serviceName = bookingDetails.serviceName || bookingDetails.serviceTitle || bookingDetails.subcategoryName || bookingDetails.categoryName || '';
 
             const params = new URLSearchParams();
             if (orderId) params.set('orderId', orderId);
             if (date) params.set('date', date);
             if (time) params.set('time', time);
+            if (serviceName) params.set('serviceName', serviceName);
             if (addressStr) params.set('address', addressStr);
+            try {
+                if (orderId) sessionStorage.setItem('last_booking_order_id', orderId);
+                if (serviceName) sessionStorage.setItem('last_booking_service', serviceName);
+                if (addressStr) sessionStorage.setItem('last_booking_address', addressStr);
+            } catch {}
 
             router.push(`/appliances/thank-you?${params.toString()}`);
 
@@ -78,7 +85,28 @@ function CheckoutContent() {
                 selectedAddress={selectedAddress}
                 onBack={() => router.push('/appliances/address')}
                 onSuccess={(data) => {
-                    router.push(`/appliances/thank-you?orderId=${data?.bookingId || data?.orderId || ''}&date=${data?.bookedDate || ''}&time=${data?.bookedTime || ''}`);
+                    const params = new URLSearchParams();
+                    const orderId = data?.bookingId || data?.orderId || '';
+                    const date = data?.bookedDate || data?.date || '';
+                    const time = data?.bookedTime || data?.time || '';
+                    const serviceName = data?.serviceName || data?.serviceTitle || data?.subcategoryName || data?.categoryName || '';
+                    const addr = data?.address || selectedAddress || {};
+                    const addressStr = typeof addr === 'string'
+                        ? addr
+                        : [addr.flat, addr.houseNo, addr.street, addr.area, addr.landmark, addr.cityName || addr.city, addr.stateName || addr.state, addr.postalCode || addr.pincode]
+                            .filter(Boolean)
+                            .join(', ');
+                    if (orderId) params.set('orderId', orderId);
+                    if (date) params.set('date', date);
+                    if (time) params.set('time', time);
+                    if (serviceName) params.set('serviceName', serviceName);
+                    if (addressStr) params.set('address', addressStr);
+                    try {
+                        if (orderId) sessionStorage.setItem('last_booking_order_id', orderId);
+                        if (serviceName) sessionStorage.setItem('last_booking_service', serviceName);
+                        if (addressStr) sessionStorage.setItem('last_booking_address', addressStr);
+                    } catch {}
+                    router.push(`/appliances/thank-you?${params.toString()}`);
                 }}
             />
             <PaymentFailureModal

@@ -14,8 +14,8 @@ function getInitialBookingDetails(searchParams) {
         const crmPendingRaw = sessionStorage.getItem('crm_pending_booking');
         const crmPending = crmPendingRaw ? JSON.parse(crmPendingRaw) : null;
 
-        const rawOrderId = searchParams.get('orderId') || crmPending?.bookingId || '';
-        const urlAddress = searchParams.get('address') || crmPending?.address || '';
+        const rawOrderId = searchParams.get('orderId') || crmPending?.bookingId || sessionStorage.getItem('last_booking_order_id') || '';
+        const urlAddress = searchParams.get('address') || crmPending?.address || sessionStorage.getItem('last_booking_address') || '';
 
         const rawDate = searchParams.get('date') || crmPending?.date || sessionStorage.getItem('last_booking_date');
         let formattedDate = rawDate || 'Confirmed';
@@ -43,14 +43,34 @@ function getInitialBookingDetails(searchParams) {
             cleanAddress = uniqueSegments.join(', ');
         }
 
-        const displayAddress = cleanAddress
-            ? cleanAddress
-            : sessionAddress
-                ? [sessionAddress.flat, sessionAddress.area, sessionAddress.cityName].filter(Boolean).join(', ')
-                : '';
+        const fullSessionAddress = sessionAddress
+            ? [
+                sessionAddress.flat,
+                sessionAddress.houseNo,
+                sessionAddress.street,
+                sessionAddress.address,
+                sessionAddress.area,
+                sessionAddress.landmark,
+                sessionAddress.cityName || sessionAddress.city,
+                sessionAddress.stateName || sessionAddress.state,
+                sessionAddress.postalCode || sessionAddress.pincode,
+            ]
+                .filter(Boolean)
+                .filter((val, idx, arr) => arr.findIndex(v => String(v).trim().toLowerCase() === String(val).trim().toLowerCase()) === idx)
+                .join(', ')
+            : '';
+
+        const displayAddress = cleanAddress || fullSessionAddress || '';
 
         const timeSlot = searchParams.get('time') || crmPending?.time || sessionStorage.getItem('last_booking_time') || '';
-        const serviceName = crmPending?.subcategory || crmPending?.category || '';
+        const serviceName =
+            searchParams.get('serviceName') ||
+            searchParams.get('service') ||
+            sessionStorage.getItem('last_booking_service') ||
+            crmPending?.serviceName ||
+            crmPending?.subcategory ||
+            crmPending?.category ||
+            '';
 
         const isMongoId = /^[a-f\d]{24}$/i.test(rawOrderId);
         const initialDisplayId = isMongoId ? `DH-${rawOrderId.slice(-8).toUpperCase()}` : rawOrderId;

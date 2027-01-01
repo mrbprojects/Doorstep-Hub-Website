@@ -14,13 +14,13 @@ const labelCls = 'block text-[11px] font-bold text-[#334155] mb-1 uppercase trac
 export default function AccountDeletionPage() {
     const { user } = useAuth();
     const lastOtpMobile = useRef('');
-    const [formData, setFormData] = useState({
-        name: '',
+    const [formData, setFormData] = useState(() => ({
+        name: user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
         userType: 'customer',
-        email: '',
-        mobileNumber: '',
+        email: user?.email || '',
+        mobileNumber: (user?.phone || user?.mobile || '').replace(/\D/g, '').slice(-10),
         reason: '',
-    });
+    }));
     const [otpValues, setOtpValues] = useState(['', '', '', '', '', '']);
     const [isOtpSent, setIsOtpSent] = useState(false);
     const [isOtpVerified, setIsOtpVerified] = useState(false);
@@ -31,18 +31,15 @@ export default function AccountDeletionPage() {
 
     const otp = otpValues.join('');
 
-    const [prevUser, setPrevUser] = useState(user);
-    if (user !== prevUser) {
-        setPrevUser(user);
-        if (user) {
-            setFormData((prev) => ({
-                ...prev,
-                name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
-                email: user.email || '',
-                mobileNumber: (user.phone || user.mobile || '').replace(/\D/g, '').slice(-10),
-            }));
-        }
-    }
+    useEffect(() => {
+        if (!user) return;
+        setFormData((prev) => ({
+            ...prev,
+            name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+            email: user.email || '',
+            mobileNumber: (user.phone || user.mobile || '').replace(/\D/g, '').slice(-10),
+        }));
+    }, [user]);
 
     const triggerSendOtp = async (phone) => {
         if (!phone || phone.length !== 10) return;

@@ -1,6 +1,6 @@
 'use client';
 
-import {  useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
 import { Camera, Loader2, Save, User, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -17,7 +17,11 @@ export default function ProfilePage() {
     const [loading, setLoading] = useState(false);
     const [previewImage, setPreviewImage] = useState(null);
     const [selectedFile, setSelectedFile] = useState(null);
-    const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
+    const [formData, setFormData] = useState(() => ({
+        name: user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
+        email: user?.email || '',
+        phone: user?.phone || user?.mobile || '',
+    }));
 
     // Email OTP states
     const [emailVerified, setEmailVerified] = useState(true);
@@ -32,27 +36,26 @@ export default function ProfilePage() {
         formData.email.trim().toLowerCase() !== initialEmail
     );
 
-    const [prevUser, setPrevUser] = useState(user);
-    if (user !== prevUser) {
-        setPrevUser(user);
-        if (user) {
-            setFormData({
-                name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
-                email: user.email || '',
-                phone: user.phone || user.mobile || '',
-            });
-            setEmailVerified(true);
-            setOtpSent(false);
-            setEmailOtp('');
-            if (user.image) {
-                setPreviewImage(
-                    user.image.startsWith('http')
-                        ? user.image
-                        : `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${user.image}`
-                );
-            }
+    useEffect(() => {
+        if (!user) return;
+        setFormData({
+            name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+            email: user.email || '',
+            phone: user.phone || user.mobile || '',
+        });
+        setEmailVerified(true);
+        setOtpSent(false);
+        setEmailOtp('');
+        if (user.image) {
+            setPreviewImage(
+                user.image.startsWith('http')
+                    ? user.image
+                    : `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${user.image}`
+            );
+        } else {
+            setPreviewImage(null);
         }
-    }
+    }, [user]);
 
     const handleEmailChange = (newEmail) => {
         setFormData((prev) => ({ ...prev, email: newEmail }));

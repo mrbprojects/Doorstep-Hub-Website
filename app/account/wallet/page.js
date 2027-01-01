@@ -399,15 +399,15 @@ export default function WalletPage() {
     };
 
     return (
-        <div className="space-y-6 max-w-5xl mx-auto">
+        <div className="space-y-3.5 max-w-5xl mx-auto">
             {/* Header Section */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white px-4 py-3 rounded-[7px] border border-[#C6D8DA] border-t-[3px] border-t-[#064846] shadow-xs">
                 <div>
-                    <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-gray-950 tracking-tight flex items-center gap-2.5">
-                        <Wallet className="w-6 h-6 sm:w-7 sm:h-7 text-[#037166]" />
+                    <h1 className="text-lg sm:text-xl font-extrabold text-[#0F172A] tracking-tight flex items-center gap-2">
+                        <Wallet className="w-5 h-5 text-[#00796B]" />
                         D-Hub Wallet
                     </h1>
-                    <p className="text-xs sm:text-sm text-gray-600 mt-1">
+                    <p className="text-xs text-[#475569] mt-0.5">
                         Instant payment, hassle-free booking checkout, and seamless automatic refunds.
                     </p>
                 </div>
@@ -416,18 +416,18 @@ export default function WalletPage() {
                         type="button"
                         onClick={() => load(true)}
                         disabled={refreshing || loading}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 active:scale-95 text-xs sm:text-sm font-bold text-gray-700 transition-all shadow-2xs disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] border border-[#C6D8DA] bg-white hover:bg-[#EAF6F4] active:scale-95 text-xs font-bold text-[#064846] transition-all disabled:opacity-60"
                         title="Refresh wallet balance and transaction list"
                     >
-                        <RefreshCw className={`w-4 h-4 text-gray-600 ${refreshing ? 'animate-spin text-[#037166]' : ''}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#00796B]' : ''}`} />
                         <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
                     </button>
                     <button
                         type="button"
                         onClick={() => setTopupModalOpen(true)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#037166] hover:bg-[#025c53] active:scale-95 text-white font-bold text-xs sm:text-sm transition-all shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[5px] bg-[#064846] hover:bg-[#00796B] active:scale-95 text-white font-bold text-xs transition-all shadow-xs"
                     >
-                        <Plus className="w-4 h-4 stroke-[2.5]" />
+                        <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Add Money</span>
                     </button>
                 </div>
@@ -437,24 +437,24 @@ export default function WalletPage() {
             <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#004D40] via-[#037166] to-[#048679] p-5 sm:p-7 md:p-8 text-white shadow-lg border border-teal-800"
+                className="relative overflow-hidden rounded-[8px] bg-gradient-to-br from-[#064846] via-[#045E58] to-[#00796B] p-4 sm:p-5 text-white shadow-sm border border-[#064846]"
             >
                 {/* Decorative background glows */}
                 <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-teal-300/15 rounded-full blur-2xl pointer-events-none" />
 
-                <div className="relative z-10 flex flex-col justify-between gap-6">
+                <div className="relative z-10 flex flex-col justify-between gap-4">
                     {/* Top Row: Verified Badge & Wallet ID */}
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-2xs">
-                            <ShieldCheck className="w-4 h-4 text-emerald-300" />
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] font-semibold">
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
                             <span>Verified Customer Wallet</span>
                         </div>
                         {walletId && (
                             <button
                                 type="button"
                                 onClick={handleCopyWalletId}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/20 hover:bg-black/30 backdrop-blur-xs text-white/90 text-xs font-mono font-medium transition-colors border border-white/15 active:scale-95"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-black/25 hover:bg-black/35 text-white text-[11px] font-mono font-semibold transition-colors border border-white/15 active:scale-95"
                                 title="Click to copy Wallet ID"
                             >
                                 <span>ID: {walletId.slice(-10)}</span>
@@ -468,53 +468,53 @@ export default function WalletPage() {
                     </div>
 
                     {/* Middle Row: Balance Display */}
-                    <div className="space-y-1 sm:space-y-2">
-                        <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-100 flex items-center gap-1.5">
+                    <div className="space-y-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-100 flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
                             Total Available Balance
                         </p>
                         {loading ? (
                             <div className="flex items-center gap-3 py-2">
-                                <Loader2 className="w-8 h-8 animate-spin text-white" />
+                                <Loader2 className="w-7 h-7 animate-spin text-white" />
                                 <span className="text-sm font-medium text-white/80">Fetching balance...</span>
                             </div>
                         ) : (
                             <div className="flex items-baseline gap-2 flex-wrap">
-                                <span className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight">
+                                <span className="text-3xl sm:text-4xl font-black text-white tracking-tight">
                                     ₹{formatCurrency(balance)}
                                 </span>
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-[4px] bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
                                     Active &amp; Ready
                                 </span>
                             </div>
                         )}
-                        <p className="text-xs sm:text-sm text-emerald-50/90 font-medium pt-1">
+                        <p className="text-xs text-emerald-50/90 font-medium pt-0.5">
                             Use wallet balance directly during checkout on any home, appliance, or personal service booking.
                         </p>
                     </div>
 
                     {/* Bottom Row: Quick Action CTA & Badges */}
-                    <div className="pt-2 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
+                    <div className="pt-2.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => setTopupModalOpen(true)}
-                                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#037166] hover:bg-emerald-50 active:scale-95 font-bold text-xs sm:text-sm shadow-md transition-all"
+                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[5px] bg-white text-[#064846] hover:bg-[#EAF6F4] active:scale-95 font-bold text-xs shadow-xs transition-all"
                             >
-                                <Plus className="w-4 h-4 stroke-[3]" />
+                                <Plus className="w-3.5 h-3.5 stroke-[3]" />
                                 <span>Recharge Wallet</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => load(true)}
                                 disabled={refreshing}
-                                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-xs sm:text-sm border border-white/20 transition-all"
+                                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[5px] bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-xs border border-white/20 transition-all"
                             >
                                 <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                                 <span className="hidden xs:inline">Check Balance</span>
                             </button>
                         </div>
-                        <div className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold text-emerald-100 flex-wrap">
+                        <div className="flex items-center gap-3 text-[11px] font-semibold text-emerald-100 flex-wrap">
                             <span className="inline-flex items-center gap-1">
                                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                                 100% Usable on Bookings
@@ -529,56 +529,56 @@ export default function WalletPage() {
             </motion.div>
 
             {/* Quick Metrics Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {/* Total Credited */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-3.5 sm:gap-4">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                        <ArrowDownLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                <div className="bg-white border border-[#C6D8DA] border-t-[3px] border-t-emerald-600 rounded-[7px] p-3.5 shadow-xs flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-[5px] bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                        <ArrowDownLeft className="w-5 h-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-500 truncate">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#475569] truncate">
                             Total Credited
                         </p>
-                        <p className="text-lg sm:text-xl md:text-2xl font-extrabold text-emerald-700 truncate">
+                        <p className="text-lg font-extrabold text-emerald-700 truncate">
                             +₹{formatCurrency(metrics.totalCredits)}
                         </p>
-                        <p className="text-[11px] text-gray-500 font-medium">
+                        <p className="text-[11px] text-[#64748B] font-medium">
                             {metrics.creditCount} credit {metrics.creditCount === 1 ? 'event' : 'events'}
                         </p>
                     </div>
                 </div>
 
                 {/* Total Spent */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-3.5 sm:gap-4">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 shrink-0">
-                        <ArrowUpRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                <div className="bg-white border border-[#C6D8DA] border-t-[3px] border-t-rose-500 rounded-[7px] p-3.5 shadow-xs flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-[5px] bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700 shrink-0">
+                        <ArrowUpRight className="w-5 h-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-500 truncate">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#475569] truncate">
                             Total Spent
                         </p>
-                        <p className="text-lg sm:text-xl md:text-2xl font-extrabold text-gray-900 truncate">
+                        <p className="text-lg font-extrabold text-[#0F172A] truncate">
                             -₹{formatCurrency(metrics.totalDebits)}
                         </p>
-                        <p className="text-[11px] text-gray-500 font-medium">
+                        <p className="text-[11px] text-[#64748B] font-medium">
                             {metrics.debitCount} debit {metrics.debitCount === 1 ? 'event' : 'events'}
                         </p>
                     </div>
                 </div>
 
                 {/* Total Activity */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-3.5 sm:gap-4">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-teal-100 border border-teal-200 flex items-center justify-center text-[#037166] shrink-0">
-                        <Layers className="w-5 h-5 sm:w-6 sm:h-6" />
+                <div className="bg-white border border-[#C6D8DA] border-t-[3px] border-t-[#064846] rounded-[7px] p-3.5 shadow-xs flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-[5px] bg-[#EAF6F4] border border-[#BFD5D7] flex items-center justify-center text-[#064846] shrink-0">
+                        <Layers className="w-5 h-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-500 truncate">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#475569] truncate">
                             Activity History
                         </p>
-                        <p className="text-lg sm:text-xl md:text-2xl font-extrabold text-gray-900 truncate">
+                        <p className="text-lg font-extrabold text-[#0F172A] truncate">
                             {metrics.totalCount} {metrics.totalCount === 1 ? 'Record' : 'Records'}
                         </p>
-                        <p className="text-[11px] text-gray-500 font-medium">
+                        <p className="text-[11px] text-[#64748B] font-medium">
                             All wallet logs
                         </p>
                     </div>
@@ -586,14 +586,14 @@ export default function WalletPage() {
             </div>
 
             {/* Transaction Statement Card */}
-            <div className="bg-white border border-gray-200 rounded-2xl sm:rounded-3xl shadow-xs overflow-hidden">
+            <div className="bg-white border border-[#C6D8DA] rounded-[7px] shadow-xs overflow-hidden">
                 {/* Statement Header */}
-                <div className="p-4 sm:p-5 md:p-6 border-b border-gray-100 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="p-3.5 sm:p-4 bg-[#EAF6F4] border-b border-[#C6D8DA] space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                         <div>
-                            <h2 className="text-lg sm:text-xl font-extrabold text-gray-950 flex items-center gap-2">
+                            <h2 className="text-base font-extrabold text-[#064846] flex items-center gap-2">
                                 <span>Statement &amp; History</span>
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+                                <span className="text-xs font-bold px-2 py-0.5 rounded-[4px] bg-gray-100 text-gray-700">
                                     {filteredTransactions.length}
                                 </span>
                             </h2>
@@ -610,7 +610,7 @@ export default function WalletPage() {
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Search statement..."
-                                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#037166]/20 focus:border-[#037166] text-gray-900 transition-all"
+                                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-[5px] border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#037166]/20 focus:border-[#037166] text-gray-900 transition-all"
                             />
                             {searchQuery && (
                                 <button
@@ -637,7 +637,7 @@ export default function WalletPage() {
                                     key={item.key}
                                     type="button"
                                     onClick={() => setTab(item.key)}
-                                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 active:scale-95 ${
+                                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-[5px] text-xs sm:text-sm font-bold transition-all shrink-0 active:scale-95 ${
                                         active
                                             ? 'bg-[#037166] text-white shadow-2xs'
                                             : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
@@ -645,7 +645,7 @@ export default function WalletPage() {
                                 >
                                     <span>{item.label}</span>
                                     <span
-                                        className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
+                                        className={`text-[10px] px-1.5 py-0.5 rounded-[4px] font-extrabold ${
                                             active
                                                 ? 'bg-white/20 text-white'
                                                 : 'bg-gray-200 text-gray-600'
@@ -668,7 +668,7 @@ export default function WalletPage() {
                     </div>
                 ) : filteredTransactions.length === 0 ? (
                     <div className="py-16 px-4 text-center space-y-3">
-                        <div className="w-14 h-14 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-400 mx-auto">
+                        <div className="w-14 h-14 rounded-[7px] bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-400 mx-auto">
                             <Wallet className="w-7 h-7" />
                         </div>
                         <p className="text-base font-bold text-gray-900">
@@ -683,7 +683,7 @@ export default function WalletPage() {
                             <button
                                 type="button"
                                 onClick={() => setTopupModalOpen(true)}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#037166] text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-[#025c53] transition-all"
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[5px] bg-[#037166] text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-[#025c53] transition-all"
                             >
                                 <Plus className="w-4 h-4" />
                                 <span>Recharge Wallet</span>
@@ -704,7 +704,7 @@ export default function WalletPage() {
                                     {/* Left: Icon & Description */}
                                     <div className="flex items-start gap-3.5 min-w-0 flex-1">
                                         <div
-                                            className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
+                                            className={`w-11 h-11 rounded-[7px] flex items-center justify-center shrink-0 border ${
                                                 isCredit
                                                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                                     : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -777,17 +777,17 @@ export default function WalletPage() {
                                         {/* Status Pill */}
                                         <div className="mt-0.5 sm:mt-1">
                                             {tx.status === 'success' ? (
-                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-[4px]">
                                                     <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                                                     <span>Success</span>
                                                 </span>
                                             ) : tx.status === 'pending' ? (
-                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-[4px]">
                                                     <Clock className="w-3 h-3 text-amber-600" />
                                                     <span>Pending</span>
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-[4px]">
                                                     <XCircle className="w-3 h-3 text-rose-600" />
                                                     <span>{tx.status}</span>
                                                 </span>
@@ -802,13 +802,13 @@ export default function WalletPage() {
             </div>
 
             {/* Wallet Advantages / Educational Info */}
-            <div className="bg-gradient-to-r from-gray-50 to-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs">
+            <div className="bg-gradient-to-r from-gray-50 to-white border border-gray-200 rounded-[7px] p-5 sm:p-6 shadow-2xs">
                 <h3 className="text-sm sm:text-base font-extrabold text-gray-950 mb-3 flex items-center gap-2">
                     <Info className="w-4 h-4 text-[#037166]" />
                     Why use D-Hub Wallet?
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                    <div className="bg-white border border-gray-200 rounded-xl p-3.5 space-y-1">
+                    <div className="bg-white border border-gray-200 rounded-[5px] p-3.5 space-y-1">
                         <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-[#037166]" />
                             1-Click Fast Checkout
@@ -817,7 +817,7 @@ export default function WalletPage() {
                             No OTP waiting or net banking delays. Seamlessly pay for bookings with 1-click debit.
                         </p>
                     </div>
-                    <div className="bg-white border border-gray-200 rounded-xl p-3.5 space-y-1">
+                    <div className="bg-white border border-gray-200 rounded-[5px] p-3.5 space-y-1">
                         <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                             <ShieldCheck className="w-3.5 h-3.5 text-[#037166]" />
                             Instant Refunds
@@ -826,7 +826,7 @@ export default function WalletPage() {
                             Any cancellation or quotation adjustments credit straight back to your wallet instantly.
                         </p>
                     </div>
-                    <div className="bg-white border border-gray-200 rounded-xl p-3.5 space-y-1">
+                    <div className="bg-white border border-gray-200 rounded-[5px] p-3.5 space-y-1">
                         <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                             <CreditCard className="w-3.5 h-3.5 text-[#037166]" />
                             Combine with Cards / UPI
@@ -846,12 +846,12 @@ export default function WalletPage() {
                             initial={{ opacity: 0, scale: 0.95, y: 16 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 16 }}
-                            className="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200 overflow-hidden"
+                            className="bg-white w-full max-w-md rounded-[8px] shadow-2xl border border-gray-200 overflow-hidden"
                         >
                             {/* Modal Header */}
                             <div className="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-teal-50/50 to-white">
                                 <div className="flex items-center gap-2.5">
-                                    <div className="w-9 h-9 rounded-xl bg-[#037166]/10 flex items-center justify-center text-[#037166]">
+                                    <div className="w-9 h-9 rounded-[5px] bg-[#037166]/10 flex items-center justify-center text-[#037166]">
                                         <Wallet className="w-5 h-5" />
                                     </div>
                                     <div>
@@ -866,7 +866,7 @@ export default function WalletPage() {
                                 <button
                                     type="button"
                                     onClick={() => setTopupModalOpen(false)}
-                                    className="p-1.5 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                                    className="p-1.5 rounded-[5px] text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
@@ -875,7 +875,7 @@ export default function WalletPage() {
                             {/* Modal Body */}
                             <form onSubmit={handleInitiateTopup} className="p-5 sm:p-6 space-y-5">
                                 {/* Current Balance Indicator */}
-                                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between">
+                                <div className="p-3.5 rounded-[5px] bg-gray-50 border border-gray-200 flex items-center justify-between">
                                     <span className="text-xs font-bold text-gray-600">Current Balance</span>
                                     <span className="text-sm font-extrabold text-[#037166]">
                                         ₹{formatCurrency(balance)}
@@ -903,7 +903,7 @@ export default function WalletPage() {
                                             value={topupAmount}
                                             onChange={(e) => setTopupAmount(e.target.value)}
                                             placeholder="500"
-                                            className="w-full pl-9 pr-4 py-3 text-xl font-black text-gray-950 rounded-xl border border-gray-200 focus:border-[#037166] focus:ring-2 focus:ring-[#037166]/20 focus:outline-none transition-all"
+                                            className="w-full pl-9 pr-4 py-3 text-xl font-black text-gray-950 rounded-[5px] border border-gray-200 focus:border-[#037166] focus:ring-2 focus:ring-[#037166]/20 focus:outline-none transition-all"
                                             required
                                         />
                                     </div>
@@ -923,7 +923,7 @@ export default function WalletPage() {
                                                     key={amt}
                                                     type="button"
                                                     onClick={() => setTopupAmount(String(amt))}
-                                                    className={`py-2 px-1 text-xs font-bold rounded-xl border transition-all active:scale-95 ${
+                                                    className={`py-2 px-1 text-xs font-bold rounded-[5px] border transition-all active:scale-95 ${
                                                         isSelected
                                                             ? 'bg-[#037166] text-white border-[#037166] shadow-xs'
                                                             : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
@@ -937,7 +937,7 @@ export default function WalletPage() {
                                 </div>
 
                                 {/* Security Note */}
-                                <div className="p-3 rounded-xl bg-teal-50/60 border border-teal-100 flex items-start gap-2.5 text-xs text-teal-900">
+                                <div className="p-3 rounded-[5px] bg-teal-50/60 border border-teal-100 flex items-start gap-2.5 text-xs text-teal-900">
                                     <ShieldCheck className="w-4 h-4 text-[#037166] shrink-0 mt-0.5" />
                                     <span>
                                         Protected by 256-bit encryption. UPI, Credit/Debit cards, Net Banking &amp; Wallets supported via Easebuzz.
@@ -949,14 +949,14 @@ export default function WalletPage() {
                                     <button
                                         type="button"
                                         onClick={() => setTopupModalOpen(false)}
-                                        className="flex-1 py-3 px-4 rounded-xl border border-gray-200 text-gray-700 font-bold text-xs sm:text-sm hover:bg-gray-50 active:scale-95 transition-all"
+                                        className="flex-1 py-3 px-4 rounded-[5px] border border-gray-200 text-gray-700 font-bold text-xs sm:text-sm hover:bg-gray-50 active:scale-95 transition-all"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={topupLoading || !Number(topupAmount)}
-                                        className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#037166] hover:bg-[#025c53] active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all disabled:opacity-60"
+                                        className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-[5px] bg-[#037166] hover:bg-[#025c53] active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all disabled:opacity-60"
                                     >
                                         {topupLoading ? (
                                             <>
@@ -994,22 +994,22 @@ export default function WalletPage() {
                         >
                             <div className="mx-auto flex items-center justify-center">
                                 {resultModal.type === 'success' && (
-                                    <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                    <div className="w-16 h-16 rounded-[4px] bg-emerald-100 flex items-center justify-center text-emerald-600">
                                         <CheckCircle2 className="w-10 h-10" />
                                     </div>
                                 )}
                                 {resultModal.type === 'cancelled' && (
-                                    <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
+                                    <div className="w-16 h-16 rounded-[4px] bg-amber-100 flex items-center justify-center text-amber-600">
                                         <XCircle className="w-10 h-10" />
                                     </div>
                                 )}
                                 {resultModal.type === 'failure' && (
-                                    <div className="w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
+                                    <div className="w-16 h-16 rounded-[4px] bg-rose-100 flex items-center justify-center text-rose-600">
                                         <XCircle className="w-10 h-10" />
                                     </div>
                                 )}
                                 {resultModal.type === 'pending' && (
-                                    <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                    <div className="w-16 h-16 rounded-[4px] bg-blue-100 flex items-center justify-center text-blue-600">
                                         <Clock className="w-10 h-10" />
                                     </div>
                                 )}
@@ -1035,7 +1035,7 @@ export default function WalletPage() {
                                         <button
                                             type="button"
                                             onClick={() => setResultModal(null)}
-                                            className="flex-1 py-3 px-4 rounded-xl border border-gray-200 text-gray-700 font-bold text-xs sm:text-sm hover:bg-gray-50 active:scale-95 transition-all"
+                                            className="flex-1 py-3 px-4 rounded-[5px] border border-gray-200 text-gray-700 font-bold text-xs sm:text-sm hover:bg-gray-50 active:scale-95 transition-all"
                                         >
                                             Back to Wallet
                                         </button>
@@ -1045,7 +1045,7 @@ export default function WalletPage() {
                                                 setResultModal(null);
                                                 setTopupModalOpen(true);
                                             }}
-                                            className="flex-1 py-3 px-4 rounded-xl bg-[#037166] text-white font-extrabold text-xs sm:text-sm shadow-md hover:bg-[#025c53] active:scale-95 transition-all"
+                                            className="flex-1 py-3 px-4 rounded-[5px] bg-[#037166] text-white font-extrabold text-xs sm:text-sm shadow-md hover:bg-[#025c53] active:scale-95 transition-all"
                                         >
                                             Retry Top-up
                                         </button>
@@ -1054,7 +1054,7 @@ export default function WalletPage() {
                                     <button
                                         type="button"
                                         onClick={() => setResultModal(null)}
-                                        className="w-full py-3 px-4 rounded-xl bg-[#037166] text-white font-extrabold text-xs sm:text-sm shadow-md hover:bg-[#025c53] active:scale-95 transition-all"
+                                        className="w-full py-3 px-4 rounded-[5px] bg-[#037166] text-white font-extrabold text-xs sm:text-sm shadow-md hover:bg-[#025c53] active:scale-95 transition-all"
                                     >
                                         Back to Wallet
                                     </button>

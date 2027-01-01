@@ -96,16 +96,16 @@ export default function ReferEarnPage() {
     };
 
     return (
-        <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
+        <div className="space-y-3.5">
+            <div className="bg-white border border-[#C6D8DA] border-t-[3px] border-t-[#064846] rounded-[7px] px-4 py-3 flex items-center justify-between gap-3 shadow-xs">
                 <div>
-                    <h1 className="text-xl font-extrabold text-gray-900">Refer & Earn</h1>
-                    <p className="text-xs text-gray-500 mt-0.5">Invite friends and earn rewards on their first booking</p>
+                    <h1 className="text-lg font-extrabold text-[#0F172A]">Refer & Earn</h1>
+                    <p className="text-xs text-[#475569] mt-0.5">Invite friends and earn rewards on their first booking</p>
                 </div>
                 <button
                     type="button"
                     onClick={load}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-[#037166] hover:bg-[#037166]/5"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] border border-[#C6D8DA] bg-white text-xs font-bold text-[#064846] hover:bg-[#EAF6F4] transition-all"
                 >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Refresh
@@ -114,26 +114,27 @@ export default function ReferEarnPage() {
 
             {loading ? (
                 <div className="flex justify-center py-16">
-                    <Loader2 className="w-7 h-7 animate-spin text-[#037166]" />
+                    <Loader2 className="w-7 h-7 animate-spin text-[#00796B]" />
                 </div>
             ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start">
                     <motion.div
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm"
+                        className="bg-white border border-[#C6D8DA] rounded-[7px] overflow-hidden shadow-xs"
                     >
-                        <div className="flex items-center gap-2 mb-2">
-                            <Gift className="w-4 h-4 text-[#037166]" />
-                            <h2 className="text-sm font-bold text-gray-900">Your Referral Code</h2>
+                        <div className="flex items-center gap-2 bg-[#064846] px-4 py-2.5">
+                            <Gift className="w-4 h-4 text-[#5EEAD4]" />
+                            <h2 className="text-sm font-bold text-white">Your Referral Code</h2>
                         </div>
-                        <p className="text-xs text-gray-600 mb-3 leading-relaxed">
-                            Share your code. Earn Rs {rewardAmount} after each referred customer completes their first successful booking.
+                        <div className="p-4">
+                        <p className="text-xs text-[#475569] mb-3 leading-relaxed">
+                            Share your code. Earn <span className="font-bold text-[#064846]">₹{rewardAmount}</span> after each referred customer completes their first successful booking.
                         </p>
 
-                        <div className="bg-[#037166]/5 border border-[#037166]/20 rounded-xl p-3 text-center mb-3">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Referral Code</p>
-                            <p className="text-2xl font-extrabold text-[#037166] tracking-wider font-mono">
+                        <div className="bg-[#EAF6F4] border border-[#BFD5D7] rounded-[6px] p-3 text-center mb-3">
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#475569] mb-1">Referral Code</p>
+                            <p className="text-2xl font-extrabold text-[#064846] tracking-wider font-mono">
                                 {referralCode || '---'}
                             </p>
                         </div>
@@ -142,7 +143,7 @@ export default function ReferEarnPage() {
                             <button
                                 type="button"
                                 onClick={handleWhatsApp}
-                                className="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-[#037166]/30 text-[#037166] text-xs font-semibold hover:bg-[#037166]/5 transition-all"
+                                className="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-[5px] bg-[#22c55e] hover:bg-[#16a34a] text-white text-xs font-bold transition-all"
                             >
                                 <MessageCircle className="w-3.5 h-3.5" />
                                 WhatsApp
@@ -150,7 +151,7 @@ export default function ReferEarnPage() {
                             <button
                                 type="button"
                                 onClick={handleShare}
-                                className="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg bg-[#037166] text-white text-xs font-semibold hover:bg-[#025951] transition-all"
+                                className="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-[5px] bg-[#064846] text-white text-xs font-bold hover:bg-[#00796B] transition-all"
                             >
                                 <Share2 className="w-3.5 h-3.5" />
                                 Share
@@ -158,32 +159,33 @@ export default function ReferEarnPage() {
                             <button
                                 type="button"
                                 onClick={handleCopy}
-                                className="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-50 transition-all"
+                                className="inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-[5px] border border-[#C6D8DA] bg-white text-[#0F172A] text-xs font-bold hover:bg-[#EAF6F4] transition-all"
                             >
                                 <Copy className="w-3.5 h-3.5" />
                                 Copy
                             </button>
                         </div>
+                        </div>
                     </motion.div>
 
-                    <div className="space-y-4">
+                    <div className="space-y-3.5">
                         <div className="grid grid-cols-2 gap-3">
-                            <div className="bg-white border border-gray-200 rounded-xl p-3">
-                                <IndianRupee className="w-4 h-4 text-[#037166] mb-1.5" />
-                                <p className="text-lg font-extrabold text-gray-900">₹{Number(data?.totalEarnings ?? 0).toFixed(2)}</p>
-                                <p className="text-[11px] text-gray-500 mt-0.5">Total Earnings</p>
+                            <div className="bg-white border border-[#C6D8DA] border-t-[3px] border-t-[#00796B] rounded-[7px] p-3 shadow-xs">
+                                <IndianRupee className="w-4 h-4 text-[#00796B] mb-1" />
+                                <p className="text-lg font-extrabold text-[#0F172A]">₹{Number(data?.totalEarnings ?? 0).toFixed(2)}</p>
+                                <p className="text-[11px] font-medium text-[#475569] mt-0.5">Total Earnings</p>
                             </div>
-                            <div className="bg-white border border-gray-200 rounded-xl p-3">
-                                <Users className="w-4 h-4 text-[#037166] mb-1.5" />
-                                <p className="text-lg font-extrabold text-gray-900">{data?.totalReferrals ?? 0}</p>
-                                <p className="text-[11px] text-gray-500 mt-0.5">Referred Users</p>
+                            <div className="bg-white border border-[#C6D8DA] border-t-[3px] border-t-[#064846] rounded-[7px] p-3 shadow-xs">
+                                <Users className="w-4 h-4 text-[#064846] mb-1" />
+                                <p className="text-lg font-extrabold text-[#0F172A]">{data?.totalReferrals ?? 0}</p>
+                                <p className="text-[11px] font-medium text-[#475569] mt-0.5">Referred Users</p>
                             </div>
                         </div>
 
-                        <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-                            <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                                <h3 className="text-sm font-bold text-gray-900">Referral History</h3>
-                                <span className="text-[11px] font-semibold text-gray-500">{referrals.length} total</span>
+                        <div className="bg-white border border-[#C6D8DA] rounded-[7px] shadow-xs overflow-hidden">
+                            <div className="px-4 py-2.5 bg-[#EAF6F4] border-b border-[#C6D8DA] flex items-center justify-between">
+                                <h3 className="text-sm font-bold text-[#064846]">Referral History</h3>
+                                <span className="text-[10px] font-bold text-[#064846] bg-white border border-[#BFD5D7] rounded-[4px] px-2 py-0.5">{referrals.length} total</span>
                             </div>
 
                             {!referrals.length ? (

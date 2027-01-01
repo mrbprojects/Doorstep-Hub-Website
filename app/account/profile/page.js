@@ -8,8 +8,8 @@ import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 
 const inputCls =
-    'w-full px-4 py-3.5 rounded-xl bg-gray-50 border border-[#123F4A] text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#037166]/40 focus:border-[#037166] transition-all';
-const labelCls = 'block text-xs font-bold text-gray-600 mb-1.5 uppercase tracking-wide';
+    'w-full px-3.5 py-2.5 rounded-[5px] bg-[#F8FAFB] border border-[#C6D8DA] text-[#0F172A] placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#00796B]/30 focus:border-[#064846] transition-all';
+const labelCls = 'block text-[11px] font-bold text-[#334155] mb-1 uppercase tracking-wide';
 
 export default function ProfilePage() {
     const { user, updateProfile, token } = useAuth();
@@ -190,46 +190,49 @@ export default function ProfilePage() {
     };
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-extrabold text-gray-900">Profile</h1>
-                <p className="text-sm text-gray-500 mt-1">Manage your personal information</p>
+        <div className="space-y-3.5">
+            <div className="bg-white border border-[#C6D8DA] border-t-[3px] border-t-[#064846] rounded-[7px] px-4 py-3 shadow-xs">
+                <h1 className="text-lg font-extrabold text-[#0F172A]">Profile</h1>
+                <p className="text-xs text-[#475569] mt-0.5">Manage your personal information</p>
             </div>
 
             <motion.form
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 onSubmit={handleSubmit}
-                className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-6"
+                className="bg-white border border-[#C6D8DA] rounded-[7px] overflow-hidden shadow-xs"
             >
-                <div className="flex flex-col sm:flex-row items-center gap-6">
+                <div className="flex flex-col sm:flex-row items-center gap-4 bg-[#EAF6F4] border-b border-[#C6D8DA] px-4 sm:px-5 py-4">
                     <div className="relative">
-                        <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-[#037166] to-[#04a99d] flex items-center justify-center">
+                        <div className="w-16 h-16 rounded-[7px] overflow-hidden bg-gradient-to-br from-[#064846] to-[#00796B] flex items-center justify-center border border-[#BFD5D7]">
                             {previewImage ? (
                                 <Image src={previewImage} alt="Profile" className="w-full h-full object-cover"  width={500} height={300} unoptimized />
                             ) : (
-                                <User className="w-10 h-10 text-white" />
+                                <User className="w-8 h-8 text-white" />
                             )}
                         </div>
                         <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#037166] text-white flex items-center justify-center shadow-lg hover:bg-[#025951] transition-all"
+                            className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-[5px] bg-[#064846] text-white flex items-center justify-center shadow-xs hover:bg-[#00796B] transition-all border border-white"
                         >
-                            <Camera className="w-4 h-4" />
+                            <Camera className="w-3.5 h-3.5" />
                         </button>
                         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                     </div>
                     <div className="text-center sm:text-left">
-                        <p className="font-bold text-lg text-gray-900">{formData.name || 'Your Name'}</p>
-                        <p className="text-sm text-gray-500">{formData.phone || 'Phone number'}</p>
+                        <p className="font-bold text-base text-[#0F172A]">{formData.name || 'Your Name'}</p>
+                        <p className="text-xs text-[#475569]">{formData.phone || 'Phone number'}</p>
                         {user?.userUniqueId && (
-                            <p className="text-xs text-[#037166] font-mono mt-1">ID: {user.userUniqueId}</p>
+                            <span className="inline-block text-[10px] font-bold text-[#064846] bg-white border border-[#BFD5D7] rounded-[4px] px-1.5 py-0.5 font-mono mt-1">
+                                ID: {user.userUniqueId}
+                            </span>
                         )}
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="p-4 sm:p-5 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     <div>
                         <label className={labelCls}>Full Name *</label>
                         <input
@@ -333,11 +336,12 @@ export default function ProfilePage() {
                 <button
                     type="submit"
                     disabled={loading || (isEmailChanged && !emailVerified)}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#037166] to-[#04a99d] text-white font-bold rounded-xl shadow-lg shadow-[#037166]/20 hover:opacity-95 transition-all disabled:opacity-60"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#064846] hover:bg-[#00796B] text-white text-sm font-bold rounded-[5px] shadow-xs transition-all disabled:opacity-60"
                 >
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                     Save Changes
                 </button>
+                </div>
             </motion.form>
         </div>
     );
